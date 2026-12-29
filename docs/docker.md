@@ -76,7 +76,7 @@ Tags produced by the `docker` and `docker-server` jobs in
 version for anything that has to stay the same:
 
 ```bash
-docker run --rm -v "$PWD:/work" ghcr.io/contember/otisk:3.7.0 \
+docker run --rm -v "$PWD:/work" ghcr.io/contember/otisk:3.8.0 \
   render page.html page.css --out page.pdf
 ```
 
@@ -123,9 +123,9 @@ container; without it they arrive empty and the binary silently reports
 
 ```console
 $ otisk --version
-otisk 3.7.0
+otisk 3.8.0
 $ otisk-server --version
-otisk-server 3.7.0 (9f3c1ab…)
+otisk-server 3.8.0 (9f3c1ab…)
 ```
 
 Both report `ENGINE_VERSION`, the same constant `/healthz` and the WASM
@@ -194,7 +194,7 @@ releases page.
 |-----------------|------------------------------------|------------------------------------------------------------------------------|
 | `docker`        | `main` push · `v*` tag · dispatch  | `ghcr.io/contember/otisk` (tags per the table above)                           |
 | `docker-server` | `main` push · `v*` tag · dispatch  | `ghcr.io/contember/otisk-server`, same tagging                                 |
-| `wasm`          | **`v*` tag only** (`if:` job gate) | `@otisk/preview@X.Y.Z` to npmjs.com (preview + sRGB document PDF build, see below)           |
+| `wasm`          | **`v*` tag only** (`if:` job gate) | `@otisk/preview@X.Y.Z` to npmjs.com (preview + sRGB document PDF build, with `/slim`, see below)           |
 | `binaries`      | **`v*` tag · dispatch**            | musl tarballs for `x86_64` + `aarch64` → the GitHub Release (see above)        |
 
 `binaries` skips plain `main` pushes on purpose: the docker jobs already smoke

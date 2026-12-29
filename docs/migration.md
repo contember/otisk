@@ -2051,3 +2051,33 @@ otisk = { git = "https://github.com/contember/otisk", tag = "v3.7.0" }
 **Do this:** change the image address, move the server and the preview to
 3.7.0 in one step, compare the documents of §16.1, and look for new `W0020`
 warnings.
+
+## 17. v3.7 → v3.8: a smaller download for the browser (2026-12-29)
+
+Nothing is deprecated, removed or renamed, and what a document looks like does
+not change. Code written against v3.7 keeps compiling, and an
+`import … from "@otisk/preview"` keeps working as it is.
+
+New public items (all additions):
+
+| Item | Note |
+|---|---|
+| `@otisk/preview/slim`: `withData`, `supplyData`, `dataFileNames`, `MissingDataError` | the same exports as `@otisk/preview`, without its data files |
+| `otisk::asset::data::{DataItem, SupplyError, supply, watch, LEFT_OUT}` | the data files of an `external-data` build |
+| `external-data` (feature of `otisk-wasm` and `otisk`) | leaves those files out of a wasm module; no effect on a native target |
+| `IccProfile::bytes_or_empty`, `FontFace::shape` | used by the engine itself |
+| `FontProvider::passes_over` | a trait method with a default |
+
+**`otisk-server` (HTTP surface revision stays 3):** no change to routes,
+fields or error codes.
+
+**Whether to switch to `@otisk/preview/slim`.** It pays off where the download
+matters: `examples/invoice` needs 2.89 MB instead of 4.07 MB (gzip). In
+return you serve the data files and write the loader that fetches them, and
+the first render of a page or worker lays the document out twice. If your
+loader lists the files by name, check that list with every upgrade. The entry
+has not been tried in Firefox and Safari. The
+[package README](../crates/otisk-wasm/npm/README.md) has the steps.
+
+**Do this:** nothing. The unpacked npm package is about 10 MB larger; the
+module `@otisk/preview` downloads is not.
