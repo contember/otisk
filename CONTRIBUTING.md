@@ -4,6 +4,9 @@ How to build, test and push is in the README's
 [Development](./README.md#development) section. This file holds the
 conventions a reviewer will hold a change to.
 
+A bug goes into [GitHub Issues](https://github.com/contember/otisk/issues), a
+vulnerability does not: see [`SECURITY.md`](./SECURITY.md).
+
 ## Comments and docs
 
 A comment explains the code as it is now. It says what the code does and
