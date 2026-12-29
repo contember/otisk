@@ -65,6 +65,72 @@ marker to the revision it ships.
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-29
+
+A smaller download for the browser. `@otisk/preview/slim` is the same engine
+without the fonts, hyphenation patterns and colour profile that most
+documents do not need, and `@otisk/preview` itself is a little smaller and
+makes PDFs faster. What a document looks like does not change.
+
+**A minor.** Against `v3.7.0`,
+[`crates/otisk/tests/public_api.snapshot`](./crates/otisk/tests/public_api.snapshot)
+gains only additions: the module `otisk::asset::data`,
+`IccProfile::bytes_or_empty`, `FontFace::shape`, the provided trait method
+`FontProvider::passes_over`, and in `otisk-wasm` `supplyData` and
+`dataFileNames`, which only a build with the new feature `external-data` has.
+Nothing is deprecated, removed or renamed
+([`docs/migration.md`](./docs/migration.md) §17). `otisk-server`'s HTTP
+surface does not change, so `http_surface_revision` stays **3**.
+
+### Added
+
+- **`@otisk/preview/slim`**, a second entry of the npm package. Its module is
+  2.42 MB (gzip) instead of 4.07 MB, and the package carries the files it
+  leaves out in `data/`. A render that needs one it was not given throws a
+  `MissingDataError` that names it, and never draws something else.
+  `withData(load, render)` gets the files through a loader you write and
+  renders again; the package makes no request of its own. With its two fonts,
+  `examples/invoice` downloads 2.89 MB. The
+  [package README](./crates/otisk-wasm/npm/README.md) shows it with a bundler
+  and on your own server.
+
+  **The first render costs more**, once per page or worker, because the
+  engine lays the document out to find out what it needs. Until the first PDF
+  is done, without the time to load the files (Node 26, median of 9):
+
+  | document | `@otisk/preview` | `@otisk/preview/slim` |
+  |---|---|---|
+  | `examples/invoice` | 14 ms | 22 ms |
+  | `examples/book` | 89 ms | 113 ms |
+  | `examples/czech-book` | 112 ms | 179 ms |
+
+  Later renders take the same time in both. Handing over a file you know you
+  will need with `supplyData` before the first render saves the extra round.
+
+  **Not tried in Firefox and Safari**: the slim entry has run in Chrome and
+  in Node.
+- **The Cargo feature `external-data`** of `otisk-wasm` and `otisk` makes such
+  a build. It has no effect outside wasm32.
+
+### Changed
+
+- **`@otisk/preview` is smaller**: 4.07 MB instead of 4.20 MB (gzip), 3.14 MB
+  instead of 3.25 MB (brotli). The module on disk grows from 9.2 to 9.5 MB,
+  because it is now optimised for how well it compresses. The unpacked npm
+  package grows by about 10 MB, for the second module and the data files.
+- **PDFs are faster**, most of all short ones. The engine shapes text with
+  plans it keeps, hashes each font once per process and no longer copies the
+  colour profiles for every render. In wasm (Node 26, median of 60):
+
+  | document | PDF | first page preview |
+  |---|---|---|
+  | two lines of text | 2.6 to 1.4 ms | no change |
+  | `examples/invoice` | 11.5 to 9.0 ms | 16.2 to 16.0 ms |
+  | `examples/book` | 39.8 to 37.7 ms | 33.3 to 32.0 ms |
+  | `examples/czech-book` | 106.4 to 101.0 ms | 84.2 to 80.5 ms |
+
+  The CLI and the server run the same code; their gain was not measured.
+
 ## [3.7.0] - 2026-12-29
 
 The first public release: otisk is open source under Apache-2.0. Lines stay

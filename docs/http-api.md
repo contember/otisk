@@ -480,7 +480,7 @@ Omitting the field (or sending `false`) is the pre-466 shape byte-for-byte.
 Liveness / readiness. No engine work, no store access, never authenticated.
 
 ```
-→ 200 {"status":"ok","engine_version":"3.7.0","build":"9f3c2a1…","http_surface_revision":3,"layout_report":[1]}
+→ 200 {"status":"ok","engine_version":"3.8.0","build":"9f3c2a1…","http_surface_revision":3,"layout_report":[1]}
 ```
 
 | Field | Meaning |
@@ -518,7 +518,7 @@ forwarding `dpi` unconditionally.
 
 ```js
 // At boot, once. Both numbers are compiled into the client.
-const EXPECTED_ENGINE   = "3.7.0";  // must match your @otisk/preview pin
+const EXPECTED_ENGINE   = "3.8.0";  // must match your @otisk/preview pin
 const EXPECTED_SURFACE  = 3;        // the API revision this client was written against
 
 const h = await (await fetch(`${base}/healthz`)).json();  // no credential needed

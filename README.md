@@ -65,7 +65,7 @@ The crates are not on crates.io. Use a git dependency:
 
 ```toml
 [dependencies]
-otisk = { git = "https://github.com/contember/otisk", tag = "v3.7.0" }
+otisk = { git = "https://github.com/contember/otisk", tag = "v3.8.0" }
 ```
 
 ```rust
@@ -102,7 +102,7 @@ on its own. [`docs/tutorial.md`](./docs/tutorial.md) goes on from here, and
 `ghcr.io/contember/otisk-server` the HTTP service. Both are `linux/amd64`.
 Without a tag you get `latest`, which follows the `main` branch; for anything
 that has to stay the same, name a release, such as
-`ghcr.io/contember/otisk:3.7.0`.
+`ghcr.io/contember/otisk:3.8.0`.
 
 ```bash
 # The tool works in /work, so mount your document there.
@@ -151,6 +151,9 @@ canvas.getContext("2d").putImageData(
 
 const pdf = render_document_pdf(html, css, null, null); // Uint8Array
 ```
+
+`@otisk/preview/slim` is the same engine as a smaller download: it asks for
+fonts and hyphenation patterns only when a document needs them.
 
 The package makes no print masters: a CMYK PDF/X-4 comes from the CLI, the
 library or the server. More in the
