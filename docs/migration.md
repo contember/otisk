@@ -1982,7 +1982,7 @@ an SVG takes. Render such documents in a process with limits of its own.
 ### 16.3 Rust code
 
 If you only build an `Engine` and call `render`, nothing here concerns you.
-Two changes can stop other code from compiling. They are in a minor under
+Three changes can stop other code from compiling. They are in a minor under
 the exception in [`docs/versioning.md`](./versioning.md) §2.3.
 
 **The fragments in `InlineLayout.inline_block_fragments` are in an `Arc`.**
@@ -2012,6 +2012,23 @@ let sheet = Stylesheet { rules, ..Default::default() };
 If you parse a stylesheet yourself, check both fields afterwards: when one of
 them is `true`, the sheet is incomplete and should not be rendered.
 
+**The `usvg` types in `otisk::svg` come from `otisk-usvg`.** The engine now
+has its own copies of `usvg` and `resvg`, named `otisk-usvg` and
+`otisk-resvg`, and their types are not those of the published crates. If you
+work with `SvgDocument.tree` or with what `build_options` returns, change the
+dependency; the library is still called `usvg`, so your code stays the same:
+
+```toml
+# 3.6
+usvg = "0.47"
+
+# 3.7
+usvg = { package = "otisk-usvg", git = "https://github.com/contember/otisk", tag = "v3.7.0" }
+```
+
+The same goes for `resvg` (`package = "otisk-resvg"`) if you render such a
+tree with it.
+
 All the changes:
 
 | Item | Note |
@@ -2022,11 +2039,8 @@ All the changes:
 | `otisk_style::css::nesting::{MAX_CSS_NESTING, MAX_SELECTOR_COMBINATORS, nests_too_deep, has_too_many_combinators}` | the limits, to check CSS before a render |
 | `EngineInlineMeasurer::{with_deadline, timed_out}`, `InlineMeasurer::out_of_time`, `LayoutDeadline` | the time limit inside layout; the trait method has a default |
 
-The engine's `usvg` and `resvg` are now its own packages, `otisk-usvg` and
-`otisk-resvg`. Their types are not those of the published crates. If you pass
-`usvg::Options` or a `usvg::Tree` to `otisk-svg`, take them from
-`otisk-usvg`. `otisk_svg::build_options` without a resolver no longer opens
-an image's `href` as a file: use `build_options_with_resolver`.
+`otisk_svg::build_options`, which takes no resolver, no longer opens an
+image's `href` as a file: use `build_options_with_resolver`.
 
 The crates are not on crates.io. Point the git dependency at the tag:
 

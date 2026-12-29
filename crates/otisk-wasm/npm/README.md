@@ -231,7 +231,8 @@ call stack size exceeded"), has left the module unusable: it may answer a
 call or two more, but then every call fails. Load it again in a fresh
 worker.
 
-The canvas preview approximates a few things the PDF draws exactly: dashed,
+The canvas preview approximates a few things the PDF draws exactly: a PDF
+placed as an image shows as a striped placeholder of the right size, dashed,
 dotted and other non-solid borders paint solid, and a `conic-gradient()`
 background paints as a radial one.
 

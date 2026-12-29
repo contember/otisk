@@ -593,7 +593,9 @@ Any other breaking change waits for a major.
 
 This is weaker than strict SemVer, and it is deliberate: the crates are not
 published on crates.io, and a major for every such change would make the
-major number say nothing. Releases 3.4.0 to 3.7.0 used it. If your Rust code
+major number say nothing. 3.7.0 is the first release under this rule. Earlier
+minors shipped such changes before it was written down; the notes of 3.4.0 to
+3.6.0 name them in the introduction, not under `Breaking`. If your Rust code
 works with the engine's internal types, depend on an exact tag and read
 `Breaking` before you move to another one.
 

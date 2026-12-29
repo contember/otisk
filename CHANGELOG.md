@@ -114,6 +114,12 @@ new number.
 - **Rust: `Stylesheet` has two new fields**, `nests_too_deep` and
   `selector_too_long`. Code that builds it with a struct literal needs them,
   or `..Default::default()`.
+- **Rust: the `usvg` types in `otisk::svg` come from another package**:
+  `usvg::Tree` and `usvg::Options` of the published `usvg` 0.47 → the same
+  types of `otisk-usvg`, the copy in this repository. This concerns
+  `SvgDocument.tree`, `build_options` and `build_options_with_resolver`. Code
+  that passes them types of the published crate, or takes theirs as such, no
+  longer compiles.
 
 [`docs/migration.md`](./docs/migration.md) §16.2 and §16.3 say what to do.
 
