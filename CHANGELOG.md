@@ -69,15 +69,17 @@ marker to the revision it ships.
 
 The first public release: otisk is open source under Apache-2.0. Lines stay
 inside their box, the side margins of inline elements take their room, and
-Czech is hyphenated by new patterns. A deeply nested document renders
-instead of ending the process, and CSS and SVGs that nest without end are
-refused or left out.
+Czech is hyphenated by new patterns. A deeply nested document renders on any
+thread, and CSS and SVGs that nest without end are refused or left out.
 
 **Text can break differently in this release**, in Czech above all. Compare
 your documents before you switch; [`docs/migration.md`](./docs/migration.md)
 §16 says which ones.
 
-**A minor, with formally breaking changes.** Against `v3.6.0`,
+**A minor, with formally breaking changes.** They are listed under
+`Breaking`. They touch the engine's internal types and CSS far beyond what
+people write by hand, and ship in a minor under the exception in
+[`docs/versioning.md`](./docs/versioning.md) §2.3. Against `v3.6.0`,
 [`crates/otisk/tests/public_api.snapshot`](./crates/otisk/tests/public_api.snapshot)
 removes nothing outside the doc-hidden items. It gains the module
 `otisk_style::css::nesting`, the fields
@@ -85,26 +87,35 @@ removes nothing outside the doc-hidden items. It gains the module
 `From<usvg::Error> for SvgError`,
 `EngineInlineMeasurer::{with_deadline, timed_out}`, the provided trait method
 `InlineMeasurer::out_of_time`, `LayoutDeadline`, and the type
-`InlineBlockFragments`, whose values are now `Arc<InlineBlockFragment>`. The
-new fields break code that builds a `Stylesheet` with a struct literal, and
-the `Arc` breaks code that builds that map, so under
-[`docs/versioning.md`](./docs/versioning.md) §2 this is breaking; as in the
-last three minors it ships in a minor. **`http_surface_revision` moves from 2
-to 3**, because `otisk-server` refuses some stylesheets that it used to
-render (below). Its routes, fields and error codes do not change. A client
-that compares the revision at startup needs the new number.
+`InlineBlockFragments`. It does not show that the type of
+`InlineLayout.inline_block_fragments` changed, because it records the names
+of fields and not their types.
+
+**`http_surface_revision` moves from 2 to 3**, because `otisk-server` refuses
+some stylesheets that it used to render (below). Its routes, fields and error
+codes do not change. A client that compares the revision at startup needs the
+new number.
 
 ### Breaking
 
 - **CSS that nests more than 64 levels is refused**, on the server, in the
   CLI, the library and `@otisk/preview`. The levels are those of
   parentheses (`:is()`, `calc()`) or of at-rule blocks, in a stylesheet or a
-  `style` attribute. Before, such CSS rendered, or overflowed the stack and
-  ended the process when it was deep enough. Now the render ends in
+  `style` attribute. Before, there was no limit. Now the render ends in
   `RenderError::ResourceLimit`; the server answers `500 engine_error` with
   "resource limit exceeded: CSS nesting depth …".
 - **A selector with more than 256 combinators is refused** in the same way,
   with "resource limit exceeded: a CSS selector …".
+- **Rust: the values of `InlineLayout.inline_block_fragments` are shared**:
+  `BTreeMap<BoxId, InlineBlockFragment>` →
+  `BTreeMap<BoxId, Arc<InlineBlockFragment>>`, named `InlineBlockFragments`.
+  Code that builds the map or takes a fragment out of it needs a change; code
+  that only reads one through a reference mostly compiles as it is.
+- **Rust: `Stylesheet` has two new fields**, `nests_too_deep` and
+  `selector_too_long`. Code that builds it with a struct literal needs them,
+  or `..Default::default()`.
+
+[`docs/migration.md`](./docs/migration.md) §16.2 and §16.3 say what to do.
 
 ### Changed
 
@@ -146,19 +157,17 @@ to a new page.
 
 ### Fixed
 
-- **A deeply nested document no longer ends the process.** A few hundred
-  nested elements overflowed the stack of an ordinary thread. The documented
-  1024 levels now render on any thread, to PDF, to an image and in the layout
-  report. In `@otisk/preview` the limit stays at 128.
-- **Nested `inline-block`s take reasonable time.** It grew exponentially with
-  their depth. `max_render_seconds` is now also checked inside layout, so it
-  stops a document whose layout does not finish.
+- **A deeply nested document renders on any thread**, up to the documented
+  1024 levels: to PDF, to an image and in the layout report. It used to need
+  a thread with a large stack. In `@otisk/preview` the limit stays at 128.
+- **Nested `inline-block`s take reasonable time**, and `max_render_seconds`
+  is now also checked inside layout.
 - **An SVG that nests too deep, or refers to itself in a loop, is left out**
   with the warning `W0020`, and the rest of the page renders. The limits are
   64 levels, counting what elements refer to and the SVG images inside, the
-  work of about a million plain elements, and 64 MiB for an unpacked gzipped
-  SVG. SVG images inside one another no longer double the time with every
-  level.
+  work of about a million plain elements, 256 combinators in a selector, and
+  64 MiB for an unpacked gzipped SVG. SVG images inside one another render
+  faster.
 - **Widths of boxes sized to their content.** An `inline-block` counts with
   its whole box (`min-width`, `width`, padding), also when it holds only an
   image or an SVG. A percentage width or `text-indent` no longer stretches
@@ -174,22 +183,25 @@ to a new page.
 
 ### Security
 
-- **An SVG parsed without an asset resolver opens no files.** usvg's default
-  took an image's `href` for a path on disk. Now it resolves to nothing.
-- **A gradient's `style` in an SVG is escaped when it is rewritten.** A quote
-  or an entity in it could end the attribute and add elements to the SVG.
-- **The documentation no longer calls the default limits enough for
-  untrusted input.** They do not bound memory, and an SVG just within them
-  can run for many seconds past `max_render_seconds`. Render the documents of
-  strangers in a process of their own, with memory and time limits from
-  outside.
+- **An SVG reads no files by itself.** Images it links to come only from the
+  asset resolver; without one they are left out.
+- **SVG gradient styles that the engine rewrites are always escaped.**
+- **CSS and SVGs have limits on nesting and size**, listed above.
+- **The default limits are not enough for untrusted input**, and the
+  documentation now says so. They do not bound memory, and
+  `max_render_seconds` does not interrupt an SVG while it is converted.
+  Render the documents of strangers in a process of their own, with memory
+  and time limits from outside.
+
+[`SECURITY.md`](./SECURITY.md) says how to report a vulnerability.
 
 ### Known limitations
 
 - The new Czech patterns break `doopravdy` as `doo-p-ravdy`. Setting
   `hyphens: manual` on the word turns the patterns off for it.
-- Nested grids still take exponential time. `max_render_seconds` stops them,
-  except in `@otisk/preview`, where no clock is available.
+- Grids nested in one another many times are still slow to lay out.
+  `max_render_seconds` applies to them, except in `@otisk/preview`, which has
+  no clock.
 
 ## [3.6.0] - 2026-11-30
 

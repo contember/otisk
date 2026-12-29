@@ -323,7 +323,8 @@ impl ConformanceTarget {
 ///   diagnostic; it does **not** fail. Only `0`, which no document can
 ///   satisfy, returns [`crate::error::RenderError::ResourceLimit`].
 /// * [`Self::max_render_seconds`] is checked between the pipeline
-///   stages and inside the page assembler's loops. A breach returns
+///   stages, inside layout and inside the page assembler's loops. It does
+///   not interrupt an SVG while it is converted. A breach returns
 ///   [`crate::error::RenderError::ResourceLimit`]. It has no effect on
 ///   `wasm32-unknown-unknown`, which has no clock; a WASM host enforces
 ///   its own deadline.
