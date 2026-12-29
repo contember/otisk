@@ -2852,7 +2852,8 @@ const MAX_DOM_DEPTH: usize = 1024;
 /// `@otisk/preview` usually runs) nested blocks overflow it between 360
 /// and 380 levels, nested `inline-table`s between 201 and 208, and nested
 /// `inline-block`s, the most expensive path measured, between 185 and
-/// 192. Running out of either stack used to break the instance for every
+/// 192 (on a `wasm-opt -O` build; `otisk-wasm/README.md` says how today's
+/// `-O1` differs). Running out of either stack used to break the instance for every
 /// later call (a trap), or leave it leaking stack until a later call
 /// trapped (a `RangeError`). 128 stays about 1.45 times under the
 /// inline-block figure, so a deeper document gets this limit's error and

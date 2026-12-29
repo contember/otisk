@@ -70,8 +70,8 @@
 //! bundled fonts don't exercise them and rewriting them carries no
 //! observable benefit for the engine's downstream pipeline.
 
-use std::collections::BTreeSet;
-use std::sync::Arc;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use otisk_text::FontFace;
 
@@ -297,7 +297,7 @@ pub fn subset_with_axes(
     let subset_tag = tag_for_with_axes(
         &required,
         axes,
-        face_identity_digest(&face.bytes, face_index),
+        fold_face_index(program_digest(face), face_index),
     );
     let ps_name = postscript_name(face).unwrap_or_else(|| PS_NAME_FALLBACK.to_string());
     SubsetResult {
@@ -596,12 +596,45 @@ const MAX_PS_NAME_LEN: usize = 127 - 6 - 1 - 1 - 11;
 /// "non-TTC / no-`#index` documents byte-identical" guarantee (and the
 /// wasm-parity SHA-256 baseline) intact: only genuinely new TTC-at-N>0
 /// output diverges.
+#[cfg(test)]
 fn face_identity_digest(face_bytes: &[u8], face_index: u32) -> u64 {
+    fold_face_index(fnv1a(face_bytes), face_index)
+}
+
+/// FNV-1a over a font program.
+fn fnv1a(bytes: &[u8]) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in face_bytes {
+    for b in bytes {
         h ^= u64::from(*b);
         h = h.wrapping_mul(0x100_0000_01b3);
     }
+    h
+}
+
+/// [`fnv1a`] of `face`'s font program, computed once per program.
+///
+/// The hash reads every byte of the font, a fifth of the time of a small
+/// document's render, and a process renders with the same few fonts again
+/// and again. `FontFace::face` borrows a `'static` copy of the program that
+/// is never freed, one per distinct font, so its address identifies the
+/// bytes for as long as the process lives and the map stays as small as
+/// that set of copies.
+fn program_digest(face: &FontFace) -> u64 {
+    static DIGESTS: Mutex<BTreeMap<(usize, usize), u64>> = Mutex::new(BTreeMap::new());
+    let program: &'static [u8] = face.face.raw_face().data;
+    let key = (program.as_ptr() as usize, program.len());
+    let lock = || DIGESTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let known = lock().get(&key).copied();
+    known.unwrap_or_else(|| {
+        // Hashed with the lock released, so renders on other threads go on.
+        let digest = fnv1a(program);
+        lock().insert(key, digest);
+        digest
+    })
+}
+
+/// Fold a collection face's index into its program's digest.
+fn fold_face_index(mut h: u64, face_index: u32) -> u64 {
     if face_index != 0 {
         for b in face_index.to_be_bytes() {
             h ^= u64::from(b);
@@ -846,6 +879,20 @@ mod tests {
         let b = face_identity_digest(BOLD_FONT_BYTES, 0);
         assert_ne!(a, b, "different font programs → different digests");
         assert_eq!(a, face_identity_digest(DEFAULT_FONT_BYTES, 0));
+    }
+
+    /// The cached digest is the plain hash of the face's own bytes, on the
+    /// first call and on later ones, for a bundled font and for a parsed one.
+    #[test]
+    fn program_digest_is_the_hash_of_the_face_bytes() {
+        use otisk_text::cache::BOLD_FONT_BYTES;
+        let bundled = default_face();
+        let parsed = FontFace::parse(BOLD_FONT_BYTES.to_vec()).expect("bold font parses");
+        for _ in 0..2 {
+            assert_eq!(program_digest(&bundled), fnv1a(&bundled.bytes));
+            assert_eq!(program_digest(&parsed), fnv1a(&parsed.bytes));
+        }
+        assert_ne!(program_digest(&bundled), program_digest(&parsed));
     }
 
     /// Issue 155 regression under the Issue 347 re-derivation — same

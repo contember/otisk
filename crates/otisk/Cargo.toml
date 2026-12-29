@@ -114,8 +114,8 @@ usvg = { workspace = true, features = ["text"] }
 fontdb = { workspace = true }
 
 # Read-only XML DOM; the SVG CMYK / spot-colour pre-pass in otisk-svg uses it.
-# 0.20 matches the copy usvg already pulls.
-roxmltree = "0.20"
+# Same line as the vendored usvg, so the wasm build carries one XML parser.
+roxmltree = "0.21.1"
 
 # FxHash, for hot internal maps with integer keys that are never iterated
 # for output, so it cannot affect determinism.

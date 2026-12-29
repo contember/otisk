@@ -328,13 +328,13 @@ pub fn approximate_gradient_stops(bytes: &[u8]) -> Option<Vec<u8>> {
         // Effective stop-color: inline `style="stop-color:…"` wins over
         // the `stop-color` presentation attribute (SVG 2 §6.4 — same
         // precedence as the fill/stroke `prop` resolver above).
-        if let Some(style_attr) = node.attribute_node("style") {
+        if let Some(style_attr) = own_attribute(node, "style") {
             if let Some(replacement) = rewrite_style_stop_color(style_attr.value()) {
                 edits.push((style_attr.range_value(), replacement));
                 continue;
             }
         }
-        if let Some(color_attr) = node.attribute_node("stop-color") {
+        if let Some(color_attr) = own_attribute(node, "stop-color") {
             if let Some(hex) = approximate_non_srgb(color_attr.value()) {
                 edits.push((color_attr.range_value(), hex));
             }
@@ -606,10 +606,9 @@ pub fn analyze_gradients(bytes: &[u8]) -> Vec<GradientRecovery> {
             // Effective stop-color: inline `style` wins over the
             // presentation attribute (same precedence as the 389
             // pre-process).
-            let value = stop
-                .attribute_node("style")
+            let value = own_attribute(stop, "style")
                 .and_then(|a| style_stop_color_value(a.value()))
-                .or_else(|| stop.attribute("stop-color").map(str::to_owned));
+                .or_else(|| own_attribute(stop, "stop-color").map(|a| a.value().to_owned()));
             let Some(value) = value else {
                 // No stop-color → SVG-initial black; carry it as a
                 // plain sRGB black stop so the padded sequence + index
@@ -654,7 +653,7 @@ pub fn analyze_gradients(bytes: &[u8]) -> Vec<GradientRecovery> {
 /// Parse one `<stop>`'s `offset` attribute (`0`, `0.5`, `50%`),
 /// defaulting to `0.0`. Used to mirror svg2pdf's endpoint padding.
 fn stop_offset(stop: roxmltree::Node) -> f32 {
-    let raw = stop.attribute("offset").unwrap_or("0").trim();
+    let raw = own_attribute(stop, "offset").map_or("0", |a| a.value().trim());
     let parsed = if let Some(pct) = raw.strip_suffix('%') {
         pct.trim().parse::<f32>().ok().map(|v| v / 100.0)
     } else {
@@ -1532,7 +1531,7 @@ fn consider_shape(
         return;
     }
 
-    let element_id = node.attribute("id").map(str::to_owned);
+    let element_id = own_attribute(node, "id").map(|a| a.value().to_owned());
 
     // --- Fill side. Default is black per SVG when no ancestor
     //     declares a fill (usvg `resolve_fill`).
@@ -1698,9 +1697,9 @@ fn classify_paint(value: &str) -> PaintClass {
 /// presentation attributes"); the last declaration wins within the
 /// style attribute per CSS.
 fn prop<'a>(node: roxmltree::Node<'a, '_>, name: &str) -> Option<&'a str> {
-    if let Some(style) = node.attribute("style") {
+    if let Some(style) = own_attribute(node, "style") {
         let mut found: Option<&'a str> = None;
-        for decl in style.split(';') {
+        for decl in style.value().split(';') {
             let Some((decl_name, decl_value)) = decl.split_once(':') else {
                 continue;
             };
@@ -1712,7 +1711,21 @@ fn prop<'a>(node: roxmltree::Node<'a, '_>, name: &str) -> Option<&'a str> {
             return found;
         }
     }
-    node.attribute(name).map(str::trim)
+    own_attribute(node, name).map(|a| a.value().trim())
+}
+
+/// The attribute `name` that SVG itself defines: one without a namespace.
+///
+/// `roxmltree`'s own lookup by a plain name takes the first attribute with
+/// that local name in any namespace, so an editor's `x:fill` in front of the
+/// real `fill` would be read instead of it. `usvg` skips foreign attributes,
+/// and this pre-pass has to see the paint `usvg` sees.
+fn own_attribute<'a, 'input>(
+    node: roxmltree::Node<'a, 'input>,
+    name: &str,
+) -> Option<roxmltree::Attribute<'a, 'input>> {
+    node.attributes()
+        .find(|a| a.namespace().is_none() && a.name() == name)
 }
 
 /// True when svg2pdf renders this element's subtree into a nested
@@ -2670,6 +2683,48 @@ mod tests {
             let expected = before.replace("device-cmyk(0 1 1 0)", "#ff0000");
             assert_eq!(parsed(&out), (elements, expected));
         }
+    }
+
+    /// An attribute in a foreign namespace is not the SVG one, wherever it
+    /// stands: `usvg` ignores it, so the recovery must too.
+    #[test]
+    fn a_foreign_attribute_before_the_real_one_is_ignored() {
+        let shape = br##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:x="urn:example:editor">
+            <rect width="48" height="48" x:id="no" x:style="fill:none" x:fill="none"
+                  id="yes" fill="device-cmyk(0 1 1 0)"/>
+        </svg>"##;
+        let plan = analyze_svg(shape);
+        assert_eq!(plan.overrides.len(), 1, "got {plan:?}");
+        assert!(matches!(
+            plan.overrides[0].color,
+            Color::Cmyk { c, m, y, k, .. } if [c, m, y, k] == [0.0, 1.0, 1.0, 0.0]
+        ));
+        assert_eq!(plan.overrides[0].element_id.as_deref(), Some("yes"));
+
+        let gradient = br##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:x="urn:example:editor">
+            <linearGradient id="g">
+                <stop x:offset="1" x:stop-color="device-cmyk(1 0 0 0)"
+                      offset="0" stop-color="device-cmyk(0 1 1 0)"/>
+                <stop x:style="stop-color:device-cmyk(1 0 0 0)"
+                      offset="1" style="stop-color:device-cmyk(0 0 1 0)"/>
+            </linearGradient>
+        </svg>"##;
+        let out = approx_str(gradient).expect("both stops are rewritten");
+        assert!(out.contains(r##" stop-color="#ff0000""##), "got:\n{out}");
+        assert!(
+            out.contains(r##" style="stop-color:#ffff00""##),
+            "got:\n{out}"
+        );
+        assert_eq!(
+            out.matches("device-cmyk(1 0 0 0)").count(),
+            2,
+            "the foreign attributes stay as they were; got:\n{out}"
+        );
+
+        let recovered = analyze_gradients(gradient);
+        assert_eq!(recovered.len(), 1);
+        let offsets: Vec<f32> = recovered[0].stops.iter().map(|s| s.0).collect();
+        assert_eq!(offsets, [0.0, 1.0]);
     }
 
     /// Issue 389 — a `spot-color(...)` stop is approximated to its
