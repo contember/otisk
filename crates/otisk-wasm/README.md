@@ -143,6 +143,11 @@ used to leave the instance broken for every later call (GH #205):
   A page's main thread holds blocks to 600 to 800 levels, and Node's
   default about 570.
 
+  All of these were measured on a build with `wasm-opt -O`. At today's `-O1`
+  a level of blocks takes about 11 % more native stack, so blocks overflow
+  somewhat earlier than the table says; `inline-block`, which sets the
+  limit, takes about 2 % less, and `grid` the same.
+
 So the wasm build admits 128 levels, not native's 1024 (`MAX_DOM_DEPTH` in
 `crates/otisk/src/pipeline.rs`), about 1.45 times under the inline-block
 figure. Print templates seen in practice nest about 20. A deeper document gets the
