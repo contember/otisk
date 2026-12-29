@@ -74,6 +74,11 @@
 //! Nothing else changes shape: the preview build keeps the `OtiskEngine`
 //! handle, its font registry, and the version probes.
 //!
+//! `@otisk/preview/slim` is the second row plus the `external-data` feature.
+//! It leaves the large data files out ([`otisk::asset::data`]) and adds
+//! `supplyData` and `dataFileNames`; a render that needs a file it was not
+//! given throws a `MissingDataError` naming every one it knows of.
+//!
 //! ## Build
 //!
 //! See `crates/otisk-wasm/README.md` for the `wasm-pack` recipe and the
@@ -466,11 +471,12 @@ pub fn render_pdf(
     };
     let engine = build_engine_with_resolver(Some(margin_mm), resolver, color_profile, conformance)
         .map_err(|e| JsValue::from_str(&format!("{e}")))?;
-    let result = engine
-        .render(html, css)
-        .map_err(|e| JsValue::from_str(&format!("{e}")))?;
-
-    Ok(result.bytes)
+    with_data(|| {
+        engine
+            .render(html, css)
+            .map(|r| r.bytes)
+            .map_err(|e| JsValue::from_str(&format!("{e}")))
+    })
 }
 
 // -----------------------------------------------------------------------------
@@ -552,10 +558,74 @@ pub fn render_document_pdf(
         Some(DOCUMENT_PDF_CONFORMANCE),
     )
     .map_err(|e| JsValue::from_str(&format!("{e}")))?;
-    engine
-        .render(html, css)
-        .map(|r| r.bytes)
-        .map_err(|e| JsValue::from_str(&format!("{e}")))
+    with_data(|| {
+        engine
+            .render(html, css)
+            .map(|r| r.bytes)
+            .map_err(|e| JsValue::from_str(&format!("{e}")))
+    })
+}
+
+// -----------------------------------------------------------------------------
+// Data files the host supplies (`external-data`)
+// -----------------------------------------------------------------------------
+
+/// Run one render for a JS export. Every export that lays a document out goes
+/// through here: in a build without its data files, a render that needed one
+/// it does not have must throw, whatever it returned or failed with.
+#[cfg(feature = "bindgen")]
+fn with_data<T>(render: impl FnOnce() -> Result<T, JsValue>) -> Result<T, JsValue> {
+    if !otisk::asset::data::LEFT_OUT {
+        return render();
+    }
+    let (result, missing) = otisk::asset::data::watch(render);
+    if missing.is_empty() {
+        return result;
+    }
+    let error = js_sys::Error::new(&missing_data_message(&missing));
+    error.set_name("MissingDataError");
+    let names: js_sys::Array = missing
+        .iter()
+        .map(|item| JsValue::from_str(item.name()))
+        .collect();
+    // Setting a property on an `Error` made here cannot fail.
+    let _ = js_sys::Reflect::set(&error, &JsValue::from_str("missing"), &names);
+    Err(error.into())
+}
+
+/// What a render that lacks data files says.
+#[cfg(any(feature = "bindgen", feature = "parity_export"))]
+fn missing_data_message(missing: &[otisk::asset::data::DataItem]) -> String {
+    let names: Vec<&str> = missing.iter().map(|item| item.name()).collect();
+    format!(
+        "this document needs data files that were not supplied: {}",
+        names.join(", ")
+    )
+}
+
+/// Hand the engine one of the data files this build leaves out.
+///
+/// The bytes are checked against the file this version was built with, and kept
+/// until the page or worker ends. Supplying a file again does nothing.
+///
+/// @param name - The file's name, as in {@link dataFileNames} and in a `MissingDataError`'s `missing`.
+/// @param bytes - The file's bytes, unchanged.
+/// @throws A string when no file has that name, or when `bytes` are not that file: incomplete, damaged, or from another version of the package.
+#[cfg(all(feature = "bindgen", feature = "external-data"))]
+#[wasm_bindgen(js_name = supplyData)]
+pub fn supply_data(name: &str, bytes: &[u8]) -> Result<(), JsValue> {
+    otisk::asset::data::supply(name, bytes).map_err(|e| JsValue::from_str(&e.to_string()))
+}
+
+/// The names of all the data files this build leaves out.
+#[cfg(all(feature = "bindgen", feature = "external-data"))]
+#[wasm_bindgen(js_name = dataFileNames)]
+#[must_use]
+pub fn data_file_names() -> Vec<String> {
+    otisk::asset::data::DataItem::ALL
+        .iter()
+        .map(|item| item.name().to_owned())
+        .collect()
 }
 
 // -----------------------------------------------------------------------------
@@ -596,7 +666,7 @@ pub fn layout_report(
     let ids = ids_from_js(ids).map_err(|e| JsValue::from_str(&e))?;
     let engine = build_engine_with_resolver(margin_mm, js_resolver(assets)?, None, None)
         .map_err(|e| JsValue::from_str(&format!("{e}")))?;
-    layout_report_json(&engine, html, css, ids).map_err(|e| JsValue::from_str(&e))
+    with_data(|| layout_report_json(&engine, html, css, ids).map_err(|e| JsValue::from_str(&e)))
 }
 
 /// GH #174: the `ids` argument, read without trusting it.
@@ -983,10 +1053,18 @@ pub fn render_page_rgba(
     // The engine's one raster entry point, with no area budget. The
     // failure is flattened to the string this export throws;
     // see `unbudgeted_raster_error`.
-    let preview = engine
-        .render_page_rgba_bounded_with_failure_diagnostics(html, css, page_index, scale, u64::MAX)
-        .map_err(unbudgeted_raster_error)
-        .map_err(|e| JsValue::from_str(&format!("{e}")))?;
+    let preview = with_data(|| {
+        engine
+            .render_page_rgba_bounded_with_failure_diagnostics(
+                html,
+                css,
+                page_index,
+                scale,
+                u64::MAX,
+            )
+            .map_err(unbudgeted_raster_error)
+            .map_err(|e| JsValue::from_str(&format!("{e}")))
+    })?;
     Ok(RasterResult::from_preview(preview))
 }
 
@@ -1350,8 +1428,10 @@ pub fn render_page_rgba_bounded(
     // identification metadata, which a raster preview does not carry.
     let engine = build_engine_with_resolver(margin_mm, resolver, color_profile, None)
         .map_err(|e| JsValue::from_str(&format!("{e}")))?;
-    render_page_rgba_bounded_inner(&engine, html, css, page_index, scale, max_pixels)
-        .map_err(JsValue::from)
+    with_data(|| {
+        render_page_rgba_bounded_inner(&engine, html, css, page_index, scale, max_pixels)
+            .map_err(JsValue::from)
+    })
 }
 
 /// Count the pages `html` + `css` lays out to.
@@ -1398,9 +1478,11 @@ pub fn page_count(
     // conformance target.
     let engine = build_engine_with_resolver(margin_mm, resolver, color_profile, None)
         .map_err(|e| JsValue::from_str(&format!("{e}")))?;
-    engine
-        .page_count(html, css)
-        .map_err(|e| JsValue::from_str(&format!("{e}")))
+    with_data(|| {
+        engine
+            .page_count(html, css)
+            .map_err(|e| JsValue::from_str(&format!("{e}")))
+    })
 }
 
 // -----------------------------------------------------------------------------
@@ -1657,9 +1739,11 @@ impl OtiskEngine {
         assets: Option<JsValue>,
     ) -> Result<usize, JsValue> {
         let engine = self.engine(assets)?;
-        engine
-            .page_count(html, css)
-            .map_err(|e| JsValue::from_str(&format!("{e}")))
+        with_data(|| {
+            engine
+                .page_count(html, css)
+                .map_err(|e| JsValue::from_str(&format!("{e}")))
+        })
     }
 
     /// Render one page, like the free {@link render_page_rgba}, with this handle's margin and fonts.
@@ -1688,16 +1772,18 @@ impl OtiskEngine {
         // GH #35 — same routing as the free function, through the same
         // projection helper, so the handle and the free export cannot
         // report different things about the same document.
-        let preview = engine
-            .render_page_rgba_bounded_with_failure_diagnostics(
-                html,
-                css,
-                page_index,
-                scale,
-                u64::MAX,
-            )
-            .map_err(unbudgeted_raster_error)
-            .map_err(|e| JsValue::from_str(&format!("{e}")))?;
+        let preview = with_data(|| {
+            engine
+                .render_page_rgba_bounded_with_failure_diagnostics(
+                    html,
+                    css,
+                    page_index,
+                    scale,
+                    u64::MAX,
+                )
+                .map_err(unbudgeted_raster_error)
+                .map_err(|e| JsValue::from_str(&format!("{e}")))
+        })?;
         Ok(RasterResult::from_preview(preview))
     }
 
@@ -1729,8 +1815,10 @@ impl OtiskEngine {
         let engine = self.engine(assets)?;
         // The same inner call the free export makes, so the handle and
         // the free door cannot report different things about one render.
-        render_page_rgba_bounded_inner(&engine, html, css, page_index, scale, max_pixels)
-            .map_err(JsValue::from)
+        with_data(|| {
+            render_page_rgba_bounded_inner(&engine, html, css, page_index, scale, max_pixels)
+                .map_err(JsValue::from)
+        })
     }
 
     /// Render `(html, css)` to PDF bytes — see the free `render_pdf`.
@@ -1751,10 +1839,12 @@ impl OtiskEngine {
         assets: Option<JsValue>,
     ) -> Result<Vec<u8>, JsValue> {
         let engine = self.engine(assets)?;
-        engine
-            .render(html, css)
-            .map(|r| r.bytes)
-            .map_err(|e| JsValue::from_str(&format!("{e}")))
+        with_data(|| {
+            engine
+                .render(html, css)
+                .map(|r| r.bytes)
+                .map_err(|e| JsValue::from_str(&format!("{e}")))
+        })
     }
 
     /// Render a PDF/A-2b document, like the free {@link render_document_pdf}, with this handle's margin and fonts.
@@ -1777,10 +1867,12 @@ impl OtiskEngine {
             Some(DOCUMENT_PDF_PROFILE),
             Some(DOCUMENT_PDF_CONFORMANCE),
         )?;
-        engine
-            .render(html, css)
-            .map(|r| r.bytes)
-            .map_err(|e| JsValue::from_str(&format!("{e}")))
+        with_data(|| {
+            engine
+                .render(html, css)
+                .map(|r| r.bytes)
+                .map_err(|e| JsValue::from_str(&format!("{e}")))
+        })
     }
 
     /// {@link layout_report} with this engine's registered fonts and margin: where the
@@ -1818,7 +1910,7 @@ impl OtiskEngine {
         assets: Option<JsValue>,
     ) -> Result<String, JsValue> {
         let engine = self.engine(assets)?;
-        layout_report_json(&engine, html, css, ids).map_err(|e| JsValue::from_str(&e))
+        with_data(|| layout_report_json(&engine, html, css, ids).map_err(|e| JsValue::from_str(&e)))
     }
 
     /// GH #29 — all of [`Self::try_register_font`]'s behaviour,
@@ -2391,13 +2483,21 @@ fn render_and_pack(
         Ok(e) => e,
         Err(e) => return write_error(out_ptr, out_cap, &format!("{e}")),
     };
-    let pdf = match engine.render(html, css) {
-        Ok(r) => r.bytes,
-        Err(e) => return write_error(out_ptr, out_cap, &format!("{e}")),
-    };
+    let (result, missing) = otisk::asset::data::watch(|| engine.render(html, css));
+    if !missing.is_empty() {
+        return write_error(out_ptr, out_cap, &missing_data_message(&missing));
+    }
+    match result {
+        Ok(r) => write_payload(out_ptr, out_cap, &r.bytes),
+        Err(e) => write_error(out_ptr, out_cap, &format!("{e}")),
+    }
+}
 
-    // Pack [status=0][len][payload].
-    let total = 8 + pdf.len();
+/// Pack `[status=0][len][payload]` into the guest buffer at `out_ptr`.
+/// Returns the total bytes written, or -1 if they do not fit.
+#[cfg(feature = "parity_export")]
+fn write_payload(out_ptr: i32, out_cap: i32, payload: &[u8]) -> i32 {
+    let total = 8 + payload.len();
     if total > out_cap as usize {
         return -1;
     }
@@ -2407,10 +2507,109 @@ fn render_and_pack(
         let dst = out_ptr as usize as *mut u8;
         dst.copy_from(&0i32.to_le_bytes() as *const u8, 4);
         dst.add(4)
-            .copy_from(&(pdf.len() as u32).to_le_bytes() as *const u8, 4);
-        dst.add(8).copy_from(pdf.as_ptr(), pdf.len());
+            .copy_from(&(payload.len() as u32).to_le_bytes() as *const u8, 4);
+        dst.add(8).copy_from(payload.as_ptr(), payload.len());
     }
     total as i32
+}
+
+/// Raw C-ABI form of `supplyData`. The result is packed like a render's: an
+/// empty payload, or the reason the file was refused.
+///
+/// # Safety
+///
+/// Same as [`render_pdf_raw`]: `name_ptr` / `name_len` and `data_ptr` /
+/// `data_len` describe initialised, readable bytes, `out_ptr` / `out_cap` a
+/// writable region that does not overlap them.
+#[cfg(all(feature = "parity_export", feature = "external-data"))]
+#[no_mangle]
+pub unsafe extern "C" fn supply_data_raw(
+    name_ptr: i32,
+    name_len: i32,
+    data_ptr: i32,
+    data_len: i32,
+    out_ptr: i32,
+    out_cap: i32,
+) -> i32 {
+    if name_ptr < 0 || name_len < 0 || data_ptr < 0 || data_len < 0 || out_ptr < 0 || out_cap < 8 {
+        return -2;
+    }
+    // SAFETY: invariants documented on the function.
+    let (name, data) = unsafe {
+        (
+            core::slice::from_raw_parts(name_ptr as usize as *const u8, name_len as usize),
+            core::slice::from_raw_parts(data_ptr as usize as *const u8, data_len as usize),
+        )
+    };
+    match otisk::asset::data::supply(&String::from_utf8_lossy(name), data) {
+        Ok(()) => write_payload(out_ptr, out_cap, &[]),
+        Err(e) => write_error(out_ptr, out_cap, &e.to_string()),
+    }
+}
+
+/// Raw C-ABI raster export: page `page_index` at `scale`, as RGBA bytes. The
+/// document's own `@page` rule sets the margins.
+///
+/// # Safety
+///
+/// Same as [`render_pdf_raw_with_assets`].
+#[cfg(feature = "parity_raster")]
+#[no_mangle]
+pub unsafe extern "C" fn render_page_rgba_raw(
+    html_ptr: i32,
+    html_len: i32,
+    assets_ptr: i32,
+    assets_len: i32,
+    page_index: u32,
+    scale: f32,
+    out_ptr: i32,
+    out_cap: i32,
+) -> i32 {
+    if html_ptr < 0
+        || html_len < 0
+        || assets_ptr < 0
+        || assets_len < 0
+        || out_ptr < 0
+        || out_cap < 8
+    {
+        return -2;
+    }
+    // SAFETY: invariants documented on the function.
+    let (html, assets) = unsafe {
+        (
+            core::slice::from_raw_parts(html_ptr as usize as *const u8, html_len as usize),
+            core::slice::from_raw_parts(assets_ptr as usize as *const u8, assets_len as usize),
+        )
+    };
+    let Ok(html) = core::str::from_utf8(html) else {
+        return write_error(out_ptr, out_cap, "html is not valid UTF-8");
+    };
+    let resolver = match parse_asset_bundle(assets) {
+        Ok(r) => r,
+        Err(msg) => return write_error(out_ptr, out_cap, &format!("asset bundle: {msg}")),
+    };
+    let engine = match build_engine_with_resolver(None, Some(Box::new(resolver)), None, None) {
+        Ok(e) => e,
+        Err(e) => return write_error(out_ptr, out_cap, &format!("{e}")),
+    };
+    let (result, missing) = otisk::asset::data::watch(|| {
+        engine
+            .render_page_rgba_bounded_with_failure_diagnostics(
+                html,
+                "",
+                page_index as usize,
+                scale,
+                u64::MAX,
+            )
+            .map_err(|failed| failed.error)
+    });
+    if !missing.is_empty() {
+        return write_error(out_ptr, out_cap, &missing_data_message(&missing));
+    }
+    match result {
+        Ok(preview) => write_payload(out_ptr, out_cap, &preview.page.rgba),
+        Err(e) => write_error(out_ptr, out_cap, &format!("{e}")),
+    }
 }
 
 /// Issue 115 — decode the asset bundle wire format into an

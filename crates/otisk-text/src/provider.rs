@@ -34,6 +34,17 @@ pub trait FontProvider {
     /// Borrow the [`FontFace`] for a previously-issued handle.
     fn face(&self, handle: FontHandle) -> &FontFace;
 
+    /// `true` when the fallback face behind `handle` need not be tried for
+    /// `text`, a cluster no earlier face could draw.
+    ///
+    /// Only a face whose data file is missing is ever passed over, and only
+    /// when trying the real one could not change the result (or the render
+    /// has already failed). Every other provider keeps the default.
+    fn passes_over(&self, handle: FontHandle, text: &str) -> bool {
+        let _ = (handle, text);
+        false
+    }
+
     /// Issue 59 — resolve `(family chain, weight, style)` to the
     /// **ordered list** of fallback handles the inline shaping pass
     /// should try in turn.

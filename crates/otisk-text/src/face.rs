@@ -13,6 +13,7 @@
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
+use otisk_asset::data::DataItem;
 use ttf_parser::Permissions;
 
 use super::error::FontError;
@@ -68,9 +69,38 @@ pub struct FontFace {
     /// `set_variations` still parse a fresh, mutable face per run, so the
     /// shared cached face is never observed with non-default coordinates.
     rb_face: OnceLock<Option<rustybuzz::Face<'static>>>,
+    /// The bundled font this face only stands in for, because the build
+    /// leaves its data out and the host has not supplied that file yet. See
+    /// [`Self::stand_in`].
+    missing: Option<DataItem>,
 }
 
 impl FontFace {
+    /// A face to register where the bundled font `item` belongs while its
+    /// file is missing. It keeps a render going so that the render can name
+    /// everything it lacks; [`crate::FontCacheProvider`] records `item` as
+    /// soon as anything reads the face, and that fails the render.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the bundled CJK subset fails to parse, which only a
+    /// corrupted build can reach.
+    pub(crate) fn stand_in(item: DataItem) -> Self {
+        // The item's number at the end makes every stand-in's bytes its own,
+        // so nothing that identifies a font by content takes one for another
+        // or for the CJK subset itself. The parser ignores it.
+        let mut bytes = crate::cache::CJK_FONT_BYTES.to_vec();
+        bytes.push(item as u8);
+        let mut face = Self::parse(bytes).expect("the bundled CJK subset must parse");
+        face.missing = Some(item);
+        face
+    }
+
+    /// The bundled font this face stands in for, if it is a stand-in.
+    pub(crate) fn missing(&self) -> Option<DataItem> {
+        self.missing
+    }
+
     /// Parse `bytes` as a TTF/OTF font, verify the OS/2 embedding policy,
     /// and return the owned face on success.
     ///
@@ -133,6 +163,7 @@ impl FontFace {
             face,
             face_index,
             rb_face: OnceLock::new(),
+            missing: None,
         })
     }
 

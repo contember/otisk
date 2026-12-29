@@ -24,6 +24,7 @@
 [cfg=bindgen,raster-preview] pub method otisk_wasm::OtiskEngine::render_page_rgba(&self, &str, &str, Option<JsValue>, usize, f32) -> Result<RasterResult, JsValue>
 [cfg=bindgen,raster-preview] pub method otisk_wasm::OtiskEngine::render_page_rgba_bounded(&self, &str, &str, Option<JsValue>, usize, f32, Option<f64>) -> Result<RasterResult, JsValue>
 [cfg=bindgen,raster-preview] pub method otisk_wasm::OtiskEngine::set_transparent_background(&mut self, bool)
+[cfg=bindgen] pub fn otisk_wasm::data_file_names() -> Vec<String>
 [cfg=bindgen] pub fn otisk_wasm::engine_build() -> String
 [cfg=bindgen] pub fn otisk_wasm::engine_version() -> String
 [cfg=bindgen] pub fn otisk_wasm::layout_report(&str, &str, &JsValue, Option<f32>, Option<JsValue>) -> Result<String, JsValue>
@@ -32,6 +33,7 @@
 [cfg=bindgen] pub fn otisk_wasm::render_page_rgba(&str, &str, Option<f32>, Option<JsValue>, Option<JsValue>, usize, f32) -> Result<RasterResult, JsValue>
 [cfg=bindgen] pub fn otisk_wasm::render_page_rgba_bounded(&str, &str, Option<f32>, Option<JsValue>, Option<JsValue>, usize, f32, Option<f64>) -> Result<RasterResult, JsValue>
 [cfg=bindgen] pub fn otisk_wasm::render_pdf(&str, &str, f32, Option<JsValue>, Option<JsValue>, Option<JsValue>) -> Result<Vec<u8>, JsValue>
+[cfg=bindgen] pub fn otisk_wasm::supply_data(&str, &[u8]) -> Result<(), JsValue>
 [cfg=bindgen] pub js class otisk_wasm::OtiskEngine -> otisk_wasm::OtiskEngine
 [cfg=bindgen] pub js class otisk_wasm::RasterDiagnostic -> otisk_wasm::RasterDiagnostic
 [cfg=bindgen] pub js class otisk_wasm::RasterFailure -> otisk_wasm::RasterFailure
@@ -58,6 +60,7 @@
 [cfg=bindgen] pub js otisk_wasm::RasterResult.pageCount (getter) -> otisk_wasm::RasterResult::page_count
 [cfg=bindgen] pub js otisk_wasm::RasterResult.rgba (getter) -> otisk_wasm::RasterResult::rgba
 [cfg=bindgen] pub js otisk_wasm::RasterResult.width (getter) -> otisk_wasm::RasterResult::width
+[cfg=bindgen] pub js otisk_wasm::dataFileNames -> otisk_wasm::data_file_names
 [cfg=bindgen] pub js otisk_wasm::engineBuild -> otisk_wasm::engine_build
 [cfg=bindgen] pub js otisk_wasm::engineVersion -> otisk_wasm::engine_version
 [cfg=bindgen] pub js otisk_wasm::layoutReport -> otisk_wasm::layout_report
@@ -66,6 +69,7 @@
 [cfg=bindgen] pub js otisk_wasm::renderPageRgba -> otisk_wasm::render_page_rgba
 [cfg=bindgen] pub js otisk_wasm::renderPageRgbaBounded -> otisk_wasm::render_page_rgba_bounded
 [cfg=bindgen] pub js otisk_wasm::renderPdf -> otisk_wasm::render_pdf
+[cfg=bindgen] pub js otisk_wasm::supplyData -> otisk_wasm::supply_data
 [cfg=bindgen] pub method otisk_wasm::OtiskEngine::font_count(&self) -> usize
 [cfg=bindgen] pub method otisk_wasm::OtiskEngine::layout_report(&self, &str, &str, &JsValue, Option<JsValue>) -> Result<String, JsValue>
 [cfg=bindgen] pub method otisk_wasm::OtiskEngine::new(Option<f32>) -> Self
@@ -111,7 +115,9 @@
 [cfg=parity_export] pub unsafe extern "C" fn otisk_wasm::render_pdf_raw(i32, i32, i32, i32, f32, i32, i32) -> i32
 [cfg=parity_export] pub unsafe extern "C" fn otisk_wasm::render_pdf_raw_with_assets(i32, i32, i32, i32, f32, i32, i32, i32, i32) -> i32
 [cfg=parity_export] pub unsafe extern "C" fn otisk_wasm::render_pdf_raw_with_assets_and_profile(i32, i32, i32, i32, f32, i32, i32, u32, i32, i32) -> i32
+[cfg=parity_export] pub unsafe extern "C" fn otisk_wasm::supply_data_raw(i32, i32, i32, i32, i32, i32) -> i32
 [cfg=parity_export] pub unsafe extern "C" fn otisk_wasm::woff2_decode_raw(i32, i32, i32, i32) -> i32
+[cfg=parity_raster] pub unsafe extern "C" fn otisk_wasm::render_page_rgba_raw(i32, i32, i32, i32, u32, f32, i32, i32) -> i32
 [cfg=raster-preview] pub const otisk_page::raster::MAX_GROUP_LAYER_BYTES: usize
 [cfg=raster-preview] pub const otisk_page::raster::MAX_RASTER_DIM: u32
 [cfg=raster-preview] pub const otisk_page::raster::PIXMAP_CACHE_BUDGET: usize
@@ -168,6 +174,7 @@ pub assoc const otisk::layout_report::LayoutQuery::MAX_IDS: usize
 pub assoc const otisk::layout_report::LayoutQuery::MAX_REPORTED_LINES: usize
 pub assoc const otisk::layout_report::LayoutReport::SCHEMA: &str
 pub assoc const otisk::layout_report::LayoutReport::SCHEMA_MAJOR: u32
+pub assoc const otisk_asset::data::DataItem::ALL: [Self; 11]
 pub assoc const otisk_diag::code::DiagCode::ALL: &[DiagCode]
 pub assoc const otisk_diag::i18n::Locale::ALL: &[Locale]
 pub assoc const otisk_geom::Bleed::ZERO: Bleed
@@ -180,6 +187,7 @@ pub assoc const otisk_options::options::ColorProfile::NAMES: &[&str]
 pub assoc const otisk_options::options::ConformanceTarget::NAMES: &[&str]
 pub assoc const otisk_options::options::PreflightLevel::NAMES: &[&str]
 pub assoc const otisk_style::font::FontHandle::BUNDLED: FontHandle
+pub const method otisk_asset::data::DataItem::name(self) -> &str
 pub const method otisk_color::icc::ProfileSpace::n_components(self) -> usize
 pub const method otisk_diag::code::DiagCode::code(&self) -> u32
 pub const method otisk_diag::code::DiagCode::default_severity(&self) -> Severity
@@ -201,6 +209,8 @@ pub const otisk::ENGINE_BUILD: &str
 pub const otisk::ENGINE_VERSION: &str
 pub const otisk::FONT_DIR_ERROR_PATH_CAP: usize
 pub const otisk_asset::cache::DEFAULT_MAX_ENTRIES: usize
+pub const otisk_asset::data::LEFT_OUT: bool
+pub const otisk_asset::data::STAND_IN_PREFIX: &str
 pub const otisk_asset::data_url::DEFAULT_MAX_DATA_URL_BYTES: usize
 pub const otisk_asset::data_url::URL_DIAG_PREFIX: usize
 pub const otisk_box_tree::build::DEFAULT_FOLIO_PLACEHOLDER_DIGITS: usize
@@ -256,6 +266,8 @@ pub enum otisk::color_bridge::ColorProfileFailureKind
 pub enum otisk::layout_report::ElementStatus
 pub enum otisk_asset::FetchError
 pub enum otisk_asset::cache::MimeHint
+pub enum otisk_asset::data::DataItem
+pub enum otisk_asset::data::SupplyError
 pub enum otisk_asset::data_url::DataUrlError
 pub enum otisk_box_tree::build::ImageErrorKind
 pub enum otisk_box_tree::tree::Box
@@ -1758,6 +1770,12 @@ pub field otisk_text::loader::LoadedFace.weight
 pub fn otisk::color_bridge::build_color_profile_registry(&Stylesheet, &dyn AssetResolver) -> (BTreeMap<String, IccProfile>, Vec<ColorProfileLoadFailure>)
 pub fn otisk::color_bridge::build_spot_color_registry(&Stylesheet, &IccProfileRegistry) -> SpotColorRegistry
 pub fn otisk_asset::cache::mime_hint(&str) -> Option<MimeHint>
+pub fn otisk_asset::data::any_missing() -> bool
+pub fn otisk_asset::data::bytes(DataItem, &[u8]) -> Option<&[u8]>
+pub fn otisk_asset::data::missing_reads() -> u32
+pub fn otisk_asset::data::record_missing(DataItem)
+pub fn otisk_asset::data::supply(&str, &[u8]) -> Result<(), SupplyError>
+pub fn otisk_asset::data::watch<T>(impl FnOnce() -> T) -> (T, Vec<DataItem>)
 pub fn otisk_asset::data_url::decode_data_url(&str, usize) -> Result<Vec<u8>, DataUrlError>
 pub fn otisk_asset::data_url::is_data_url(&str) -> bool
 pub fn otisk_asset::data_url::truncate_url_for_diagnostic(&str) -> String
@@ -2121,6 +2139,7 @@ pub method otisk_asset::cache::AssetCache::len(&self) -> usize
 pub method otisk_asset::cache::AssetCache::max_entries(&self) -> usize
 pub method otisk_asset::cache::AssetCache::new(Box<dyn AssetResolver>) -> Self
 pub method otisk_asset::cache::AssetCache::with_capacity(Box<dyn AssetResolver>, usize) -> Self
+pub method otisk_asset::data::DataItem::from_name(&str) -> Option<Self>
 pub method otisk_box_tree::tree::Box::children(&self) -> &[BoxId]
 pub method otisk_box_tree::tree::Box::dom_node(&self) -> Option<NodeId>
 pub method otisk_box_tree::tree::Box::style(&self) -> &Arc<ComputedStyle>
@@ -2144,6 +2163,7 @@ pub method otisk_color::convert::IccProfileRegistry::set_default_cmyk(&mut self,
 pub method otisk_color::convert::IccProfileRegistry::srgb(&self) -> &IccProfile
 pub method otisk_color::convert::IccProfileRegistry::swop_v2(&self) -> &IccProfile
 pub method otisk_color::icc::IccProfile::bytes(&self) -> &[u8]
+pub method otisk_color::icc::IccProfile::bytes_or_empty(&self) -> &[u8]
 pub method otisk_color::icc::IccProfile::fogra39() -> Self
 pub method otisk_color::icc::IccProfile::load(&[u8]) -> Result<Self, IccError>
 pub method otisk_color::icc::IccProfile::n_components(&self) -> usize
@@ -2381,6 +2401,7 @@ pub method otisk_text::smart_quotes::SmartQuoteState::new() -> Self
 pub mod otisk::color_bridge
 pub mod otisk::layout_report
 pub mod otisk_asset::cache
+pub mod otisk_asset::data
 pub mod otisk_asset::data_url
 pub mod otisk_box_tree::anon
 pub mod otisk_box_tree::build
@@ -2731,6 +2752,7 @@ pub trait method otisk_layout::block::InlineMeasurer::out_of_time(&self) -> bool
 pub trait method otisk_layout::block::InlineMeasurer::set_percent_height_basis(&mut self, BoxId, Option<f32>)
 pub trait method otisk_text::provider::FontProvider::lookup_chain(&self, &[AtomString], u16, FontStyle) -> Vec<FontHandle>
 pub trait method otisk_text::provider::FontProvider::lookup_chain_with_axes(&self, &[AtomString], u16, FontStyle, &std::collections::BTreeMap<[u8; 4], f32>) -> Vec<FontHandle>
+pub trait method otisk_text::provider::FontProvider::passes_over(&self, FontHandle, &str) -> bool
 pub trait otisk_asset::AssetResolver: Send + Sync
 pub trait otisk_layout::block::InlineMeasurer
 pub trait otisk_layout::path::PathSink
@@ -3172,6 +3194,20 @@ pub variant otisk_asset::cache::MimeHint::Ttf
 pub variant otisk_asset::cache::MimeHint::Unknown
 pub variant otisk_asset::cache::MimeHint::Woff
 pub variant otisk_asset::cache::MimeHint::Woff2
+pub variant otisk_asset::data::DataItem::Arabic
+pub variant otisk_asset::data::DataItem::Bold
+pub variant otisk_asset::data::DataItem::Fogra39
+pub variant otisk_asset::data::DataItem::Hebrew
+pub variant otisk_asset::data::DataItem::HyphenationCs
+pub variant otisk_asset::data::DataItem::HyphenationDe
+pub variant otisk_asset::data::DataItem::HyphenationEnGb
+pub variant otisk_asset::data::DataItem::HyphenationEnUs
+pub variant otisk_asset::data::DataItem::HyphenationFr
+pub variant otisk_asset::data::DataItem::Regular
+pub variant otisk_asset::data::DataItem::Variable
+pub variant otisk_asset::data::SupplyError::UnknownName
+pub variant otisk_asset::data::SupplyError::WrongContent
+pub variant otisk_asset::data::SupplyError::WrongLength
 pub variant otisk_asset::data_url::DataUrlError::Malformed
 pub variant otisk_asset::data_url::DataUrlError::NotDataUrl
 pub variant otisk_asset::data_url::DataUrlError::TooLarge

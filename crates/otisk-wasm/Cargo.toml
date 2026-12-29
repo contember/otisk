@@ -129,6 +129,17 @@ document-pdf = ["bindgen"]
 # See `crates/otisk/tests/wasm_parity.rs` for the consumer side.
 parity_export = []
 
+# The parity harness plus `render_page_rgba_raw`, so a test can compare the
+# preview's pixels too. A feature of its own because `raster-preview` brings
+# wasm-bindgen, which the harness cannot link. `wasm_slim.rs` uses it.
+parity_raster = ["parity_export", "otisk/raster-preview"]
+
+# Leaves the large fonts, hyphenation patterns and the FOGRA39 profile out of
+# the module. The host hands them over with `supplyData`, and a render that
+# needs one it does not have throws a `MissingDataError` naming it. The
+# published `@otisk/preview/slim` is the preview build plus this feature.
+external-data = ["otisk/external-data"]
+
 # Raster preview backend. Turns on `otisk`'s `raster-preview` feature and
 # the `render_page_rgba` / `page_count` wasm-bindgen exports. Off by default
 # so the default bundle and the `wasm_parity` SHA-256 baselines do not depend

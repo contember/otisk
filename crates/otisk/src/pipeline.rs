@@ -1168,6 +1168,17 @@ fn render_document(
         None,
     )?;
 
+    // Only a PDF embeds the images' profiles. A bundled FOGRA39 whose file
+    // is missing is in the pool without bytes.
+    if arena
+        .icc_pool
+        .iter()
+        .any(|profile| profile.bytes.is_empty())
+    {
+        otisk_asset::data::record_missing(otisk_asset::data::DataItem::Fogra39);
+    }
+    check_data()?;
+
     // --- The handle ↔ face map. Both stages 8 and 9 must see the same
     //      ordered slice (handles index into it); reading it off the
     //      provider after page assembly is the canonical way.
@@ -2801,7 +2812,23 @@ fn lay_out_document<T>(
         diagnostics,
         report_ids,
     )?;
+    check_data()?;
     tail(artifacts, &font_provider, &bundle, diagnostics)
+}
+
+/// Stop a render that has already needed a data file it does not have
+/// (`otisk_asset::data`; never in a build that carries its data).
+///
+/// Layout is where everything but the FOGRA39 profile is read, so when it is
+/// done the list of missing files is as complete as this attempt can make it,
+/// and painting the result would be wasted work. The caller that runs the
+/// render inside `otisk_asset::data::watch` reports the files by name; this
+/// error only ends the render.
+fn check_data() -> Result<(), RenderError> {
+    if otisk_asset::data::any_missing() {
+        return Err(RenderError::Layout("a data file is missing".to_owned()));
+    }
+    Ok(())
 }
 
 /// Bail with [`RenderError::ResourceLimit`] if `started.elapsed()` has
