@@ -202,16 +202,21 @@ the same `--profile otisk-release --locked` build on every push, so a per-push
 binary build would mostly duplicate that signal at real Actions cost.
 
 The `wasm` job is tag-gated because npm versions are immutable — it must not run
-on every `main` push. It builds with
-`wasm-pack build crates/otisk-wasm --target web --release --out-dir pkg -- --no-default-features --features raster-preview,document-pdf`,
-overlays the committed `crates/otisk-wasm/npm/package.json` manifest (the
-`@otisk/preview` identity, since wasm-pack regenerates the manifest from the
-`otisk-wasm` crate name), stamps the version from the tag (`vX.Y.Z` → `X.Y.Z`),
-and runs `npm publish --access public`. Before that it builds the package's
-second module, `@otisk/preview/slim` (the same features plus `external-data`,
-into `pkg/slim`), adds its entry and data files with
-`crates/otisk-wasm/npm/assemble-slim.sh`, and tests the assembled package in
-Node.
+on every `main` push. It
+
+1. builds the package with `crates/otisk-wasm/npm/build-package.sh`: two
+   `wasm-pack` builds, `--no-default-features --features raster-preview,document-pdf`
+   for `@otisk/preview` and the same plus `external-data` for
+   `@otisk/preview/slim`, then the committed `npm/package.json` manifest (the
+   `@otisk/preview` identity, since wasm-pack regenerates the manifest from the
+   `otisk-wasm` crate name), the licences, and the slim entry and data files;
+2. stamps the version from the tag (`vX.Y.Z` → `X.Y.Z`);
+3. packs it, unpacks it and tests the result in Node with
+   `crates/otisk-wasm/npm/test-package.sh`;
+4. runs `npm publish --access public`.
+
+The `npm-package` job in `ci.yml` runs steps 1 and 3 nightly, on dispatch and
+on a PR labelled `ci:heavy`.
 
 `--no-default-features` is load-bearing (Issue 483). Without it the default
 feature set comes along, `pdf-export` turns on, and the published package
@@ -219,7 +224,7 @@ exports `render_pdf`, which takes a CMYK output intent and claims PDF/X-4: a
 browser-made print master. The bundle's PDF export is `document-pdf` instead
 (Issue 489), always sRGB and always PDF/A-2b. Print masters come from
 `otisk-server`. `crates/otisk/tests/issue_483_preview_bundle_surface.rs` fails
-if this command loses either flag.
+if a build loses either flag.
 
 Every job runs only in `contember/otisk`, so a fork's tags and pushes publish
 nothing.

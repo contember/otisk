@@ -75,11 +75,14 @@ fn read(rel: &str) -> String {
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("reading {}: {e}", path.display()))
 }
 
-/// The `wasm-pack build` lines the publish workflow runs, trimmed: the one
-/// that becomes `@otisk/preview`, then the one for `@otisk/preview/slim`.
+/// Builds the npm package, for the publish job and for CI.
+const BUILD_SCRIPT: &str = "crates/otisk-wasm/npm/build-package.sh";
+
+/// The `wasm-pack build` lines of [`BUILD_SCRIPT`]: the one that becomes
+/// `@otisk/preview`, then the one for `@otisk/preview/slim`.
 fn publish_wasm_pack_commands() -> [String; 2] {
-    let workflow = read(".github/workflows/publish.yml");
-    let hits = workflow
+    let script = read(BUILD_SCRIPT);
+    let hits = script
         .lines()
         .map(str::trim)
         .filter(|l| l.starts_with("wasm-pack build"))
@@ -87,7 +90,7 @@ fn publish_wasm_pack_commands() -> [String; 2] {
         .collect::<Vec<_>>();
     let [full, slim]: [String; 2] = hits.try_into().unwrap_or_else(|hits| {
         panic!(
-            "expected two `wasm-pack build` lines in publish.yml, `@otisk/preview` and \
+            "expected two `wasm-pack build` lines in {BUILD_SCRIPT}, `@otisk/preview` and \
              `@otisk/preview/slim`, found {hits:#?}\n\
              A further WASM artefact needs the same checks as these two.",
         )
@@ -192,18 +195,36 @@ fn the_published_package_carries_the_slim_build() {
         "slim is the full build plus `external-data`"
     );
 
-    let workflow = read(".github/workflows/publish.yml");
+    in_order(
+        BUILD_SCRIPT,
+        &[
+            "\nset -euo pipefail\n",
+            "--out-dir pkg/slim --",
+            "\ncp crates/otisk-wasm/npm/package.json crates/otisk-wasm/pkg/package.json\n",
+            "\ncrates/otisk-wasm/npm/assemble-slim.sh\n",
+        ],
+    );
+    let build = &format!(" {BUILD_SCRIPT}\n");
+    let test = " crates/otisk-wasm/npm/test-package.sh\n";
+    in_order(
+        ".github/workflows/publish.yml",
+        &["\n  wasm:\n", build, test, "run: npm publish"],
+    );
+    // And a release is not the first to run them.
+    in_order(
+        ".github/workflows/ci.yml",
+        &["\n  npm-package:\n", build, test],
+    );
+}
+
+/// Fails unless the file at `rel` has every one of `steps`, in that order.
+fn in_order(rel: &str, steps: &[&str]) {
+    let text = read(rel);
     let mut from = 0;
-    for step in [
-        "--out-dir pkg/slim --",
-        "cp crates/otisk-wasm/npm/package.json crates/otisk-wasm/pkg/package.json",
-        "\n          crates/otisk-wasm/npm/assemble-slim.sh\n",
-        "run: node --test crates/otisk-wasm/npm/test/slim.test.mjs\n",
-        "run: npm publish",
-    ] {
-        let at = workflow[from..].find(step).unwrap_or_else(|| {
-            panic!("publish.yml does not have {step:?}, or has it in another order")
-        });
+    for step in steps {
+        let at = text[from..]
+            .find(step)
+            .unwrap_or_else(|| panic!("{rel} does not have {step:?}, or has it in another order"));
         from += at + step.len();
     }
 }
