@@ -3772,19 +3772,24 @@ mod tests {
     /// or another device size miss.
     #[test]
     fn gh92_svg_render_is_cached_by_content() {
+        // Markup no other test uses. The cache of parsed SVGs is shared by the
+        // whole process and holds one entry per markup, so a parallel test
+        // that parses the same markup with another photo would replace this
+        // test's entry between two lookups.
+        let svg = GH92_SVG.replace("rotate(15", "rotate(17");
         let photo = jpeg_bytes(192, 92);
-        let first = svg_pixmap_cached(&svg_with_jpeg(GH92_SVG, &photo), (40.0, 40.0)).unwrap();
-        let again = svg_pixmap_cached(&svg_with_jpeg(GH92_SVG, &photo), (40.0, 40.0)).unwrap();
+        let first = svg_pixmap_cached(&svg_with_jpeg(&svg, &photo), (40.0, 40.0)).unwrap();
+        let again = svg_pixmap_cached(&svg_with_jpeg(&svg, &photo), (40.0, 40.0)).unwrap();
         assert!(
             Arc::ptr_eq(&first, &again),
             "a re-parsed identical SVG must hit"
         );
 
-        let other = svg_pixmap_cached(&svg_with_jpeg(GH92_SVG, &jpeg_bytes(192, 93)), (40.0, 40.0))
-            .unwrap();
+        let other =
+            svg_pixmap_cached(&svg_with_jpeg(&svg, &jpeg_bytes(192, 93)), (40.0, 40.0)).unwrap();
         assert!(!Arc::ptr_eq(&first, &other), "other image bytes must miss");
 
-        let bigger = svg_pixmap_cached(&svg_with_jpeg(GH92_SVG, &photo), (41.0, 40.0)).unwrap();
+        let bigger = svg_pixmap_cached(&svg_with_jpeg(&svg, &photo), (41.0, 40.0)).unwrap();
         assert_eq!((bigger.width(), bigger.height()), (41, 40));
 
         // Other markup is another tree.
