@@ -49,14 +49,16 @@ The SemVer commitment covers, from v1.0 onwards:
 - **Public WASM API** of the `otisk-wasm` crate — every
   `#[wasm_bindgen]` export **that a given feature set enables**, and
   its argument shape. The JS-facing call signature is part of the
-  contract. Since Issue 483 the crate has two shipped feature sets and
-  they do not have the same surface: a default build exports
+  contract. The crate has three shipped feature sets and they do not
+  have the same surface: a default build exports
   `render_pdf` / `OtiskEngine#renderPdf`, and the published
   `@otisk/preview` npm bundle
   (`--no-default-features --features raster-preview,document-pdf`) does
   not, and exports `render_document_pdf` / `OtiskEngine#renderDocumentPdf`
-  instead (Issue 489). See §5 for the `pdf-export` and `document-pdf`
-  flags and the reasoning. The commitment is read
+  instead (Issue 489). `@otisk/preview/slim` is that bundle plus
+  `external-data`, which adds `supplyData` and `dataFileNames`. See §5 for
+  the `pdf-export`, `document-pdf` and `external-data` flags and the
+  reasoning. The commitment is read
   per feature set: removing an export from a set that had it is
   breaking *for consumers of that set*.
 - **Output format**: the same engine version and the same input

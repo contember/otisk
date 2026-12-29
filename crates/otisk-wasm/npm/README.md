@@ -253,6 +253,12 @@ and `.icc` files compressed; many servers compress only text by default.
 - **The files belong to one version of the package.** A file that is
   incomplete, damaged or from another version is refused, so give their
   addresses a version or a hash if you cache them for long.
+- **The list of files can change in any release**, a patch release included: a
+  file can be added, renamed or dropped, and a document can need another one
+  than before. If your loader has a list of its own, as with the bundler above,
+  compare it with `dataFileNames()` in a test, and in TypeScript type it as
+  `Partial<Record<DataFileName, string>>`. A loader that serves the whole
+  `data` folder has nothing to update.
 
 ## Diagnostics
 

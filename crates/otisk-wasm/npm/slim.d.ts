@@ -36,6 +36,9 @@ export type DataLoader = (
  * code that calls the engine; it has to be fine with running again from the
  * start.
  *
+ * Calls that need the same file at the same time share one load, by whichever
+ * `load` was asked first, and its failure as well.
+ *
  * Rejects with what `load` or `render` threw, or with an `Error` when `load`
  * returned something other than the file.
  */
