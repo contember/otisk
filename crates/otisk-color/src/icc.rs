@@ -40,6 +40,7 @@
 //! fixture — Phase 4 follow-up).
 
 use core::fmt;
+use std::borrow::Cow;
 
 /// Errors returned by [`IccProfile::load`].
 ///
@@ -148,22 +149,19 @@ pub enum RenderingIntent {
 
 /// A loaded ICC profile.
 ///
-/// The struct owns the raw bytes (so PDF emit can `include_bytes!` →
-/// `IccProfile::load` → stream straight into the `DestOutputProfile`
-/// dictionary without an extra copy) plus the small handful of parsed
+/// Holds the raw bytes, which PDF emit streams into the
+/// `DestOutputProfile` dictionary, plus the small handful of parsed
 /// header fields we use to drive the rest of the pipeline.
 ///
-/// Cloning is cheap-ish — the raw bytes go through a `Vec<u8>` clone,
-/// which is one `memcpy`. Phase 4 makes do with that; if the per-render
-/// hot path grows to load profiles repeatedly (Issue 79 — per-image
-/// profiles), the type can switch to `Arc<[u8]>` internally without an
-/// API break.
+/// A bundled profile borrows its bytes from the binary, so loading and
+/// cloning one copies nothing. A profile loaded from a document owns its
+/// bytes, and cloning it copies them.
 #[derive(Clone, Debug)]
 pub struct IccProfile {
     /// The full ICC byte stream as supplied to [`Self::load`]. Used by
     /// PDF emit (`pdf::emit::write_output_intent`) to stream the bytes
     /// straight into a `/DestOutputProfile` flate-compressed stream.
-    bytes: Vec<u8>,
+    bytes: Cow<'static, [u8]>,
     /// Parsed data colour space (header bytes 16..20).
     space: ProfileSpace,
     /// The raw 4-char data colour-space signature, kept around for
@@ -194,6 +192,13 @@ impl IccProfile {
     ///
     /// Returns [`IccError`] for any of the validation failures above.
     pub fn load(bytes: &[u8]) -> Result<Self, IccError> {
+        Self::parse(Cow::Owned(bytes.to_vec()))
+    }
+
+    /// [`Self::load`] over bytes that are either owned or bundled. A
+    /// bundled profile stays borrowed: every render builds a registry of
+    /// all three, and copying FOGRA39 alone would cost 1 MiB each time.
+    fn parse(bytes: Cow<'static, [u8]>) -> Result<Self, IccError> {
         if bytes.len() < 128 {
             return Err(IccError::TooShort);
         }
@@ -217,7 +222,7 @@ impl IccProfile {
         let space = parse_space(tag)?;
         let version_major = bytes[8];
         Ok(Self {
-            bytes: bytes.to_vec(),
+            bytes,
             space,
             space_tag: tag,
             version_major,
@@ -237,7 +242,7 @@ impl IccProfile {
     /// have failed at `include_bytes!` time otherwise.
     #[must_use]
     pub fn srgb() -> Self {
-        Self::load(SRGB_ICC).expect("bundled sRGB.icc must parse")
+        Self::parse(Cow::Borrowed(SRGB_ICC)).expect("bundled sRGB.icc must parse")
     }
 
     /// "Coated FOGRA39" — basICColor's ISO Coated v2 300% profile
@@ -250,7 +255,8 @@ impl IccProfile {
     /// build artefact.
     #[must_use]
     pub fn fogra39() -> Self {
-        Self::load(COATED_FOGRA39_ICC).expect("bundled CoatedFOGRA39.icc must parse")
+        Self::parse(Cow::Borrowed(COATED_FOGRA39_ICC))
+            .expect("bundled CoatedFOGRA39.icc must parse")
     }
 
     /// "U.S. Web Coated SWOP v2" — saucecontrol/Compact-ICC-Profiles'
@@ -265,7 +271,8 @@ impl IccProfile {
     /// Same contract as [`Self::srgb`].
     #[must_use]
     pub fn swop_v2() -> Self {
-        Self::load(US_WEB_COATED_SWOP_ICC).expect("bundled USWebCoatedSWOP.icc must parse")
+        Self::parse(Cow::Borrowed(US_WEB_COATED_SWOP_ICC))
+            .expect("bundled USWebCoatedSWOP.icc must parse")
     }
 
     /// Raw profile bytes — used by `pdf::emit::write_output_intent` to
