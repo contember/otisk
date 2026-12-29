@@ -299,6 +299,14 @@ fn face_lookup(
 ) -> BTreeMap<fontdb::ID, usize> {
     let mut out: BTreeMap<fontdb::ID, usize> = BTreeMap::new();
     for face_info in fontdb.faces() {
+        // A font whose file is missing: no SVG text used it, or the render
+        // would have stopped after layout.
+        if face_info
+            .post_script_name
+            .starts_with(otisk_asset::data::STAND_IN_PREFIX)
+        {
+            continue;
+        }
         // `with_face_data` borrows the byte slice for the duration
         // of the closure — cheap pointer-into-the-source-Arc, no
         // copy. We probe against every engine face's

@@ -2409,6 +2409,9 @@ dependencies = [
 [[package]]
 name = "otisk-color"
 version = "0.0.0"
+dependencies = [
+ "otisk-asset",
+]
 
 [[package]]
 name = "otisk-deflate"
@@ -2513,6 +2516,7 @@ dependencies = [
  "fontdb",
  "lopdf",
  "miniz_oxide",
+ "otisk-asset",
  "otisk-box-tree",
  "otisk-color",
  "otisk-deflate",

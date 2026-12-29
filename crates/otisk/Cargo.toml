@@ -217,6 +217,12 @@ compressed-objstm = ["dep:lopdf", "otisk-pdf/compressed-objstm", "otisk-options/
 # to pass in. Default builds are network-free.
 http = ["otisk-asset/http", "otisk-style/http"]
 
+# A wasm build without the large fonts, hyphenation patterns and the FOGRA39
+# profile: the host supplies them through `otisk::asset::data`, and has to run
+# each render inside `otisk::asset::data::watch`. Does nothing on any other
+# target. `otisk-wasm` builds `@otisk/preview/slim` with it.
+external-data = ["otisk-asset/external-data"]
+
 [lints]
 workspace = true
 

@@ -240,24 +240,9 @@ jobs:
         # but pin-forward explicitly so a runner image change can't regress it.
         run: npm install -g npm@latest
 
-      - name: Build raster-preview + document-PDF WASM bundle
-        # NOTE: `--out-dir` is a wasm-pack flag and MUST come before the `--`;
-        # everything after `--` is forwarded to `cargo build`, so the cargo
-        # feature flags go there. `--out-dir pkg` is relative to the crate
-        # dir, i.e. crates/otisk-wasm/pkg.
-        #
-        # Issue 483 — `--no-default-features` is load-bearing, not tidiness.
-        # Without it the default feature set comes along, `pdf-export` turns
-        # on, and the published bundle hands JS a `render_pdf` that takes a
-        # CMYK output intent and claims PDF/X-4: a browser-made print master.
-        # Print masters come from `otisk-server` / the `otisk` CLI.
-        #
-        # Issue 489: `document-pdf` is the bundle's PDF export instead: the
-        # free sRGB PDF/A-2b document (`render_document_pdf` /
-        # `renderDocumentPdf`), which cannot be asked for CMYK or PDF/X-4.
-        # `crates/otisk/tests/issue_483_preview_bundle_surface.rs` gates this
-        # exact command string, so dropping either flag fails a test rather
-        # than silently changing the npm surface at the next tag.
+      - name: Build the package
+        # The `npm-package` job in ci.yml builds and tests it with the same two
+        # scripts, so a release is not the first to run them.
         # Issue 467 — the WASM half must report the SAME version the server
         # does, since asserting the two match is the whole point. This job
         # is tag-gated, so the tag is always the release version here.
@@ -267,9 +252,9 @@ jobs:
         run: |
           set -euo pipefail
           export OTISK_RELEASE_VERSION="${OTISK_RELEASE_VERSION#v}"
-          wasm-pack build crates/otisk-wasm --target web --release --out-dir pkg -- --no-default-features --features raster-preview,document-pdf
+          crates/otisk-wasm/npm/build-package.sh
 
-      - name: Overlay @otisk/preview manifest and stamp version from tag
+      - name: Stamp the version from the tag
         # Static strings + trusted GitHub contexts only; no untrusted event
         # input reaches the shell. github.ref_name on a tag push is the tag
         # name (e.g. v1.2.3); strip the leading `v` for the npm version.
@@ -278,21 +263,11 @@ jobs:
         run: |
           set -euo pipefail
           version="${TAG#v}"
-          cp crates/otisk-wasm/npm/package.json crates/otisk-wasm/pkg/package.json
-          # Apache-2.0 §4 asks for the license text and the NOTICE.
-          # THIRD-PARTY-NOTICES.md comes along because the bundle contains
-          # MPL-2.0 components whose source pointer must travel with any
-          # binary distribution.
-          cp crates/otisk-wasm/npm/LICENSE crates/otisk-wasm/pkg/LICENSE
-          cp crates/otisk-wasm/npm/NOTICE crates/otisk-wasm/pkg/NOTICE
-          cp THIRD-PARTY-NOTICES.md crates/otisk-wasm/pkg/
-          # The package ships its own README for JS users (the
-          # crate's README.md, which wasm-pack copies in, is the internal
-          # one) and a runnable example.
-          cp crates/otisk-wasm/npm/README.md crates/otisk-wasm/pkg/README.md
-          mkdir -p crates/otisk-wasm/pkg/examples
-          cp crates/otisk-wasm/npm/examples/node.mjs crates/otisk-wasm/pkg/examples/
           npm --prefix crates/otisk-wasm/pkg version --no-git-tag-version --allow-same-version "$version"
+
+      - name: Test the package as npm packs it
+        # Also fails when a file the manifest lists or exports is missing.
+        run: crates/otisk-wasm/npm/test-package.sh
 
       - name: Publish @otisk/preview to npm (OIDC trusted publishing)
         working-directory: crates/otisk-wasm/pkg

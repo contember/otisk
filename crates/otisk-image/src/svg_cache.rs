@@ -37,6 +37,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
+use otisk_asset::data::{self, STAND_IN_PREFIX};
 use otisk_asset::{AssetResolver, FetchError};
 use otisk_svg::{SvgCascade, SvgDocument};
 
@@ -108,10 +109,16 @@ pub(crate) fn decode_cached(
         inner: resolver,
         resolved: Mutex::new(Vec::new()),
     };
+    let missing_reads = data::missing_reads();
     let decoded = parse(fonts.database(&fontdb), &recording)?;
     let DecodedImage::Svg(doc) = &decoded else {
         return Ok(decoded);
     };
+    if data::missing_reads() != missing_reads {
+        // Its text was laid out with a stand-in font. A cache hit would hand
+        // that to a later render without recording that the font is missing.
+        return Ok(decoded);
+    }
     let resolved = recording
         .resolved
         .into_inner()
@@ -194,8 +201,15 @@ fn intern_fonts(db: &fontdb::Database) -> Option<InternedFonts> {
         let fontdb::Source::Binary(data) = &face.source else {
             return None;
         };
-        let (id, data) = interner.intern(data);
-        key.extend_from_slice(&id.to_le_bytes());
+        // A font whose file is missing is keyed by its metadata, which says
+        // so: reading its bytes would count as needing it.
+        let data = if face.post_script_name.starts_with(STAND_IN_PREFIX) {
+            data.clone()
+        } else {
+            let (id, data) = interner.intern(data);
+            key.extend_from_slice(&id.to_le_bytes());
+            data
+        };
         key.extend_from_slice(
             format!(
                 "{}\0{:?}\0{}\0{:?}\0{:?}\0{:?}\0{}\n",

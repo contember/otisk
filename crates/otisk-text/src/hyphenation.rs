@@ -66,6 +66,8 @@
 use std::io::Cursor;
 use std::sync::OnceLock;
 
+use otisk_asset::data::{self, DataItem};
+
 use hyphenation::{Language, Load, Standard};
 // `Hyphenator` is the crate's *trait*; we re-export only the inherent
 // `hyphenate` adaptation below. Renaming the trait import avoids a name
@@ -421,34 +423,77 @@ fn deserialize(bytes: &[u8], lang: Language) -> Hyphenator {
     Hyphenator { inner }
 }
 
-/// The static hyphenator for [`Lang::Czech`].
+/// The hyphenator for `lang`, or `None` when it has no patterns, or when the
+/// build leaves them out and the host has not supplied them: that is
+/// recorded in [`otisk_asset::data`] and fails the render.
+fn load(lang: Lang) -> Option<&'static Hyphenator> {
+    let (cell, item, bundled, language) = match lang {
+        Lang::Czech => (&CZECH, DataItem::HyphenationCs, CS_BYTES, Language::Czech),
+        Lang::EnglishUS => (
+            &ENGLISH_US,
+            DataItem::HyphenationEnUs,
+            EN_US_BYTES,
+            Language::EnglishUS,
+        ),
+        Lang::EnglishGB => (
+            &ENGLISH_GB,
+            DataItem::HyphenationEnGb,
+            EN_GB_BYTES,
+            Language::EnglishGB,
+        ),
+        Lang::German1996 => (
+            &GERMAN_1996,
+            DataItem::HyphenationDe,
+            DE_1996_BYTES,
+            Language::German1996,
+        ),
+        Lang::French => (&FRENCH, DataItem::HyphenationFr, FR_BYTES, Language::French),
+        Lang::Turkish | Lang::Azerbaijani => return None,
+    };
+    match data::bytes(item, bundled) {
+        Some(bytes) => Some(cell.get_or_init(|| deserialize(bytes, language))),
+        None => {
+            data::record_missing(item);
+            None
+        }
+    }
+}
+
+/// [`load`] for a language that has patterns.
+fn loaded(lang: Lang) -> &'static Hyphenator {
+    load(lang).expect("this build's hyphenation patterns have to be supplied first")
+}
+
+/// The static hyphenator for [`Lang::Czech`]. Like the other four, it panics
+/// in a build that leaves its data out until the patterns are supplied;
+/// [`by_variant`] does not.
 #[must_use]
 pub fn czech() -> &'static Hyphenator {
-    CZECH.get_or_init(|| deserialize(CS_BYTES, Language::Czech))
+    loaded(Lang::Czech)
 }
 
 /// The static hyphenator for [`Lang::EnglishUS`].
 #[must_use]
 pub fn english_us() -> &'static Hyphenator {
-    ENGLISH_US.get_or_init(|| deserialize(EN_US_BYTES, Language::EnglishUS))
+    loaded(Lang::EnglishUS)
 }
 
 /// The static hyphenator for [`Lang::EnglishGB`].
 #[must_use]
 pub fn english_gb() -> &'static Hyphenator {
-    ENGLISH_GB.get_or_init(|| deserialize(EN_GB_BYTES, Language::EnglishGB))
+    loaded(Lang::EnglishGB)
 }
 
 /// The static hyphenator for [`Lang::German1996`].
 #[must_use]
 pub fn german_1996() -> &'static Hyphenator {
-    GERMAN_1996.get_or_init(|| deserialize(DE_1996_BYTES, Language::German1996))
+    loaded(Lang::German1996)
 }
 
 /// The static hyphenator for [`Lang::French`].
 #[must_use]
 pub fn french() -> &'static Hyphenator {
-    FRENCH.get_or_init(|| deserialize(FR_BYTES, Language::French))
+    loaded(Lang::French)
 }
 
 /// Pick the hyphenator for an arbitrary BCP-47 tag.
@@ -490,14 +535,7 @@ pub fn from_lang(tag: &str) -> Option<&'static Hyphenator> {
 /// them, and the `None` arm performs no lazy dictionary load.
 #[must_use]
 pub fn by_variant(lang: Lang) -> Option<&'static Hyphenator> {
-    match lang {
-        Lang::Czech => Some(czech()),
-        Lang::EnglishUS => Some(english_us()),
-        Lang::EnglishGB => Some(english_gb()),
-        Lang::German1996 => Some(german_1996()),
-        Lang::French => Some(french()),
-        Lang::Turkish | Lang::Azerbaijani => None,
-    }
+    load(lang)
 }
 
 // ---------------------------------------------------------------------------

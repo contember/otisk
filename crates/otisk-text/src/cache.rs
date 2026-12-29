@@ -55,6 +55,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
+use otisk_asset::data::{self, DataItem};
 use otisk_asset::AssetResolver;
 use otisk_style::font::{FontHandle, FontStyle};
 
@@ -405,7 +406,7 @@ impl FontCache {
             RANK_BUNDLED,
         );
         #[cfg(any(test, feature = "test-support"))]
-        cache.register_test_faces(bundled);
+        cache.register_test_faces(&bundled);
         cache.fallback_chain = vec![
             AtomString::from(DEFAULT_FAMILY),
             AtomString::from(HEBREW_FAMILY),
@@ -607,7 +608,25 @@ impl FontCache {
         // fontdb's internal SlotMap keys are deterministic across
         // runs.
         for (family, faces) in &self.families {
+            // The alias a face gets below, when its own names lack it.
+            let add_alias = |info: &mut fontdb::FaceInfo| {
+                let already_named = info
+                    .families
+                    .iter()
+                    .any(|(name, _)| name.as_str() == family.as_str());
+                if !already_named {
+                    info.families
+                        .push((family.to_string(), fontdb::Language::English_UnitedStates));
+                }
+            };
             for face in faces {
+                if let Some(item) = face.face.missing() {
+                    if let Some(mut info) = missing_face_info(item, &face.face) {
+                        add_alias(&mut info);
+                        db.push_face_info(info);
+                    }
+                    continue;
+                }
                 let bytes: Vec<u8> = (*face.face.bytes).clone();
                 // Issue 464 — expose the face under the family name the
                 // engine knows it by, as well as the ones its own `name`
@@ -639,22 +658,15 @@ impl FontCache {
                     };
                     let mut info = info.clone();
                     info.id = fontdb::ID::dummy();
-                    let already_named = info
-                        .families
-                        .iter()
-                        .any(|(name, _)| name.as_str() == family.as_str());
-                    if !already_named {
-                        // APPEND, never insert at the front: fontdb treats
-                        // `families[0]` as the primary name, and usvg /
-                        // svg2pdf carry that through to the embedded font.
-                        // Displacing a face's own primary name perturbs
-                        // resolution — and the emitted font objects — for
-                        // documents that never asked for the alias.
-                        // Appending adds a way to find the face without
-                        // changing what it is called.
-                        info.families
-                            .push((family.to_string(), fontdb::Language::English_UnitedStates));
-                    }
+                    // The alias is APPENDED, never inserted at the front:
+                    // fontdb treats `families[0]` as the primary name, and
+                    // usvg / svg2pdf carry that through to the embedded
+                    // font. Displacing a face's own primary name perturbs
+                    // resolution, and the emitted font objects, for
+                    // documents that never asked for the alias. Appending
+                    // adds a way to find the face without changing what it
+                    // is called.
+                    add_alias(&mut info);
                     db.push_face_info(info);
                 }
             }
@@ -808,6 +820,10 @@ pub(crate) fn canonical_axes_bytes(axes: &std::collections::BTreeMap<[u8; 4], f3
 /// render. Sharing the faces also shares each face's cached rustybuzz
 /// face across renders. A face is immutable once parsed (its one lazy
 /// field is a `OnceLock`), so sharing it changes no output.
+///
+/// In a build that leaves its data out, a font the host has not supplied yet
+/// is a stand-in ([`FontFace::stand_in`]), and the next render after
+/// `otisk_asset::data::supply` gets the real one.
 struct BundledFaces {
     regular: Arc<FontFace>,
     bold: Arc<FontFace>,
@@ -821,33 +837,183 @@ struct BundledFaces {
     cff_test: Arc<FontFace>,
 }
 
-/// [`BundledFaces`], parsed on first use.
+/// [`BundledFaces`], each parsed on first use.
 ///
 /// # Panics
 ///
 /// Panics if a bundled font fails to parse, which only a corrupted build
 /// can reach (see [`FontCache::with_default`]).
-fn bundled_faces() -> &'static BundledFaces {
-    static FACES: OnceLock<BundledFaces> = OnceLock::new();
-    FACES.get_or_init(|| {
-        let parse = |bytes: &'static [u8], what: &str| {
-            Arc::new(
-                FontFace::from_static(bytes)
-                    .unwrap_or_else(|e| panic!("bundled {what} must parse: {e:?}")),
-            )
-        };
-        BundledFaces {
-            regular: parse(DEFAULT_FONT_BYTES, "default font"),
-            bold: parse(BOLD_FONT_BYTES, "bold font"),
-            hebrew: parse(HEBREW_FONT_BYTES, "Noto Sans Hebrew"),
-            arabic: parse(ARABIC_FONT_BYTES, "Noto Sans Arabic"),
-            cjk: parse(CJK_FONT_BYTES, "Noto Sans CJK JP subset"),
-            variable: parse(VARIABLE_FONT_BYTES, "variable Noto Sans"),
-            #[cfg(any(test, feature = "test-support"))]
-            morx_test: parse(MORX_TEST_FONT_BYTES, "Morx Test font"),
-            #[cfg(any(test, feature = "test-support"))]
-            cff_test: parse(CFF_TEST_FONT_BYTES, "CFF Test font"),
+fn bundled_faces() -> BundledFaces {
+    static CJK: OnceLock<Arc<FontFace>> = OnceLock::new();
+    #[cfg(any(test, feature = "test-support"))]
+    static MORX_TEST: OnceLock<Arc<FontFace>> = OnceLock::new();
+    #[cfg(any(test, feature = "test-support"))]
+    static CFF_TEST: OnceLock<Arc<FontFace>> = OnceLock::new();
+    BundledFaces {
+        regular: item_face(DataItem::Regular, DEFAULT_FONT_BYTES),
+        bold: item_face(DataItem::Bold, BOLD_FONT_BYTES),
+        hebrew: item_face(DataItem::Hebrew, HEBREW_FONT_BYTES),
+        arabic: item_face(DataItem::Arabic, ARABIC_FONT_BYTES),
+        cjk: parsed_once(&CJK, CJK_FONT_BYTES, "Noto Sans CJK JP subset"),
+        variable: item_face(DataItem::Variable, VARIABLE_FONT_BYTES),
+        #[cfg(any(test, feature = "test-support"))]
+        morx_test: parsed_once(&MORX_TEST, MORX_TEST_FONT_BYTES, "Morx Test font"),
+        #[cfg(any(test, feature = "test-support"))]
+        cff_test: parsed_once(&CFF_TEST, CFF_TEST_FONT_BYTES, "CFF Test font"),
+    }
+}
+
+/// The face of a bundled font the build may leave out: the real one, or a
+/// stand-in while its file is missing.
+fn item_face(item: DataItem, bundled: &'static [u8]) -> Arc<FontFace> {
+    static REAL: [OnceLock<Arc<FontFace>>; DataItem::ALL.len()] =
+        [const { OnceLock::new() }; DataItem::ALL.len()];
+    static STAND_INS: [OnceLock<Arc<FontFace>>; DataItem::ALL.len()] =
+        [const { OnceLock::new() }; DataItem::ALL.len()];
+    match data::bytes(item, bundled) {
+        Some(bytes) => parsed_once(&REAL[item as usize], bytes, item.name()),
+        None => {
+            Arc::clone(STAND_INS[item as usize].get_or_init(|| Arc::new(FontFace::stand_in(item))))
         }
+    }
+}
+
+fn parsed_once(
+    cell: &'static OnceLock<Arc<FontFace>>,
+    bytes: &'static [u8],
+    what: &str,
+) -> Arc<FontFace> {
+    Arc::clone(cell.get_or_init(|| {
+        Arc::new(
+            FontFace::from_static(bytes)
+                .unwrap_or_else(|e| panic!("bundled {what} must parse: {e:?}")),
+        )
+    }))
+}
+
+/// Characters neither the Hebrew nor the Arabic font has: CJK, Hangul,
+/// arrows and symbols, emoji.
+const NOT_IN_RTL_FONTS: [std::ops::RangeInclusive<u32>; 10] = [
+    0x2190..=0x2219,
+    0x221B..=0x25CB,
+    0x25CD..=0x2BFF,
+    0x2E80..=0x9FFF,
+    0xAC00..=0xD7AF,
+    0xF900..=0xFAFF,
+    0xFF00..=0xFFEF,
+    0x1F000..=0x1FAFF,
+    0x20000..=0x2FFFF,
+    0x30000..=0x3FFFF,
+];
+
+/// Arabic letters and digits, which the Hebrew font does not have. Combining
+/// marks and shared punctuation are left out.
+const ARABIC_LETTERS: [std::ops::RangeInclusive<u32>; 5] = [
+    0x0620..=0x064A,
+    0x0660..=0x0669,
+    0x0671..=0x06D3,
+    0xFB50..=0xFBB1,
+    0xFE80..=0xFEFC,
+];
+
+/// What a script's own font is for, to guess from text alone.
+const HEBREW_BLOCKS: [std::ops::RangeInclusive<u32>; 2] = [0x0590..=0x05FF, 0xFB1D..=0xFB4F];
+const ARABIC_BLOCKS: [std::ops::RangeInclusive<u32>; 5] = [
+    0x0600..=0x06FF,
+    0x0750..=0x077F,
+    0x0870..=0x08FF,
+    0xFB50..=0xFDFF,
+    0xFE70..=0xFEFC,
+];
+
+fn in_ranges(c: char, ranges: &[std::ops::RangeInclusive<u32>]) -> bool {
+    ranges.iter().any(|range| range.contains(&(c as u32)))
+}
+
+/// [`FontProvider::passes_over`] for the fallback font `item`, whose file is
+/// missing. `failed` says the render already lacks something.
+///
+/// Until then passing over must be exact, because the render may succeed. A
+/// single character the real font does not have shapes there to one
+/// `.notdef`, which the next face in the chain (the CJK subset, always
+/// present, is the last) then replaces, so skipping the font leaves the same
+/// result. For anything else the font counts as needed.
+///
+/// Once the render has failed, `text` may be here only because the default
+/// font is missing too, so a script's font is asked for only when its own
+/// script is in `text`.
+fn passes_over_missing(item: DataItem, text: &str, failed: bool) -> bool {
+    if failed {
+        return match item {
+            DataItem::Hebrew => !text.chars().any(|c| in_ranges(c, &HEBREW_BLOCKS)),
+            DataItem::Arabic => !text.chars().any(|c| in_ranges(c, &ARABIC_BLOCKS)),
+            _ => false,
+        };
+    }
+    let mut chars = text.chars();
+    let (Some(c), None) = (chars.next(), chars.next()) else {
+        return false;
+    };
+    match item {
+        DataItem::Hebrew => in_ranges(c, &NOT_IN_RTL_FONTS) || in_ranges(c, &ARABIC_LETTERS),
+        DataItem::Arabic => in_ranges(c, &NOT_IN_RTL_FONTS),
+        _ => false,
+    }
+}
+
+/// The bytes of a missing font in an SVG font database. `fontdb` picks a face
+/// by the metadata beside it and asks for the bytes only to use the face, so
+/// that is when the item is recorded.
+struct MissingFontData {
+    item: DataItem,
+    stand_in: Arc<FontFace>,
+}
+
+impl AsRef<[u8]> for MissingFontData {
+    fn as_ref(&self) -> &[u8] {
+        // Looking for a character the chosen font lacks, usvg opens every
+        // face in turn. When the chosen font is missing that says nothing
+        // about the others, so then only the default faces are recorded.
+        // The text laid out with this one is still wrong, whoever reads it.
+        if !data::any_missing() || matches!(self.item, DataItem::Regular | DataItem::Bold) {
+            data::record_missing(self.item);
+        } else {
+            data::count_stand_in_read();
+        }
+        self.stand_in.bytes.as_slice()
+    }
+}
+
+/// What `fontdb` reads from the file of the bundled font `item`: its family
+/// name, PostScript name and weight. All of them are upright, of normal
+/// width and proportional.
+fn svg_metadata(item: DataItem) -> Option<(&'static str, &'static str, u16)> {
+    match item {
+        DataItem::Regular => Some(("Noto Sans", "NotoSans-Regular", 400)),
+        DataItem::Bold => Some(("Noto Sans", "NotoSans-Bold", 700)),
+        DataItem::Hebrew => Some(("Noto Sans Hebrew", "NotoSansHebrew-Regular", 400)),
+        DataItem::Arabic => Some(("Noto Sans Arabic", "NotoSansArabic-Regular", 400)),
+        DataItem::Variable => Some(("Noto Sans", "NotoSans-Regular", 400)),
+        _ => None,
+    }
+}
+
+/// The `fontdb` entry of a font whose file is missing.
+fn missing_face_info(item: DataItem, stand_in: &Arc<FontFace>) -> Option<fontdb::FaceInfo> {
+    let (family, post_script_name, weight) = svg_metadata(item)?;
+    Some(fontdb::FaceInfo {
+        id: fontdb::ID::dummy(),
+        source: fontdb::Source::Binary(Arc::new(MissingFontData {
+            item,
+            stand_in: Arc::clone(stand_in),
+        })),
+        index: 0,
+        families: vec![(family.to_owned(), fontdb::Language::English_UnitedStates)],
+        post_script_name: format!("{}{post_script_name}", data::STAND_IN_PREFIX),
+        style: fontdb::Style::Normal,
+        weight: fontdb::Weight(weight),
+        stretch: fontdb::Stretch::Normal,
+        monospaced: false,
     })
 }
 
@@ -1162,9 +1328,23 @@ impl<'a> FontProvider for FontCacheProvider<'a> {
     }
 
     fn face(&self, handle: FontHandle) -> &FontFace {
-        self.faces
+        let face = self
+            .faces
             .get(handle.0 as usize)
-            .expect("FontHandle issued by this provider must be valid")
+            .expect("FontHandle issued by this provider must be valid");
+        // Shaping and every metric go through here, and a face that is only
+        // interned as part of a chain does not, so this is where a missing
+        // font turns out to be needed.
+        if let Some(item) = face.missing() {
+            data::record_missing(item);
+        }
+        face
+    }
+
+    fn passes_over(&self, handle: FontHandle, text: &str) -> bool {
+        let face = self.faces.get(handle.0 as usize);
+        face.and_then(FontFace::missing)
+            .is_some_and(|item| passes_over_missing(item, text, data::any_missing()))
     }
 
     fn lookup_chain(
@@ -1195,3 +1375,7 @@ impl<'a> FontProvider for FontCacheProvider<'a> {
         self.lookup_chain_for_with_axes(family, weight, style, axes)
     }
 }
+
+#[cfg(test)]
+#[path = "missing_font_tests.rs"]
+mod missing_font_tests;

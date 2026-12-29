@@ -180,6 +180,86 @@ engine.tryRegisterFont("Inter", interRegularBytes); // throws if the bytes are n
 const page = engine.renderPageRgba(html, css, null, 0, 2); // font-family: Inter just works
 ```
 
+## A smaller download: `@otisk/preview/slim`
+
+`@otisk/preview` is one 4.1 MB file (gzip), and a good part of it is fonts,
+hyphenation patterns and a colour profile that most documents do not need.
+`@otisk/preview/slim` is the same engine with those left out: 2.4 MB, plus
+the files a document turns out to use. The output is the same, byte for
+byte.
+
+It makes no request of its own. You write a loader that returns the bytes of
+a named file, and `withData` calls it for what is missing. The files are in
+the package's `data` folder.
+
+With a bundler (Vite here), import the address of each file you want to
+offer:
+
+```js
+import init, { render_page_rgba, withData } from "@otisk/preview/slim";
+import regular from "@otisk/preview/data/noto-sans-regular.ttf?url";
+import bold from "@otisk/preview/data/noto-sans-bold.ttf?url";
+
+const urls = { "noto-sans-regular.ttf": regular, "noto-sans-bold.ttf": bold };
+
+async function load(name) {
+  if (!urls[name]) throw new Error(`${name} is not part of this app`);
+  const response = await fetch(urls[name]);
+  if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+await init();
+const page = await withData(load, () => render_page_rgba(html, css, null, null, null, 0, 2));
+```
+
+Hosting the package yourself, copy it to your server and use the folder:
+
+```js
+import init, { render_page_rgba, withData } from "/otisk/slim.js";
+
+async function load(name) {
+  const response = await fetch(`/otisk/data/${name}`);
+  if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+```
+
+`examples/slim.mjs` does the same in Node. Serve `.wasm`, `.ttf`, `.bincode`
+and `.icc` files compressed; many servers compress only text by default.
+
+| file | gzip | a document needs it for |
+|---|---|---|
+| `noto-sans-regular.ttf` | 284 KB | text in no font of yours |
+| `noto-sans-bold.ttf` | 179 KB | the same, from weight 600 up |
+| `noto-sans-hebrew.ttf` | 14 KB | Hebrew your fonts do not cover |
+| `noto-sans-arabic.ttf` | 98 KB | Arabic your fonts do not cover |
+| `noto-sans-variable.ttf` | 71 KB | `font-family: "Noto Sans Variable"` |
+| `hyphenation-cs.bincode` | 29 KB | `hyphens: auto` in Czech |
+| `hyphenation-de.bincode` | 128 KB | in German |
+| `hyphenation-en-gb.bincode` | 31 KB | in British English |
+| `hyphenation-en-us.bincode` | 32 KB | in US English |
+| `hyphenation-fr.bincode` | 5 KB | in French |
+| `fogra39.icc` | 779 KB | a PDF with a CMYK image that has no profile of its own |
+
+- **A render that lacks a file fails, and never draws something else.** It
+  throws an `Error` whose `name` is `"MissingDataError"` and whose `missing`
+  lists every file it could tell it needs, now and then one it could have
+  done without. `withData` loads them and renders again, so a document that
+  needs something new is laid out twice, and later ones once.
+- **`supplyData(name, bytes)`** hands a file over directly, for one you know
+  you will need: `supplyData("noto-sans-regular.ttf", bytes)` before the
+  first render saves the second one. `dataFileNames()` lists the names.
+- **The files belong to one version of the package.** A file that is
+  incomplete, damaged or from another version is refused, so give their
+  addresses a version or a hash if you cache them for long.
+- **The list of files can change in any release**, a patch release included: a
+  file can be added, renamed or dropped, and a document can need another one
+  than before. If your loader has a list of its own, as with the bundler above,
+  compare it with `dataFileNames()` in a test, and in TypeScript type it as
+  `Partial<Record<DataFileName, string>>`. A loader that serves the whole
+  `data` folder has nothing to update.
+
 ## Diagnostics
 
 A render does not stop at the first problem. It sets the page with what it

@@ -28,6 +28,10 @@ ureq = { version = "2", optional = true }
 [features]
 # Opt-in HTTP(S) resolver (`HttpResolver`). Pulls in `ureq`.
 http = ["dep:ureq"]
+# A wasm build that leaves the large fonts, hyphenation patterns and the
+# FOGRA39 profile out, for the host to supply (`src/data.rs`). Does nothing
+# on any other target.
+external-data = []
 
 [lints]
 workspace = true

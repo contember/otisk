@@ -75,25 +75,35 @@ fn read(rel: &str) -> String {
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("reading {}: {e}", path.display()))
 }
 
-/// The `wasm-pack build` line the publish workflow runs, with its
-/// leading indentation trimmed.
-fn publish_wasm_pack_command() -> String {
-    let workflow = read(".github/workflows/publish.yml");
-    let mut hits = workflow
+/// Builds the npm package, for the publish job and for CI.
+const BUILD_SCRIPT: &str = "crates/otisk-wasm/npm/build-package.sh";
+
+/// The `wasm-pack build` lines of [`BUILD_SCRIPT`]: the one that becomes
+/// `@otisk/preview`, then the one for `@otisk/preview/slim`.
+fn publish_wasm_pack_commands() -> [String; 2] {
+    let script = read(BUILD_SCRIPT);
+    let hits = script
         .lines()
         .map(str::trim)
         .filter(|l| l.starts_with("wasm-pack build"))
         .map(str::to_owned)
         .collect::<Vec<_>>();
-    assert_eq!(
-        hits.len(),
-        1,
-        "expected exactly one `wasm-pack build` line in publish.yml, found {}: {hits:#?}\n\
-         If the publish job legitimately grew a second WASM artefact, this helper needs to \
-         select the one that becomes `@otisk/preview` rather than assuming there is only one.",
-        hits.len(),
+    let [full, slim]: [String; 2] = hits.try_into().unwrap_or_else(|hits| {
+        panic!(
+            "expected two `wasm-pack build` lines in {BUILD_SCRIPT}, `@otisk/preview` and \
+             `@otisk/preview/slim`, found {hits:#?}\n\
+             A further WASM artefact needs the same checks as these two.",
+        )
+    });
+    assert!(
+        full.contains("--out-dir pkg --"),
+        "not the build of `@otisk/preview`:\n  {full}",
     );
-    hits.pop().expect("one hit")
+    assert!(
+        slim.contains("--out-dir pkg/slim --"),
+        "not the build of `@otisk/preview/slim`:\n  {slim}",
+    );
+    [full, slim]
 }
 
 /// The cargo features a `wasm-pack build ... -- <cargo args>` (or a
@@ -128,8 +138,12 @@ fn enabled_features(cmd: &str) -> Vec<String> {
 /// `--no-default-features` narrows the bundle to the preview surface.
 #[test]
 fn the_published_bundle_is_built_without_default_features() {
-    let cmd = publish_wasm_pack_command();
+    for cmd in publish_wasm_pack_commands() {
+        check_published_build(&cmd);
+    }
+}
 
+fn check_published_build(cmd: &str) {
     assert!(
         cmd.contains("crates/otisk-wasm"),
         "the publish job's wasm-pack line no longer builds `crates/otisk-wasm`:\n  {cmd}",
@@ -143,7 +157,7 @@ fn the_published_bundle_is_built_without_default_features() {
         !cmd.contains("--all-features"),
         "Issue 483: `--all-features` turns `pdf-export` back on for the published bundle:\n  {cmd}",
     );
-    let enabled = enabled_features(&cmd);
+    let enabled = enabled_features(cmd);
     assert!(
         !enabled.iter().any(|f| f == "pdf-export"),
         "Issue 483: the publish job names `pdf-export` directly, so `@otisk/preview` would \
@@ -161,6 +175,58 @@ fn the_published_bundle_is_built_without_default_features() {
          export, which makes CMYK PDF/X-4 print masters. Those come from otisk-server.\n\
          Offending command:\n  {cmd}",
     );
+}
+
+/// `npm/package.json` offers `./slim`, so a release has to carry its files:
+/// the same build without the data, assembled into the package and tested
+/// before `npm publish`.
+#[test]
+fn the_published_package_carries_the_slim_build() {
+    let [full, slim] = publish_wasm_pack_commands().map(|cmd| {
+        let mut features = enabled_features(&cmd);
+        features.sort();
+        features
+    });
+    let mut expected = full;
+    expected.push("external-data".to_owned());
+    expected.sort();
+    assert_eq!(
+        slim, expected,
+        "slim is the full build plus `external-data`"
+    );
+
+    in_order(
+        BUILD_SCRIPT,
+        &[
+            "\nset -euo pipefail\n",
+            "--out-dir pkg/slim --",
+            "\ncp crates/otisk-wasm/npm/package.json crates/otisk-wasm/pkg/package.json\n",
+            "\ncrates/otisk-wasm/npm/assemble-slim.sh\n",
+        ],
+    );
+    let build = &format!(" {BUILD_SCRIPT}\n");
+    let test = " crates/otisk-wasm/npm/test-package.sh\n";
+    in_order(
+        ".github/workflows/publish.yml",
+        &["\n  wasm:\n", build, test, "run: npm publish"],
+    );
+    // And a release is not the first to run them.
+    in_order(
+        ".github/workflows/ci.yml",
+        &["\n  npm-package:\n", build, test],
+    );
+}
+
+/// Fails unless the file at `rel` has every one of `steps`, in that order.
+fn in_order(rel: &str, steps: &[&str]) {
+    let text = read(rel);
+    let mut from = 0;
+    for step in steps {
+        let at = text[from..]
+            .find(step)
+            .unwrap_or_else(|| panic!("{rel} does not have {step:?}, or has it in another order"));
+        from += at + step.len();
+    }
 }
 
 /// The published features must not reach `pdf-export`, at any depth.
@@ -212,9 +278,12 @@ fn the_preview_feature_does_not_reach_pdf_export() {
         features.keys().collect::<Vec<_>>(),
     );
     let mut reached = Vec::new();
-    // Walk what the publish command actually enables, not a list written
-    // here, so a feature added to that command is followed too.
-    let mut queue = enabled_features(&publish_wasm_pack_command());
+    // Walk what the publish commands actually enable, not a list written
+    // here, so a feature added to one of them is followed too.
+    let mut queue: Vec<String> = publish_wasm_pack_commands()
+        .iter()
+        .flat_map(|cmd| enabled_features(cmd))
+        .collect();
     assert!(
         !queue.is_empty(),
         "could not read any `--features` from the publish command",
@@ -374,13 +443,18 @@ fn both_document_exports_are_gated_and_pinned() {
     }
 }
 
-/// Issue 489 review: the published combination is built in CI on every
+/// Issue 489 review: the published combinations are built in CI on every
 /// PR, not first at release time. The CI step must name exactly the
 /// features the publish job does, so the two cannot drift apart.
 #[test]
 fn ci_builds_the_published_feature_combination() {
-    let publish = publish_wasm_pack_command();
-    let mut published = enabled_features(&publish);
+    for publish in publish_wasm_pack_commands() {
+        check_ci_builds(&publish);
+    }
+}
+
+fn check_ci_builds(publish: &str) {
+    let mut published = enabled_features(publish);
     published.sort();
 
     let ci = read(".github/workflows/ci.yml");

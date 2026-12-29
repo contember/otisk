@@ -20,6 +20,7 @@ miniz_oxide = "0.8"
 rustybuzz = "0.20"
 lopdf = { workspace = true, optional = true }
 
+otisk-asset = { path = "../otisk-asset" }
 otisk-deflate = { path = "../otisk-deflate" }
 # The source-PDF reader behind `<img src="logo.pdf">`. Decode-only and
 # dependency-light on purpose rather than built on `lopdf` (a whole PDF

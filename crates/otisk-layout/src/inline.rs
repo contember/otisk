@@ -3206,6 +3206,10 @@ fn reshape_notdef_clusters(
             continue;
         }
         let sub_slice = &slice[cluster_start..cluster_end];
+        if font_provider.passes_over(fallback_handle, sub_slice) {
+            out.push(c.clone());
+            continue;
+        }
         let sub_range_start = range_start + cluster_start;
         let reshaped = shape_slice_with_face(
             segment,

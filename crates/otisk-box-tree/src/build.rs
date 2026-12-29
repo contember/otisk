@@ -3842,7 +3842,10 @@ fn assign_icc_pool_slot(
             (IccProfile::srgb(), 3)
         }
     };
-    intern_icc_blob(&mut arena.icc_pool, profile.bytes(), n)
+    // Only a PDF embeds the pool. The pipeline checks it for a FOGRA39 that
+    // was never supplied before it writes one, so a raster preview of the
+    // same document does without the file.
+    intern_icc_blob(&mut arena.icc_pool, profile.bytes_or_empty(), n)
 }
 
 /// Append `bytes` to `pool` unless an existing entry already has the

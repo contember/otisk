@@ -650,22 +650,21 @@ fn every_channel_ships_the_licence_and_the_notices() {
             "npm/package.json's `files` must name {named}",
         );
     }
-    // The SPECIFIC copies, not merely a mention of the file names somewhere in
-    // the workflow. An earlier version asserted `workflow.contains("LICENSE")`
-    // and passed with the npm copy deleted, because the tarball step also names
-    // LICENSE — a gate that read as strict and tested nothing. Caught by
-    // mutation.
+    // The SPECIFIC copies, not merely a mention of the file names: the script
+    // names them in comments too.
+    let build = std::fs::read_to_string(root.join("crates/otisk-wasm/npm/build-package.sh"))
+        .expect("read npm/build-package.sh");
     assert!(
-        workflow.contains("cp crates/otisk-wasm/npm/LICENSE crates/otisk-wasm/pkg/LICENSE"),
-        "publish.yml must copy the Apache-2.0 text into the published package",
+        build.contains("\ncp crates/otisk-wasm/npm/LICENSE crates/otisk-wasm/pkg/LICENSE\n"),
+        "build-package.sh must copy the Apache-2.0 text into the published package",
     );
     assert!(
-        workflow.contains("cp crates/otisk-wasm/npm/NOTICE crates/otisk-wasm/pkg/NOTICE"),
-        "publish.yml must copy the NOTICE into the published package (Apache-2.0 §4(d))",
+        build.contains("\ncp crates/otisk-wasm/npm/NOTICE crates/otisk-wasm/pkg/NOTICE\n"),
+        "build-package.sh must copy the NOTICE into the published package (Apache-2.0 §4(d))",
     );
     assert!(
-        workflow.contains("cp THIRD-PARTY-NOTICES.md crates/otisk-wasm/pkg/"),
-        "publish.yml must copy the third-party notices into the published package: the \
+        build.contains("\ncp THIRD-PARTY-NOTICES.md crates/otisk-wasm/pkg/\n"),
+        "build-package.sh must copy the third-party notices into the published package: the \
          bundle contains MPL-2.0 components and the source pointer is owed to whoever \
          receives the binary",
     );

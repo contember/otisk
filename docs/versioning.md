@@ -49,14 +49,16 @@ The SemVer commitment covers, from v1.0 onwards:
 - **Public WASM API** of the `otisk-wasm` crate — every
   `#[wasm_bindgen]` export **that a given feature set enables**, and
   its argument shape. The JS-facing call signature is part of the
-  contract. Since Issue 483 the crate has two shipped feature sets and
-  they do not have the same surface: a default build exports
+  contract. The crate has three shipped feature sets and they do not
+  have the same surface: a default build exports
   `render_pdf` / `OtiskEngine#renderPdf`, and the published
   `@otisk/preview` npm bundle
   (`--no-default-features --features raster-preview,document-pdf`) does
   not, and exports `render_document_pdf` / `OtiskEngine#renderDocumentPdf`
-  instead (Issue 489). See §5 for the `pdf-export` and `document-pdf`
-  flags and the reasoning. The commitment is read
+  instead (Issue 489). `@otisk/preview/slim` is that bundle plus
+  `external-data`, which adds `supplyData` and `dataFileNames`. See §5 for
+  the `pdf-export`, `document-pdf` and `external-data` flags and the
+  reasoning. The commitment is read
   per feature set: removing an export from a set that had it is
   breaking *for consumers of that set*.
 - **Output format**: the same engine version and the same input
@@ -724,10 +726,12 @@ feature flags. Each flag carries one of three stability levels:
 | `document-pdf` (default) | `otisk-wasm` | **Stable** | Issue 489. The free sRGB document export: the free `render_document_pdf` and `OtiskEngine#renderDocumentPdf`. Output intent pinned to sRGB and conformance pinned to PDF/A-2b; neither is a parameter. **The published `@otisk/preview` package builds with it.** Must not imply `pdf-export`; the same gate fails if it does. |
 | `raster-preview` | `otisk-wasm`, `engine` | **Stable** | Issue 297. The `tiny-skia` canvas-preview backend: `render_page_rgba` / `render_page_rgba_bounded` (GH #49) / `page_count` / `RasterResult` / `RasterDiagnostic` / `RasterFailure` (GH #49) on the WASM side, `Engine::render_page_rgba_bounded_with_failure_diagnostics` (and its deprecated siblings) on the native side. OFF by default so the default build and the `wasm_parity` byte-identity baselines are untouched. This flag plus `document-pdf`, with `--no-default-features`, is exactly what `@otisk/preview` ships. |
 | `compressed-objstm` | `engine` | **Stable** | Opt-in `/ObjStm` + `/Type /XRef` post-process via lopdf (Issues 118 + 119). 20–40% file-size reduction on typical PDFs. The default build leaves it off so the WASM-parity baseline stays byte-identical; CI exercises both states. |
+| `external-data` | `otisk-wasm`, `engine` | **Stable** | The build behind `@otisk/preview/slim`: leaves the large fonts, hyphenation patterns and the FOGRA39 profile out of a wasm module. The host supplies them (`supplyData`, `otisk::asset::data`), and a render that lacks one fails with its name. Which files a document names, and the files themselves, may change in any release. No effect on a native target. |
 | `visual_regression` | `engine` | **Experimental** | Test-only. Pulls `pdfium-render` + `image_hasher` for the 51-fixture rasterised diff harness. The harness is gated because pdfium is a ~30 MB native dependency and the comparison policy is still evolving (Chrome / WeasyPrint reference renders, perceptual-hash baselines, etc.). |
 | `wasm_parity` | `engine` | **Stable** | Test-only. Pulls `wasmtime` + `sha2` for the 52-fixture native ↔ WASM SHA-256 parity harness. The harness itself is load-bearing (a CI gate); the feature flag is stable but only callers writing in-tree integration tests should depend on it. |
 | `verapdf` | `engine` | **Stable** | Test-only. Pure-test feature — pulls no extra deps; shells out to a `verapdf` binary on PATH and parses its XML output. Documents the dependency on an external tool. |
 | `parity_export` | `otisk-wasm` | **Experimental** | Test-only. Builds a minimal wasm artefact (raw C-ABI `render_pdf_raw` export, no wasm-bindgen) so `wasmtime` can instantiate it without stubbing `__wbindgen_describe*` imports. Internal-use; documented for `tests/wasm_parity.rs` readers. |
+| `parity_raster` | `otisk-wasm` | **Experimental** | Test-only. `parity_export` plus a raw export of a page's pixels, for `tests/wasm_slim.rs`. |
 
 **Stable** means: the flag's name, its set of enabled
 dependencies, and the symbols it gates are part of the SemVer

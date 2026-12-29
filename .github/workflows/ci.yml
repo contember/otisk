@@ -11,7 +11,8 @@ name: CI
 #     not assumed): a squash merge of an up-to-date PR re-proves nothing.
 #   * `test` (cargo test --workspace --all-features) runs on every PR event and
 #     every push to main.
-#   * Heavy tier (verapdf-preflight, visual incl. Chrome-ref, fuzz, msrv) runs:
+#   * Heavy tier (verapdf-preflight, visual incl. Chrome-ref, fuzz, msrv,
+#     npm-package) runs:
 #       - nightly (`schedule:`), and only when main moved since the last
 #         successful nightly (the `gate` job compares SHAs; a red nightly
 #         repeats the next night); the nightly also runs the cheap
@@ -359,13 +360,55 @@ jobs:
           wasm=$(features otisk-wasm | tr '\n' ' ')
           echo "features: $wasm$otisk"
           cargo build -p otisk-wasm --features "$wasm$otisk" --target wasm32-unknown-unknown --locked
-      # Issue 489: the exact feature set the publish job ships as
-      # `@otisk/preview`. The steps above build defaults and everything; this
-      # combination (no `pdf-export`) was otherwise first compiled at release
-      # time. `issue_483_preview_bundle_surface.rs` fails if this list stops
-      # matching publish.yml's.
-      - name: cargo build the published @otisk/preview feature set
-        run: cargo build -p otisk-wasm --no-default-features --features raster-preview,document-pdf --target wasm32-unknown-unknown --locked
+      # Issue 489: the exact feature sets the publish job ships as
+      # `@otisk/preview` and `@otisk/preview/slim`. The steps above build
+      # defaults and everything; these combinations (no `pdf-export`) were
+      # otherwise first compiled at release time.
+      # `issue_483_preview_bundle_surface.rs` fails if these lists stop
+      # matching `npm/build-package.sh`.
+      - name: cargo build the published @otisk/preview feature sets
+        run: |
+          set -euo pipefail
+          cargo build -p otisk-wasm --no-default-features --features raster-preview,document-pdf --target wasm32-unknown-unknown --locked
+          cargo build -p otisk-wasm --no-default-features --features raster-preview,document-pdf,external-data --target wasm32-unknown-unknown --locked
+
+  # `@otisk/preview` built, assembled, packed and tested with the scripts the
+  # release uses, without publishing. The release's other channels do not wait
+  # for the npm job, so a package that fails there leaves a tag without one.
+  # Heavy tier (see header).
+  npm-package:
+    name: npm package (build, pack, test)
+    needs: gate
+    if: >-
+      ${{ !cancelled() && ((github.event_name == 'schedule' && needs.gate.outputs.changed != 'false')
+      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:heavy') && (github.event.action == 'labeled' && github.event.label.name == 'ci:heavy' || github.event.action == 'synchronize'))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # As in `build-wasm`: the workflow's RUSTFLAGS replace
+      # `.cargo/config.toml`'s, so the SIMD flag is repeated.
+      RUSTFLAGS: -D warnings -C target-feature=+simd128
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install Rust toolchain (stable + wasm32 target)
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - name: Install wasm-pack
+        uses: jetli/wasm-pack-action@0d096b08b4e5a7de8c28de67e11e945404e9eefa # v0.4.0
+        with:
+          version: latest
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Build the package
+        run: crates/otisk-wasm/npm/build-package.sh
+      - name: Test the package as npm packs it
+        run: crates/otisk-wasm/npm/test-package.sh
 
   # GH #81: the declared MSRV (workspace `rust-version`) checked on that exact
   # toolchain. Every other job runs rolling stable, so a dependency bump that
@@ -672,10 +715,12 @@ jobs:
         uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
           key: wasm-parity-linux
-      - name: cargo test -p otisk --features wasm_parity --test wasm_parity
+      # `wasm_slim` compares the build without data files (`@otisk/preview/slim`)
+      # with the full one.
+      - name: cargo test -p otisk --features wasm_parity --test wasm_parity --test wasm_slim
         run: |
           cargo test -p otisk --features wasm_parity --locked \
-            --test wasm_parity -- --nocapture
+            --test wasm_parity --test wasm_slim -- --nocapture
 
   # Coverage-guided fuzzing (see fuzz/README.md).
   #

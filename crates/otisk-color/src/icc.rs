@@ -42,6 +42,8 @@
 use core::fmt;
 use std::borrow::Cow;
 
+use otisk_asset::data::{self, DataItem};
+
 /// Errors returned by [`IccProfile::load`].
 ///
 /// Variants are intentionally minimal — we only validate the bits we
@@ -253,10 +255,28 @@ impl IccProfile {
     ///
     /// Same contract as [`Self::srgb`] — only fires on a corrupted
     /// build artefact.
+    ///
+    /// In a build that leaves its data out ([`otisk_asset::data`]) and has
+    /// not been given the profile, this is a stand-in that knows what the
+    /// header says and has no bytes. Colour conversion needs only the
+    /// header; [`Self::bytes`] records that the file is missing.
     #[must_use]
     pub fn fogra39() -> Self {
-        Self::parse(Cow::Borrowed(COATED_FOGRA39_ICC))
-            .expect("bundled CoatedFOGRA39.icc must parse")
+        match data::bytes(DataItem::Fogra39, COATED_FOGRA39_ICC) {
+            Some(bytes) => {
+                Self::parse(Cow::Borrowed(bytes)).expect("bundled CoatedFOGRA39.icc must parse")
+            }
+            None => Self::fogra39_stand_in(),
+        }
+    }
+
+    fn fogra39_stand_in() -> Self {
+        Self {
+            bytes: Cow::Borrowed(&[]),
+            space: ProfileSpace::Cmyk,
+            space_tag: *b"CMYK",
+            version_major: 2,
+        }
     }
 
     /// "U.S. Web Coated SWOP v2" — saucecontrol/Compact-ICC-Profiles'
@@ -279,6 +299,19 @@ impl IccProfile {
     /// stream the profile straight into the PDF `DestOutputProfile`.
     #[must_use]
     pub fn bytes(&self) -> &[u8] {
+        // Only the FOGRA39 stand-in is empty: `parse` refuses fewer than
+        // 128 bytes.
+        if self.bytes.is_empty() {
+            data::record_missing(DataItem::Fogra39);
+        }
+        &self.bytes
+    }
+
+    /// [`Self::bytes`] for a caller that may never use them: empty, and not
+    /// recorded, when the file is missing. Whoever then does use them checks
+    /// for empty and records it.
+    #[must_use]
+    pub fn bytes_or_empty(&self) -> &[u8] {
         &self.bytes
     }
 
