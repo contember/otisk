@@ -25,15 +25,48 @@
   "type": "module",
   "main": "otisk_wasm.js",
   "types": "otisk_wasm.d.ts",
+  "//exports": "`./slim` is the build without the large data files, assembled by npm/assemble-slim.sh. The last two entries keep every path that could be imported before there was an `exports` map.",
+  "exports": {
+    ".": {
+      "types": "./otisk_wasm.d.ts",
+      "default": "./otisk_wasm.js"
+    },
+    "./slim": {
+      "types": "./slim.d.ts",
+      "default": "./slim.js"
+    },
+    "./otisk_wasm": {
+      "types": "./otisk_wasm.d.ts",
+      "default": "./otisk_wasm.js"
+    },
+    "./*": "./*"
+  },
   "files": [
     "otisk_wasm_bg.wasm",
     "otisk_wasm.js",
     "otisk_wasm.d.ts",
+    "slim.js",
+    "slim.d.ts",
+    "slim/otisk_wasm_bg.wasm",
+    "slim/otisk_wasm.js",
+    "slim/otisk_wasm.d.ts",
+    "data/noto-sans-regular.ttf",
+    "data/noto-sans-bold.ttf",
+    "data/noto-sans-hebrew.ttf",
+    "data/noto-sans-arabic.ttf",
+    "data/noto-sans-variable.ttf",
+    "data/hyphenation-cs.bincode",
+    "data/hyphenation-de.bincode",
+    "data/hyphenation-en-gb.bincode",
+    "data/hyphenation-en-us.bincode",
+    "data/hyphenation-fr.bincode",
+    "data/fogra39.icc",
     "LICENSE",
     "NOTICE",
     "THIRD-PARTY-NOTICES.md",
     "README.md",
-    "examples/node.mjs"
+    "examples/node.mjs",
+    "examples/slim.mjs"
   ],
   "sideEffects": [
     "./snippets/*"

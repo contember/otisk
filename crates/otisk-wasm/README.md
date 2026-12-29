@@ -231,6 +231,28 @@ the first row is the module with all of them cut out):
 The colour conversion itself never reads FOGRA39's tables: CMYK and RGB are
 converted by formula, and the document PDF's output intent is sRGB.
 
+**`@otisk/preview/slim` downloads only the parts a document reads.** It is
+the same build plus the `external-data` feature, which leaves every row above
+but the first out of the module; the package carries them as files, and the
+host supplies the ones a render names (`otisk_asset::data` has the rules,
+`npm/README.md` the JS side, `npm/assemble-slim.sh` the packaging). Measured
+2026-12-29 on the examples in `examples/`, module and data files compressed
+one by one, both builds from the same commit:
+
+| document | full, gzip / brotli | slim with its files, gzip / brotli |
+|---|---|---|
+| any, before its files | 4 073 383 / 3 134 965 B | 2 423 141 / 1 737 643 B |
+| `invoice` (Regular, Bold) | the same | 2 886 471 / 2 100 143 B |
+| `czech-book` (Czech hyphenation) | the same | 2 452 241 / 1 764 845 B |
+| `book` (US English hyphenation) | the same | 2 455 485 / 1 766 870 B |
+
+Each of them takes one extra round. The attempt that finds out what is
+missing stops after layout; in Node 26 it takes 10 ms on the invoice and 76 to
+80 ms on the two books, once per instance, and renders are as fast as the full
+module's from then on. The files add 9.61 MB to the unpacked package.
+`crates/otisk/tests/wasm_slim.rs` compares the two builds' PDFs and pixels
+over the visual fixtures and the examples.
+
 **Issue 489 puts the PDF emitter back, and it is close to the budget.**
 Measured 2026-10-24 on `wasm-pack` 0.15, `gzip -9` / `brotli -q 11`, both
 builds from the same commit: preview-only is 7 794 087 B raw / 3 648 212 B
