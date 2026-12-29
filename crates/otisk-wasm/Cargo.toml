@@ -19,8 +19,13 @@ description = "wasm-bindgen wrapper around `otisk::Engine` for JS hosts (browser
 # feature in binaryen's validator/optimiser (all are supported by the browsers
 # this bundle targets), so the `-O` pass runs cleanly. Without this the npm `@otisk/preview` publish fails while the Rust
 # build itself is fine. (binaryen >= 117 ships `-all`.)
+#
+# `-O1`, not `-O`: the stronger levels make the file smaller but the download
+# larger, because their output compresses worse. `memory-packing` is skipped
+# for the same reason: it cuts the embedded fonts and profiles into segments
+# at runs of zeros. Measured in README.md, "Size budget".
 [package.metadata.wasm-pack.profile.release]
-wasm-opt = ['-O', '-all']
+wasm-opt = ['-O1', '-all', '--skip-pass=memory-packing']
 
 [lib]
 # `cdylib` is the format `wasm-bindgen` / `wasm-pack` consume to produce the

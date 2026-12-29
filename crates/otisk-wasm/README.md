@@ -207,7 +207,24 @@ Measured 2026-08-21 on `wasm-pack` 0.13 / stable, `gzip -9` and `brotli -q 11`:
 | `--no-default-features --features raster-preview` (with WOFF2, pre-Issue-489) | 7.69 MB | 3.57 MB | 2.79 MB |
 | `--no-default-features --features raster-preview,document-pdf` (**published**, Issue 489) | 9.94 MB | **4.85 MB** ⚠️ | 3.16 MB |
 | the same, after GH #174's layout report (2026-11-12) | 10.10 MB | 4.92 MB ⚠️ | 3.20 MB |
-| the same, with FOGRA39 embedded once (2026-11-13) | 9.04 MB | **4.13 MB** | 3.20 MB |
+| the same, with FOGRA39 embedded once (2026-11-13) | 9.04 MB | 4.13 MB | 3.20 MB |
+| the same, before the `wasm-opt` settings below (2026-12-29) | 9.20 MB | 4.20 MB | 3.25 MB |
+| the same, with them and one XML parser (2026-12-29) | 9.52 MB | **4.07 MB** | 3.13 MB |
+
+**Where the 4.07 MB goes** (each item compressed with `gzip -9` on its own;
+the first row is the module with all of them cut out):
+
+| part | gzip | read when |
+|---|---|---|
+| program and its tables | 2.42 MB | always (the PDF emitter is 0.39 MB of it) |
+| Coated FOGRA39 profile | 0.78 MB | a PDF embeds a CMYK JPEG that carries no profile of its own |
+| Noto Sans Regular, Bold | 0.46 MB | text falls back to the bundled face |
+| Noto Sans Arabic, Hebrew | 0.11 MB | the same, for those scripts |
+| Noto Sans Variable | 0.07 MB | `font-family: "Noto Sans Variable"` |
+| hyphenation (de, en-US, en-GB, cs, fr) | 0.23 MB | `hyphens: auto` in that language |
+
+The colour conversion itself never reads FOGRA39's tables: CMYK and RGB are
+converted by formula, and the document PDF's output intent is sRGB.
 
 **Issue 489 puts the PDF emitter back, and it is close to the budget.**
 Measured 2026-10-24 on `wasm-pack` 0.15, `gzip -9` / `brotli -q 11`, both
@@ -349,12 +366,30 @@ At the time it was measured the bundle sat at **69 % of the §4.2 5 MB
 budget**, unchanged to the percentage point; the WOFF2 row above moved
 that to 71 %.
 
-The size comes from the Cargo release profile, **not** `wasm-opt` — `wasm-pack`
-already runs `wasm-opt -O`, and forcing `-Oz` moves gzip by < 0.1%. The lever is
-the workspace `[profile.release]` (root `Cargo.toml`): `opt-level = "s"`,
-`lto = true`, `codegen-units = 1`, `strip = true`. Without it (cargo defaults:
-no LTO, `codegen-units = 16`, symbols retained) the raster-preview bundle is
-~5.09 MB gzip — over budget. The native `otisk` binary opts out of these size
+**`wasm-opt` runs at `-O1` and leaves the data whole**, because the stronger
+levels shrink the file and grow the download: they rewrite the code into a
+shape that compresses worse, and `memory-packing` cuts the embedded fonts and
+profiles into segments at runs of zeros. Measured 2026-12-29 on one compiler
+output, binaryen 117 (the version `wasm-pack` 0.15 downloads):
+
+| `wasm-opt` | raw | gzip | brotli |
+|---|---|---|---|
+| `-O` | 9 203 406 B | 4 196 696 B | 3 254 798 B |
+| `-Oz`, no `memory-packing` | 9 094 880 B | 4 175 942 B | 3 240 732 B |
+| `-O3`, no `memory-packing` | 9 320 025 B | 4 178 767 B | 3 236 094 B |
+| none | 9 861 855 B | 4 113 793 B | 3 149 581 B |
+| `-O1`, no `memory-packing` (**used**) | 9 558 017 B | **4 081 716 B** | **3 139 187 B** |
+
+All five give the same PDFs and pixels. Warm renders are within 3 % of each
+other. The first render of a fresh instance is about a fifth faster at `-O1`
+than at `-O` (Node 26). A render of plain nested blocks takes about 11 % more
+native stack; `inline-block`, the layout that sets the depth limit, takes 2 %
+less.
+
+The larger lever is the workspace `[profile.release]` (root `Cargo.toml`):
+`opt-level = "s"`, `lto = true`, `codegen-units = 1`, `strip = true`. Without it
+(cargo defaults: no LTO, `codegen-units = 16`, symbols retained) the
+raster-preview bundle is ~5.09 MB gzip, over budget. The native `otisk` binary opts out of these size
 settings via its own `otisk-release` profile (see the profile rationale in the
 root `Cargo.toml`), so shrinking the bundle never costs native throughput.
 
