@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- Issue 234 (M7). Four two-layer mask stacks, one per `mask-composite`
+     operator, over the same pair of overlapping discs — a Venn diagram
+     whose four readings are visually unmistakable. Captions are one short
+     line each on purpose: the compare harness pins no body face, so a
+     paragraph of prose re-wraps under Chrome's serif fallback and moves
+     every panel below it, swamping the SSIM with a difference that has
+     nothing to do with masking. The explanation lives in
+     mask_composite_stack.css. -->
+<html>
+  <head><title>mask_composite_stack</title></head>
+  <body>
+    <p>add: union.</p>
+    <div class="panel add"></div>
+    <p>intersect: lens.</p>
+    <div class="panel intersect"></div>
+    <p>subtract: right disc only.</p>
+    <div class="panel subtract"></div>
+    <p>exclude: union minus lens.</p>
+    <div class="panel exclude"></div>
+  </body>
+</html>

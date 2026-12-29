@@ -1,0 +1,5 @@
+/* gap shorthand with distinct row / column gaps: `gap: 30pt 10pt` sets a
+ * 30pt cross-axis (between wrapped lines) gap and a 10pt main-axis gap.
+ * Four items wrap 2x2 so both gaps are visible. */
+.grid { display: flex; flex-wrap: wrap; gap: 30pt 10pt; width: 220pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 100pt; height: 45pt; background-color: #b6d0ef; color: #102540; font-size: 16pt; }

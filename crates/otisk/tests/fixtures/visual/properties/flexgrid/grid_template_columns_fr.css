@@ -1,0 +1,6 @@
+/* Issue 438 — CSS Grid via the taffy-grid bridge. `display:grid` lays
+ * the four items into a three-column track (`1fr 1fr 1fr`) with a 10pt
+ * gap; the fourth item wraps onto an implicit second row. Chrome-cross-
+ * checked (see CHROME_REF_FIXTURES). */
+.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10pt; background-color: #f6efe6; padding: 10pt; }
+.cell { height: 40pt; background-color: #efc99c; color: #402510; font-size: 16pt; }

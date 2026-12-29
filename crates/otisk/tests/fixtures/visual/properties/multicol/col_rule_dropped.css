@@ -1,0 +1,15 @@
+/* ENGINE-REFERENCE: column-rule is UNIMPLEMENTED. The parser has no
+ * `column-rule` / `column-rule-{style,width,color}` arm
+ * (crates/otisk-style/src/css/parse.rs), so these declarations drop and
+ * NO rule is painted between the tracks. The golden pins the current
+ * ruleless output, NOT conformant behaviour. No Chrome twin (Chrome
+ * would paint the divider and diverge by construction). See Discoveries. */
+.cols {
+  column-count: 2;
+  column-gap: 24pt;
+  column-rule: 2pt solid #cc0000;
+  column-rule-style: solid;
+  column-rule-width: 2pt;
+  column-rule-color: #cc0000;
+}
+p { font-size: 11pt; margin: 0 0 6pt 0; }

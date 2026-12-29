@@ -1,0 +1,6 @@
+/* background-size × block — `cover` on the 32×16 (2:1) JPEG. The image
+   scales uniformly to fully cover the 200×100 box; since the box is also
+   2:1 the photo fills it edge-to-edge with no crop, exercising the
+   cover scale path on a /DCTDecode source. */
+.box { width: 200pt; height: 100pt; background-color: #e8e8e8; color: #fff; font: 13pt sans-serif;
+  background-image: url("assets/photo.jpg"); background-repeat: no-repeat; background-size: cover; background-position: center; }

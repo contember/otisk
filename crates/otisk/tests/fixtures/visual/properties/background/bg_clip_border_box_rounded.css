@@ -1,0 +1,6 @@
+/* background-clip × rounded corners — `border-box` (initial) on a box
+   with `border-radius`. The fill must be clipped to the rounded border
+   contour, so all four corners of the green fill are curved, not square
+   (CSS Backgrounds 4 §3.4 + §5.3 corner clipping). */
+.box { width: 220pt; height: 60pt; padding: 14pt; border: 3pt solid #14532d; border-radius: 20pt;
+  background-color: #2e8b57; background-clip: border-box; color: #fff; font: 13pt sans-serif; }

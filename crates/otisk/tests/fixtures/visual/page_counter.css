@@ -1,0 +1,32 @@
+/* Issue 49 — page-counter fixture. Exercises:
+ *   counter(page) inside a `::before` rule on body content,
+ *   counter(pages) for total page count,
+ *   per-page index resolution after the page-flow loop.
+ *
+ * Layout: 3 A4 pages forced by `break-before: page` on `section.break`
+ * so the page count is deterministic regardless of font metrics drift.
+ *
+ * Expected output: every paragraph's `::before` reads
+ * "Page <N> of 3:" where <N> is the page index it landed on.
+ */
+
+body { color: black; font-size: 12pt; }
+
+h1 {
+    font-size: 18pt;
+    margin: 12pt 0 6pt 0;
+    color: rgb(204, 0, 0);
+}
+
+p {
+    margin: 6pt 0;
+}
+
+section.break {
+    break-before: page;
+}
+
+p::before {
+    content: "Page " counter(page) " of " counter(pages) ": ";
+    color: rgb(0, 102, 204);
+}

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- DISCOVERY (161-E): list-style-image is parsed but never painted
+     (the box-tree builder ignores computed list_style_image). The
+     engine falls back to the list-style-type bullet (disc). This
+     golden pins the engine's disc-fallback rendering, which DIVERGES
+     from Chrome's image marker; no Chrome ref. Engine-golden-only. -->
+<html>
+  <head>
+    <title>list_style_image</title>
+    <link rel="stylesheet" href="list_style_image.css">
+  </head>
+  <body>
+    <ul>
+      <li>Image-marker item one</li>
+      <li>Image-marker item two</li>
+    </ul>
+  </body>
+</html>

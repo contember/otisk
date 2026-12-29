@@ -1,0 +1,16 @@
+/* table_spanning: Issue 60 colspan / rowspan + thead repetition.
+   A two-row thead with a colspan=2 banner; rowspan=2 cells in the
+   body that group two regions per quarter; a final colspan=2
+   summary row. Bordered + spaced cells make the spanning visible
+   in the rasterised golden. */
+body { font-size: 11pt; }
+h1 { margin-top: 0; margin-bottom: 12pt; }
+p { margin-top: 16pt; }
+table { border-spacing: 4pt; }
+th { font-weight: bold; background: rgb(230, 230, 240); }
+td { background: rgb(248, 248, 248); }
+th, td {
+  border-width: 0.5pt;
+  border-style: solid;
+  border-color: rgb(180, 180, 180);
+}

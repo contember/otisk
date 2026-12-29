@@ -1,0 +1,11 @@
+/* border_inline: border on an inline-level (non-block) element.
+   Per CSS 2.1 §10.8.1, inline borders contribute to the line-box's
+   outer width but NOT to its height — the border paints over the
+   text without expanding line-height. A different code path from
+   the block-level border emit in border_shorthand. */
+body { font-size: 12pt; }
+.marker {
+  border: 1pt solid #c04040;
+  padding: 0 2pt;
+  background-color: #ffe8e0;
+}

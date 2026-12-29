@@ -1,0 +1,9 @@
+/* percentage height in an INDEFINITE parent (CSS 2.1 §10.5) — the parent
+ * has no explicit height (height: auto, indefinite), so the child's
+ * `height: 50%` cannot resolve and computes to `auto`: the child sizes to
+ * its own content, and the parent then shrink-wraps that content height.
+ * No 50%-of-anything band appears; the following marker sits flush below
+ * the content height. Spec-compliant on both engine and Chrome. */
+.parent { width: 240pt; background-color: #e6eef6; }
+.child { height: 50%; background-color: #8fb8e0; color: #06233f; font-size: 14pt; padding: 6pt; }
+.marker { font-size: 13pt; background-color: #f0d0a0; padding: 4pt; }

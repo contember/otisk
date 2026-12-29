@@ -1,0 +1,36 @@
+/* bg_svg_single: Issue 254 — three non-repeating CSS background-image
+   dispositions on the bundled `assets/logo.svg`. Mirrors the layout of
+   `background_image.css` but with an SVG source so the engine's
+   `background-image` emit path lands on the Issue 253 Form XObject
+   splice instead of the raster Image XObject writer. */
+
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 2pt; color: #444; }
+
+.cover, .contain, .explicit {
+  width: 200pt;
+  height: 80pt;
+  background-color: #f0f0f0;
+  margin-bottom: 8pt;
+  color: #999;
+}
+
+.cover {
+  background-image: url("assets/logo.svg");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.contain {
+  background-image: url("assets/logo.svg");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.explicit {
+  background-image: url("assets/logo.svg");
+  background-size: 40pt 40pt;
+  background-repeat: no-repeat;
+}

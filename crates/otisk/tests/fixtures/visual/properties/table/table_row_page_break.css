@@ -1,0 +1,11 @@
+/* table row grid crossing a page boundary (Issue 276/60) — a tall
+   spacer consumes most of page 1 so the multi-row table flows across the
+   page-1 / page-2 seam: the first rows render at the bottom of page 1 and
+   the remaining rows continue at the top of page 2 (no `break-inside:
+   avoid`, so the table fragments at a row boundary). Engine-reference,
+   2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 14pt; }
+.spacer { height: 560pt; background: #eef2f7; }
+table { width: 320pt; border-collapse: collapse; margin-top: 6pt; }
+td { border: 1pt solid #333; padding: 8pt; }

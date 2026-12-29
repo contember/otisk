@@ -1,0 +1,9 @@
+/* tab_size: `tab-size: 8` plus `white-space: pre` makes the literal
+   tab characters advance to tab stops 8 space-widths apart, so the
+   "tab" / "stop" columns align across rows of differing first-column
+   width. Pins the tab-stop advance computation. */
+body { font-size: 12pt; }
+.ws {
+  white-space: pre;
+  tab-size: 8;
+}

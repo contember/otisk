@@ -1,0 +1,9 @@
+/* break-before: left — break to the next LEFT (even) page (css-break-3
+   §4.1 spread breaks). From page 1 (right/odd) the next page is page 2
+   (left/even), so the heading lands on page 2 with no intervening blank.
+   Engine-reference only. 2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 12pt; }
+h1 { font-size: 18pt; color: #7a0000; margin: 0 0 8pt 0; }
+p { margin: 0 0 6pt 0; }
+.left { break-before: left; }

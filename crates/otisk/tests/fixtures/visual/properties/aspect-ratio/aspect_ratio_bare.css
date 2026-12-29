@@ -1,0 +1,11 @@
+/* aspect_ratio_bare: `aspect-ratio` with BOTH dimensions auto. A block
+   in flow stretches its width to the containing block (here a fixed
+   300pt parent), then the ratio derives the height (CSS Sizing 4 §4):
+   300pt / (3/1) = 100pt. The box's background fills a 3:1 rectangle. */
+body { font-size: 12pt; }
+.parent { width: 300pt; }
+.box {
+  aspect-ratio: 3 / 1;
+  background-color: #e0ffe0;
+  border: 1pt solid #40a040;
+}

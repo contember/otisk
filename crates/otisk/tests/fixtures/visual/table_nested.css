@@ -1,0 +1,46 @@
+/* Issue 350 — nested tables render. Four probes from
+ * `.mine/audit-prince15-tables` / the Issue 350 spec:
+ *   A. width:100% table in a 150pt outer cell → inner cells split the
+ *      cell's 150pt and their text paints (pre-350: NOTHING rendered —
+ *      host cell bg h=0.00, inner cells/text absent).
+ *   B. depth-2 nesting → every level paints at accumulating 4pt
+ *      insets, innermost "deep" text visible.
+ *   C. nested table with <caption> → caption bg + glyphs paint, body
+ *      row stacks below (Issue 340 interaction).
+ *   D. 3-row nested table grows the host row — the sibling cell
+ *      stretches with it and the closing paragraph clears the table.
+ * Residual (documented): tables inside inline-block interiors still
+ * don't render — W0024 diagnostic, deferred per Issue 173 v1 scope. */
+body { font-size: 10pt; margin: 0; padding: 0; }
+h1 { font-size: 14pt; margin: 0 0 8pt 0; }
+p { margin: 6pt 0; }
+
+/* A — width:100% inner table in a 150pt outer cell. */
+.t-outer { width: 150pt; border-collapse: collapse; }
+.oc { background-color: #ddeeff; padding: 0; }
+.t-inner { width: 100%; border-collapse: collapse; }
+.ia { background-color: #ff0000; }
+.ib { background-color: #00ff00; }
+
+/* B — depth-2 nesting with 4pt padding per level. */
+.l0 { width: 200pt; border-collapse: collapse; }
+.c0 { background-color: #ddeeff; padding: 4pt; }
+.l1 { width: 100%; border-collapse: collapse; }
+.c1 { background-color: #ffeedd; padding: 4pt; }
+.l2 { width: 100%; border-collapse: collapse; }
+.c2 { background-color: #ff0000; }
+
+/* C — nested table with a caption. */
+.t-cap-outer { width: 200pt; border-collapse: collapse; }
+.cc { background-color: #ddeeff; padding: 0; }
+.t-cap-inner { width: 100%; border-collapse: collapse; }
+.t-cap-inner caption { background-color: #ffff00; }
+.cbody { background-color: #00ff00; }
+
+/* D — outer row growth with a sibling cell. */
+.t-grow { width: 200pt; border-collapse: collapse; }
+.gc { background-color: #ddeeff; padding: 0; }
+.gs { background-color: #ffeedd; }
+.t-rows { width: 100%; border-collapse: collapse; }
+.gr { background-color: #00ff00; }
+.last { margin-top: 8pt; }

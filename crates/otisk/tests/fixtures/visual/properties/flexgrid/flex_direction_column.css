@@ -1,0 +1,4 @@
+/* flex-direction: column. Main axis is vertical; items stack top to
+ * bottom 1-2-3 with the inter-item gap applied along the block axis. */
+.col { display: flex; flex-direction: column; gap: 12pt; background-color: #eef2f7; padding: 10pt; width: 120pt; }
+.cell { height: 40pt; background-color: #b6d0ef; color: #102540; font-size: 18pt; }

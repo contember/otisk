@@ -1,0 +1,18 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+/* Each square is laid out below its frame's bottom edge (the spacer is
+   taller than the frame) and moved back to the frame's top-left by a
+   transform. Culling content below an overflow: hidden edge by its
+   untransformed position used to drop it; it must paint. The spacers'
+   min-height stops the frame's layout from shrinking them to fit, which
+   would lay the squares out inside the frame in the first place. */
+.frame { overflow: hidden; width: 150pt; height: 60pt; background-color: #00a000; }
+.spacer { height: 80pt; min-height: 80pt; }
+.move { transform: translateY(-80pt); }
+.sq { width: 30pt; height: 30pt; background-color: #ff0000; }
+.frame2 {
+  position: absolute; left: 200pt; top: 100pt;
+  overflow: hidden; width: 150pt; height: 60pt; background-color: #0000ff;
+}
+.spacer2 { height: 150pt; min-height: 150pt; }
+.move2 { transform: translateY(-150pt); }

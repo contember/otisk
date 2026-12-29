@@ -1,0 +1,45 @@
+/* float_sequence_heights: Issue 333 — a float-bearing container's
+   auto height is the MAX of its lifted floats' bottoms when it
+   establishes a BFC (CSS 2.1 §10.6.7), zero when it does not (the
+   floats overflow), and the in-flow text height when the text runs
+   deeper than the floats. Pre-Issue-333 the engine kept taffy's
+   additive stack, so every wrapper background painted at the SUM of
+   the float heights (130pt for the 80+50 pair). The golden pins all
+   three container shapes plus the following-sibling positions.
+
+   Issue 334 update: the placement pass now clamps each float's lift
+   to its containing block's content top (CSS 2.1 §9.5.1 rule 4), so
+   the floats paint INSIDE their wrappers instead of 6-12pt above
+   them (the artifact the original Issue-333 golden documented). The
+   golden was regenerated for that shift. */
+body { font-size: 11pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+.wrap { margin: 0; background-color: #f0f000; }
+.bfc { overflow: hidden; }
+.fl {
+  float: left;
+  width: 100pt;
+  height: 80pt;
+  background-color: #c80000;
+  color: #ffffff;
+}
+.fr {
+  float: right;
+  width: 100pt;
+  height: 50pt;
+  background-color: #0000c8;
+  color: #ffffff;
+}
+.short-fl {
+  float: left;
+  width: 60pt;
+  height: 30pt;
+  background-color: #00a050;
+  color: #ffffff;
+  margin-right: 8pt;
+}
+.inner { margin: 0; }
+.after-bfc { background-color: #c8ffc8; }
+.after-plain { background-color: #ffd8d8; }
+.last { background-color: #d8d8ff; clear: both; }

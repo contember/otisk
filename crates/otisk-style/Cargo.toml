@@ -1,0 +1,35 @@
+[package]
+name = "otisk-style"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "CSS engine for otisk: the value/property AST, the html5ever/Servo-selectors adapter over otisk-dom, the cascade (with rightmost-key bucketing), and computed-style resolution (ComputedStyle). Depends only on the otisk-color, otisk-dom, otisk-geom and otisk-asset crates."
+
+[dependencies]
+# Servo selectors + cssparser (the CSS parse + match surface), and the
+# precomputed-hash AtomString backing. markup5ever supplies the DOM atom
+# types the selector adapter compares against otisk-dom nodes.
+selectors = "0.38"
+cssparser = "0.37"
+precomputed-hash = "0.1"
+# FxHashMap for the cascade's rightmost-key rule bucketing.
+rustc-hash = "2"
+markup5ever = "0.39"
+
+# Workspace crates the cascade + computed style build on.
+otisk-color = { path = "../otisk-color" }
+otisk-dom = { path = "../otisk-dom" }
+otisk-geom = { path = "../otisk-geom" }
+otisk-asset = { path = "../otisk-asset" }
+
+[features]
+# Opt-in HTTP(S) `@import` fetching, used only by an `#[ignore]`d network
+# integration test (`at_import_fetches_ubuntu_condensed_via_http`). Forwards
+# to `otisk-asset/http` for the `HttpResolver`.
+http = ["otisk-asset/http"]
+
+[lints]
+workspace = true

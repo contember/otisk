@@ -1,0 +1,13 @@
+/* padding_per_side: independent padding via the four longhand
+   properties. Asymmetric values catch side-swap bugs the uniform
+   shorthand hides. The background fills the padding box so each side's
+   inset between the border and the text is measurable. */
+body { font-size: 12pt; }
+.box {
+  padding-top:    8pt;
+  padding-right:  32pt;
+  padding-bottom: 24pt;
+  padding-left:   16pt;
+  border: 1pt solid #4040c0;
+  background-color: #e0e0ff;
+}

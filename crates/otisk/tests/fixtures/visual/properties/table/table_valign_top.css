@@ -1,0 +1,9 @@
+/* vertical-align: top on a table cell — a 100pt tall sibling cell sets
+   the row height; the probe cell's single text line must sit flush at
+   the cell TOP. Isolated keyword test (the combined set lives in the
+   top-level `table_cell_valign`). */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+td { border: 1pt solid #333; padding: 2pt; }
+td.tall .box { height: 100pt; width: 40pt; background: #eef; }
+td.probe { vertical-align: top; }

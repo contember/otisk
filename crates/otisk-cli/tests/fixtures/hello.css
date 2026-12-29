@@ -1,0 +1,15 @@
+/* Minimal stylesheet for the otisk CLI smoke fixture. */
+body {
+  font-size: 12pt;
+  color: #111;
+}
+
+h1 {
+  font-size: 24pt;
+  margin: 0 0 12pt 0;
+}
+
+p {
+  margin: 0;
+  line-height: 1.4;
+}

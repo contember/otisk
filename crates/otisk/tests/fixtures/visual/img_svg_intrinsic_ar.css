@@ -1,0 +1,11 @@
+/* img_svg_intrinsic_ar: Issue 385 — `<img src="*.svg">` with no CSS
+   width/height. The SVG has width + viewBox but no height attribute, so
+   the engine must derive the intrinsic height from the viewBox aspect
+   ratio (CSS images-3, matching Chrome) instead of trusting usvg's
+   SVG-spec resolution (which over-resolves the height to the full
+   viewBox height, stretching the band). No `img { width/height }` rule
+   here — that is the whole point: the intrinsic size drives layout. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+img { margin-top: 4pt; margin-bottom: 8pt; }

@@ -1,0 +1,13 @@
+/* list_style_image: engine-golden-only. The `url(...)` marker image is
+   parsed onto computed list_style_image but never painted; the engine
+   shows the list-style-type fallback (disc). The data: URI is a tiny
+   inline SVG square so the fixture is self-contained (no asset file).
+   Pins the documented "parsed-but-not-painted" gap. See 161-E
+   Discoveries. */
+body { font-size: 14pt; }
+ul {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%23c00'/%3E%3C/svg%3E");
+  list-style-type: disc;
+  margin: 0;
+  padding-left: 24pt;
+}

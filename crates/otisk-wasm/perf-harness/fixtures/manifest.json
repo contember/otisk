@@ -1,0 +1,51 @@
+{
+  "comment": "Issue 139 — fixture manifest for the browser perf harness. The six entries below mirror crates/otisk/benches/render.rs so browser-side wall-clock can be compared directly against the criterion native baselines (docs/phase6-performance-report.md §1). Paths are relative to perf-harness/fixtures/. See README.md §Setup for the copy / symlink recipe that populates the html / css / asset payloads from crates/otisk/tests/fixtures/.",
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "name": "hello",
+      "html": "hello.html",
+      "css": "hello.css",
+      "assets": [],
+      "color_profile": null
+    },
+    {
+      "name": "text_only",
+      "html": "text_only.html",
+      "css": "text_only.css",
+      "assets": [],
+      "color_profile": null
+    },
+    {
+      "name": "flexbox_row",
+      "html": "flexbox_row.html",
+      "css": "flexbox_row.css",
+      "assets": [],
+      "color_profile": null
+    },
+    {
+      "name": "outline",
+      "html": "outline.html",
+      "css": "outline.css",
+      "assets": [],
+      "color_profile": null
+    },
+    {
+      "name": "table_basic",
+      "html": "table_basic.html",
+      "css": "table_basic.css",
+      "assets": [],
+      "color_profile": null
+    },
+    {
+      "name": "brand_brochure",
+      "html": "brand_brochure.html",
+      "css": "brand_brochure.css",
+      "assets": [
+        { "url": "CoatedFOGRA39.icc", "payload": "CoatedFOGRA39.icc" },
+        { "url": "assets/logo.png", "payload": "assets/logo.png" }
+      ],
+      "color_profile": "fogra39"
+    }
+  ]
+}

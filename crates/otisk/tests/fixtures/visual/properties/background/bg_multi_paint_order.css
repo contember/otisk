@@ -1,0 +1,15 @@
+/* Issue 441 — paint-order proof using two url-image layers (images
+   honour `background-size` / `-position`, so the two layers occupy
+   distinct, OVERLAPPING rectangles). The first-listed layer (photo.jpg,
+   a 90x90 no-repeat tile pinned LEFT-centre) must paint ON TOP of the
+   second-listed layer (logo.png, a 90x90 no-repeat tile pinned 30pt to
+   the right so the two tiles overlap). In the overlap column you must
+   see the PHOTO (first-listed), not the logo. If the engine painted the
+   list in the wrong order the logo would win the overlap and the
+   SSIM-vs-Chrome cross-check drops. */
+.box { width: 240pt; height: 120pt;
+  background-color: #f4f4f4;
+  background-image: url("assets/photo.jpg"), url("assets/logo.png");
+  background-repeat: no-repeat, no-repeat;
+  background-size: 90pt 90pt, 90pt 90pt;
+  background-position: left center, 60pt center; }

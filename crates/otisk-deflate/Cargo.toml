@@ -1,0 +1,15 @@
+[package]
+name = "otisk-deflate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "The zlib encoder for every FlateDecode stream otisk writes: miniz_oxide at one pinned compression level. Shared low-tier primitive used by both the image decode tier and the PDF emitter."
+
+[dependencies]
+miniz_oxide = "0.8"
+
+[lints]
+workspace = true

@@ -1,0 +1,5 @@
+/* background shorthand × block — the `background` shorthand carries a
+   bare <color>; the compute pass copies it onto background-color
+   (Issue 97/125). No image / position / repeat components present, so
+   every other longhand resets to its initial value. */
+.box { background: #2e8b57; width: 240pt; height: 80pt; color: #fff; font: 14pt sans-serif; padding: 10pt; box-sizing: border-box; }

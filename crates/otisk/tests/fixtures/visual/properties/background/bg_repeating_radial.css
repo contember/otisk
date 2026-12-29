@@ -1,0 +1,15 @@
+/* Issue 440 — repeating-radial-gradient tiles a short stop cycle along
+   the radius (concentric red→blue rings). The engine emits ONE PDF Type
+   3 radial shading whose stitching function tiles the stop cycle across
+   the radius (mirrors the repeating-linear path).
+
+   NOTE (may pin engine-reference): pdfium and Chrome can rasterize the
+   ring BOUNDARIES of a tiled radial shading slightly differently (edge
+   anti-aliasing on the cycle seams), exactly as the linear repeating
+   fixture observed. If the Chrome cross-check lands below the ~0.95
+   target it is a rasterizer artifact at the cycle seams, not a paint
+   bug: the ring colours and spacing match. See the committed baseline
+   note for the measured SSIM. */
+.box { width: 200pt; height: 200pt;
+  background-image: repeating-radial-gradient(circle, #d8202e 0%, #2e5bd8 15%);
+  color: #fff; font: 14pt sans-serif; }

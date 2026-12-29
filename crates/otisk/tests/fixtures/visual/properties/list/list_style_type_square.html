@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- DISCOVERY (161-E): the engine emits U+25AA (BLACK SMALL SQUARE) for
+     the `square` marker, but the bundled Noto Sans subset has NO glyph
+     for U+25AA, so it renders as a .notdef tofu box. Chrome draws a
+     proper square, so this DIVERGES from Chrome; no Chrome ref.
+     Engine-golden-only. -->
+<html>
+  <head>
+    <title>list_style_type_square</title>
+    <link rel="stylesheet" href="list_style_type_square.css">
+  </head>
+  <body>
+    <ul>
+      <li>Square bullet one</li>
+      <li>Square bullet two</li>
+      <li>Square bullet three</li>
+    </ul>
+  </body>
+</html>

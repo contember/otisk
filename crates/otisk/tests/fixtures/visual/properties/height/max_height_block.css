@@ -1,0 +1,13 @@
+/* max_height_block: `max-height` is a ceiling applied after `height`
+   (CSS 2.1 §10.7). A specified `height: 300pt` exceeds `max-height:
+   120pt`, so the used height is clamped DOWN to 120pt. The single text
+   line fits within 120pt (no overflow), so this isolates the
+   max-over-height clamp cleanly. */
+body { font-size: 12pt; }
+.box {
+  height: 300pt;
+  max-height: 120pt;
+  width: 300pt;
+  background-color: #ffe0e0;
+  border: 1pt solid #c04040;
+}

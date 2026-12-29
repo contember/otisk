@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+  <body>
+    <h1>Multi-page deliverable</h1>
+    <p>This fixture exercises the Issue 35 page-flow loop. The body
+    contains thirty paragraphs of medium-length text plus one explicit
+    `break-before: page` on the section halfway through, so the engine
+    must lay out at least three A4 pages.</p>
+    <p>Page-flow proof one — the inline pipeline produces a stream of
+    lines, and the page assembler closes a page whenever the next line's
+    bottom y-coordinate would cross the content-area floor.</p>
+    <p>Page-flow proof two — the K-P breaker decides line breaks before
+    the assembler sees any of the work. So the assembler just walks the
+    line list and counts y until it overflows.</p>
+    <p>Page-flow proof three — block boxes whose total height exceeds
+    the remaining space split at line granularity. A box taller than the
+    full content area still splits line-by-line.</p>
+    <p>Body content alpha. Lorem ipsum has been intentionally avoided.
+    The fixture text is real English so a future ToUnicode regression
+    surfaces in the rendered pixels as well as in extraction.</p>
+    <p>Body content beta. Two sequential A4 pages give the harness
+    enough material for pHash and pixel-diff to be meaningful on
+    typography boundaries.</p>
+    <p>Body content gamma. The default 25 mm margin places content
+    inside a 545 × 791 pt safe area, leaving roughly 65 lines per page
+    at the 12 pt UA-default font size.</p>
+    <p>Body content delta. Eight or so paragraphs of this length fill
+    one A4 page. Twenty-four fill three.</p>
+    <p>Body content epsilon. The visual regression compares each page
+    independently via per-page goldens — `multi_page.page1.golden.png`,
+    `.page2.`, `.page3.`.</p>
+    <p>Body content zeta. After this paragraph an explicit
+    `break-before: page` opens a fresh page even if the current page
+    still has room.</p>
+    <p>Body content eta. The forced break sits between this paragraph
+    and the section heading below.</p>
+    <p>Body content theta. Final filler before the explicit break.</p>
+
+    <section class="forced">
+      <h2>Section after a forced break</h2>
+      <p>This section is preceded by an explicit
+      `break-before: page` so it always opens at the top of a fresh
+      A4 page regardless of how much room was left on the previous
+      one.</p>
+      <p>Forced-break proof one — the implementer counts the resulting
+      `/Type /Page` objects in the PDF and asserts the count matches the
+      expected fixture page total.</p>
+      <p>Forced-break proof two — the visual regression compares this
+      section's first paragraph against the page-2 golden's top region.
+      A regression that demotes `break-before` to `auto` would
+      collapse the section back onto page one and the page-2 golden
+      would diverge by more than the 0.5% pixel-diff threshold.</p>
+      <p>Forced-break proof three — pdfium's page iterator yields the
+      same number of pages as `Document::pages.len()`, so the harness's
+      per-page rasterisation matches the engine's intent.</p>
+      <p>Body content iota. Bridges the section so page 2 also fills.</p>
+      <p>Body content kappa. The K-P breaker handles long words by
+      splitting at whitespace — hyphenation is Issue 44.</p>
+      <p>Body content lambda. Page-2 padding.</p>
+      <p>Body content mu. Page-2 padding.</p>
+      <p>Body content nu. Page-2 padding.</p>
+      <p>Body content xi. Page-2 padding.</p>
+      <p>Body content omicron. Page-2 padding.</p>
+    </section>
+
+    <p>Body content pi. Implicit cascade onto page 3 — the page-flow
+    loop reopens a new page when the previous one runs out of room.</p>
+    <p>Body content rho. The third page should contain the tail of the
+    paragraph stream.</p>
+    <p>Body content sigma. Tail-end paragraph one.</p>
+    <p>Body content tau. Tail-end paragraph two.</p>
+    <p>Body content upsilon. Tail-end paragraph three.</p>
+    <p>Body content phi. Tail-end paragraph four.</p>
+    <p>Body content chi. Tail-end paragraph five.</p>
+    <p>Body content psi. Tail-end paragraph six.</p>
+    <p>Body content omega. The fixture ends here.</p>
+  </body>
+</html>

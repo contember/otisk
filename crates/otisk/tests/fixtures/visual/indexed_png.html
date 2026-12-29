@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+  <head><title>indexed_png</title></head>
+  <body>
+    <h1>Indexed PNG embedding (Issue 360)</h1>
+    <p>Paletted PNG embedded as /Indexed (8-bit palette, no expansion):</p>
+    <img src="assets/indexed_logo.png" width="96" height="96">
+    <p>1-bit grayscale scan embedded as /DeviceGray at 1 bpc:</p>
+    <img src="assets/gray_1bit_scan.png" width="128" height="128">
+    <p>4-bit grayscale ramp at 4 bpc:</p>
+    <img src="assets/gray_4bit_ramp.png" width="128" height="64">
+    <p class="onband">Paletted PNG with tRNS — documented fallback to RGBA + SMask
+      (the bottom-right quadrant is transparent; the band behind must show through):</p>
+    <div class="band"><img src="assets/indexed_trns.png" width="96" height="96"></div>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+/* img_svg_object_fit: Issue 253 — `object-fit: contain` interaction
+   with an SVG `<img>`. The SVG payload is square (100x100); the
+   `<img>` box is 200x100 (rectangular). `object-fit: contain` should
+   preserve the SVG's aspect ratio and centre it inside the box, with
+   the unused horizontal margin showing the page background through.
+   This proves the layout-rect / Form-XObject-content-rect separation
+   works the same as it does for raster `<img>`. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+img.contained {
+  object-fit: contain;
+  margin-top: 4pt;
+  margin-bottom: 8pt;
+  background: #eeeeee;
+}

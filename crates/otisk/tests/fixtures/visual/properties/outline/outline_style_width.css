@@ -1,0 +1,13 @@
+/* outline_style_width: `outline` (width + style + color) draws just
+   OUTSIDE the border edge and does NOT occupy layout space (CSS UI 3
+   §4). A 4pt solid orange outline sits flush against the box's 2pt blue
+   border with no gap (offset defaults to 0). The `.pad` wrapper gives
+   the outline room to paint without touching the page margin. */
+body { font-size: 12pt; }
+.pad { padding: 12pt; }
+.box {
+  outline: 4pt solid #e08020;
+  border: 2pt solid #4040c0;
+  padding: 6pt;
+  background-color: #e0e0ff;
+}

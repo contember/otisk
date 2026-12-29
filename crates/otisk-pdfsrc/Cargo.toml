@@ -1,0 +1,21 @@
+[package]
+name = "otisk-pdfsrc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Source-PDF decode tier for otisk: a dependency-light, panic-free reader that turns an `<img src=\"logo.pdf\">` byte blob into a placeable page (chosen box, /Rotate, transitively reachable resource graph) plus the conformance audit the PDF/X-4 policy gate keys off. Decode-only: the Form-XObject splice lives in otisk-pdf::pdfimg_emit."
+
+[dependencies]
+thiserror = "2.0"
+# Bounded zlib inflate for /FlateDecode object streams, cross-reference
+# streams and page content streams. `miniz_oxide` is already linked into
+# every build that matters (otisk-image's ICC recovery uses it), it is
+# pure Rust with no `getrandom`/`rand` edge, and it builds for
+# `wasm32-unknown-unknown` without a backend choice (see the crate docs).
+miniz_oxide = "0.8"
+
+[lints]
+workspace = true

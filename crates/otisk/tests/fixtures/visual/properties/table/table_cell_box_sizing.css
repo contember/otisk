@@ -1,0 +1,11 @@
+/* box-sizing on table cells — both first cells declare `width: 100pt`
+   plus 12pt padding + 2pt border. Under content-box (top table) 100pt is
+   the CONTENT width, so the border box is wider (100 + 24 + 4 = 128pt);
+   under border-box (bottom table) 100pt is the BORDER box, so the cell
+   stays 100pt wide and the content shrinks. The two first columns must
+   render at visibly different widths. */
+body { font-size: 12pt; }
+table { border-collapse: separate; border-spacing: 0; margin-bottom: 10pt; }
+td { border: 2pt solid #333; padding: 12pt; }
+table.content-box td:first-child { box-sizing: content-box; width: 100pt; background: #eef; }
+table.border-box td:first-child { box-sizing: border-box; width: 100pt; background: #efe; }

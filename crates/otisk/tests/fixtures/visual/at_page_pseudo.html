@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+  <body>
+    <h1>At-page pseudo-class fixture (Issue 50)</h1>
+    <p>This fixture exercises the per-page cascade for the three
+    pseudo-class selectors recognised by the parser: <code>:first</code>,
+    <code>:left</code>, and <code>:right</code>. The bare <code>@page</code>
+    rule pins a 25 mm uniform margin; <code>@page :first</code> overrides
+    page 1 only with a much larger 50 mm uniform margin, so the page-1
+    golden image is visibly inset relative to the page-2 / page-3
+    goldens.</p>
+    <p>Page-1 proof — every paragraph on page 1 sits inside the
+    overridden 50 mm content area; the bigger margin shifts the text
+    baseline downward and inward versus the bare-page baseline.</p>
+    <p>Page-1 proof — when <code>:first</code> declared a wider margin
+    than the bare rule, the layout was K-P-broken at the bare-page
+    content width and then shifted by the per-page margin delta so the
+    text inside the page-1 content area lines up with the per-page
+    margin, not the bare-page margin.</p>
+    <p>Page-1 proof — page indices in the CSS Paged Media cascade are
+    1-based; <code>:first</code> matches page 1, <code>:right</code>
+    also matches page 1 (odd), but <code>:first</code> wins on the
+    specificity tie-break per CSS Paged Media 3 §3.4.</p>
+    <p>Page-1 proof — without per-page geometry the regression would
+    paint page 1 with the bare 25 mm margin and the golden image would
+    drift by more than the visual harness's pHash + pixel-diff
+    thresholds.</p>
+    <p>Page-1 proof — content-width drift on the larger-margin page is
+    visually subtle; the per-page margin shift is the visible signal.</p>
+    <p>Page-1 proof — paragraphs continue to fill page 1 until the
+    content area runs out at the bigger 50 mm bottom margin, then the
+    page-flow loop opens page 2 with the bare 25 mm margin.</p>
+    <p>Page-1 proof — the engine page-flow loop counts content area in
+    points; the bare 25 mm margin gives a 545 × 791 pt content area; the
+    per-page <code>:first</code> 50 mm margin gives 453 × 699 pt.</p>
+    <p>Page-1 proof — this paragraph likely runs onto page 2 if the
+    surrounding layout drifts; the per-page shift insulates page 2 from
+    page 1's overridden margins.</p>
+    <p>Page-1 proof — the explicit page break below opens page 2 with
+    the bare margins regardless of where the page-flow loop's automatic
+    counter currently sits.</p>
+
+    <section class="forced-break-1">
+      <h2>Section on page 2</h2>
+      <p>This section sits behind a <code>break-before: page</code> so
+      it always opens at the top of a fresh page. With the engine's bare
+      25 mm margin, the content area expands and the page-2 baseline
+      lines up with the body of the document — confirming page 2 uses
+      the bare cascade, not the <code>:first</code> override.</p>
+      <p>Page-2 proof — the cascade resolved by the per-page resolver
+      for page 2 is the bare-page geometry: <code>:first</code> doesn't
+      match page 2, and there is no <code>:left</code> rule, so page 2
+      inherits the bare margins verbatim.</p>
+      <p>Page-2 proof — the visual regression compares this section's
+      content against <code>at_page_pseudo.page2.golden.png</code>; the
+      golden bakes in the bare 25 mm margin layout.</p>
+      <p>Page-2 proof — fragment positions on page 2 are byte-identical
+      to a control render that lacks the <code>@page :first</code> rule
+      entirely. The per-page delta-shift is the all-zero vector on
+      page 2.</p>
+      <p>Page-2 proof — the page-flow loop's content-area floor on
+      page 2 is the bare-page floor; tight paragraphs around the
+      bottom of page 2 should cascade onto page 3.</p>
+      <p>Page-2 proof — padding paragraph one.</p>
+      <p>Page-2 proof — padding paragraph two.</p>
+      <p>Page-2 proof — padding paragraph three.</p>
+      <p>Page-2 proof — padding paragraph four.</p>
+      <p>Page-2 proof — padding paragraph five.</p>
+    </section>
+
+    <section class="forced-break-2">
+      <h2>Section on page 3</h2>
+      <p>The final page; again the bare 25 mm margin applies. Page 3
+      is identical in layout to page 2 modulo the actual content —
+      both pages prove that the per-page override on page 1 does NOT
+      leak into subsequent pages.</p>
+      <p>Page-3 proof — the per-page resolver's source-order walk on
+      page 3 hits only the bare <code>@page</code> rule; neither
+      <code>:first</code> nor any parity rule matches page 3 in this
+      fixture.</p>
+      <p>Page-3 proof — the rendered baseline aligns vertically with
+      the page-2 baseline because both pages share the same content
+      area geometry.</p>
+      <p>Page-3 proof — closing the fixture with a final paragraph so
+      the golden includes a clear bottom edge.</p>
+    </section>
+  </body>
+</html>

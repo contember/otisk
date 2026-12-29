@@ -1,0 +1,9 @@
+/* margin_block: single-value shorthand on a block element, between
+   non-zero siblings. Locks the base margin path (border-edge offset
+   from containing block on every side). */
+body { font-size: 12pt; }
+.box {
+  margin: 16pt;
+  background-color: #e0e0ff;
+  border: 1pt solid #4040c0;
+}

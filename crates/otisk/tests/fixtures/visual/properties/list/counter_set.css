@@ -1,0 +1,8 @@
+/* counter_set: `counter-set` assigns the counter to a fixed value
+   (10) on the container, then `counter-increment` bumps each note to
+   11, 12 (counter-set applies before counter-increment, CSS Counters
+   3 3). Pins the counter-set resolver path. */
+body { font-size: 13pt; }
+.doc { counter-set: note 10; }
+.note { counter-increment: note; margin: 0 0 5pt 0; }
+.note::before { content: "Note " counter(note) ": "; color: rgb(204, 0, 0); }

@@ -1,0 +1,8 @@
+/* page-break-before: always — the legacy CSS 2.1 alias of
+   break-before: page. Pins that the legacy spelling still forces the
+   break. Engine-reference only. 2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 12pt; }
+h1 { font-size: 18pt; color: #7a0000; margin: 0 0 8pt 0; }
+p { margin: 0; }
+.brk { page-break-before: always; }

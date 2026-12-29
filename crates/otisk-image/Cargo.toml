@@ -1,0 +1,42 @@
+[package]
+name = "otisk-image"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Raster + SVG image decode tier for otisk: codec dispatch (PNG/JPEG via the `image` crate), the DecodedImage carrier, ICC-profile sniffing/recovery (icc_detect), and the SVG handoff to otisk-svg. Pre-compresses decoded bytes via otisk-deflate for the PDF emitter."
+
+[dependencies]
+thiserror = "2.0"
+# Raster codecs. default-features off keeps only the formats we decode: PNG,
+# JPEG and WebP. The `webp` feature is a thin shim over `image-webp`, which
+# `resvg` already links (through otisk-page and the vendored `svg2pdf`), so it
+# costs about 14 KB gzip in `@otisk/preview` (`crates/otisk-wasm/README.md`,
+# Size budget). Every decoder here is integer arithmetic, so native and
+# `wasm32-unknown-unknown` decode byte-identically.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+# Direct PNG decode for colour-type-3 (palette) and low-bit grayscale sources,
+# bypassing the `image` crate's forced EXPAND so the palette / packed sample
+# plane survives to the PDF emitter. The same copy `image` already links.
+png = "0.18"
+# usvg + fontdb: the SVG codec path builds a font-resolved usvg::Tree.
+usvg = { workspace = true, features = ["text"] }
+fontdb = { workspace = true }
+# Bounded zlib inflate for ICC profile extraction (zlib-bomb cap).
+miniz_oxide = "0.8"
+
+otisk-svg = { path = "../otisk-svg" }
+# `<img src="logo.pdf">`. Layout needs the intrinsic size on BOTH backends
+# (a PDF the print path can size and the preview cannot is a layout
+# divergence), so the reader is decode-only, dependency-light and builds for
+# `wasm32-unknown-unknown`. See its crate docs.
+otisk-pdfsrc = { path = "../otisk-pdfsrc" }
+# A nested SVG `<image href>` resolves through the engine's asset resolver,
+# so the codec entry point takes one.
+otisk-asset = { path = "../otisk-asset" }
+otisk-deflate = { path = "../otisk-deflate" }
+
+[lints]
+workspace = true

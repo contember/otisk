@@ -1,0 +1,8 @@
+/* list_style_shorthand: the `list-style` shorthand sets both
+   list-style-type (disc) and list-style-position (inside) in one
+   declaration. Pins parse_list_style_shorthand() component order.
+   Uses `disc` (the one bullet glyph the bundled font covers — circle /
+   square are tofu, see 161-E Discoveries) so the marker matches
+   Chrome. */
+body { font-size: 14pt; }
+ul { list-style: disc inside; margin: 0; padding-left: 24pt; }

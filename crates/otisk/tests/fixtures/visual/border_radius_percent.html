@@ -1,0 +1,14 @@
+<!-- visual-regression: text-extraction-oracle: skip — the fixture is two empty bordered divs (a circle + an ellipse); there is no body text to round-trip through pdftotext. -->
+<!DOCTYPE html>
+<html>
+  <head><title>border_radius_percent</title></head>
+  <body>
+    <!-- Issue 394 — `border-radius: <percentage>` resolves against the
+         border box at assembly time (CSS Backgrounds 3 §5.5). A 50%
+         radius on a square box must render a CIRCLE; on a wide box, an
+         ELLIPSE. Pre-Issue-394 the percent collapsed to 0 and both
+         painted as sharp squares. -->
+    <div class="circle"></div>
+    <div class="ellipse"></div>
+  </body>
+</html>

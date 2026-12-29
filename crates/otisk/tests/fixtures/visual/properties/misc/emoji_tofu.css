@@ -1,0 +1,11 @@
+/* ENGINE-REFERENCE: emoji have NO bundled coverage → .notdef tofu.
+ *
+ * The bundled fallback chain (crates/otisk-text/src/cache.rs:24) carries
+ * Latin / Hebrew / Arabic / a tiny CJK-punctuation subset — NO emoji
+ * font. So U+1F600 / U+2764 / U+1F44D resolve to `.notdef` and paint as
+ * hollow tofu rectangles between the Latin words. The first line (Latin
+ * only) renders normally as the control; the second substitutes the
+ * three emoji and shows the tofu. The golden pins the current missing-
+ * glyph disposition; no Chrome twin (Chrome supplies a system emoji
+ * font). See Discoveries. */
+p { font-size: 16pt; margin: 6pt 0; }

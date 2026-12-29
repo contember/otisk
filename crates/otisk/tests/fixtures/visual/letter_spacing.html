@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Issue 345: non-zero letter-spacing auto-disables optional
+     ligatures (CSS Text 3 section 8.1). The tracked heading and body
+     run shape "office waffle reflect" WITHOUT the ffi/ffl/fl ligature
+     glyphs, each letter carrying its own tracking; the zero-tracking
+     control keeps the default-on ligatures; the opt-in paragraph pins
+     that an explicit author font-feature-settings "liga" 1 wins over
+     the auto-disable. The justified tracked paragraph pins the
+     justify + letter-spacing compose (lines stay flush while every
+     gap also carries tracking). This is the suite's FIRST
+     letter-spacing fixture, the audit found zero coverage. NOTE: keep
+     this comment free of bare greater-than characters, the oracle's
+     tag stripper ends a comment at the first one. -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out rationale: the 3pt-tracked arms cannot survive
+     round-trip extraction BY DESIGN. pdf-extract's word grouping is a
+     gap heuristic; a 3pt inter-letter advance at 12pt reads as a word
+     break, so every tracked word shatters into single letters
+     (reader-side; Acrobat et al. tune the same heuristic differently
+     — the engine's Issue-331 word-space glyphs are still emitted at
+     the real word gaps). Probed 45/62 = 72.6% vs the 90% floor.
+     Ligature ToUnicode recovery (additional_codepoints) is pinned by
+     the Issue 345 unit tests and the rest of the oracle corpus. -->
+<html>
+  <head><title>letter_spacing</title></head>
+  <body>
+    <h1>office waffle reflect</h1>
+    <p class="control">office waffle reflect keeps its ligatures at
+    zero tracking because the auto disable only fires when the
+    spacing between letters is not the default.</p>
+    <p class="tracked">office waffle reflect loses every optional
+    ligature under tracking so each letter receives its own slice of
+    the added space.</p>
+    <p class="optin">office waffle reflect keeps its ligatures here
+    because an explicit author opt in wins over the automatic
+    disable.</p>
+    <p class="justified">Tracked and justified at the same time, this
+    narrow paragraph must still finish every full line flush on the
+    right edge while office and waffle and reflect shape without any
+    ligature glyphs in the whole block.</p>
+  </body>
+</html>

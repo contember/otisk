@@ -1,0 +1,13 @@
+/* table_colgroup (Issue 86 / 60.3): per-`<col>` width declarations.
+   The three `<col>` widths add up to 270pt; the second table spans 3
+   columns at 80pt each = 240pt. Both demonstrate that a `<col>`
+   declared width wins over the cell's intrinsic-content width. */
+body { font-size: 11pt; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p { margin: 6pt 0; }
+table { border-spacing: 4pt; margin-bottom: 12pt; }
+th { font-weight: bold; }
+#c1 { width: 60pt; }
+#c2 { width: 120pt; }
+#c3 { width: 90pt; }
+#span3 { width: 80pt; }

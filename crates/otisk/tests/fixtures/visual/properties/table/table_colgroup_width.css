@@ -1,0 +1,11 @@
+/* col/colgroup widths — three `<col>` elements declare 40pt / 120pt /
+   80pt; the cell content is short so the column widths must come from
+   the `<col>` declarations, not the content. Per-column backgrounds make
+   each declared width directly measurable. (Top-level `table_colgroup`
+   uses id-keyed cols + a span; this is the minimal class-keyed form.) */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+td { border: 1pt solid #333; padding: 4pt; }
+col.c1 { width: 40pt; background: #fde; }
+col.c2 { width: 120pt; background: #def; }
+col.c3 { width: 80pt; background: #efd; }

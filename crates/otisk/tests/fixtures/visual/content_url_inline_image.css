@@ -1,0 +1,13 @@
+/* content_url_inline_image: Issue 134 — `content: url(...)` on a
+   `::before` pseudo-element resolves through the asset resolver and
+   emits an inline image XObject rather than the URL text fallback. The
+   fixture re-uses `assets/logo.png` from Issues 42 / 43 — every
+   reference shares one image entry through the dedup cache. */
+
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p  { margin-top: 6pt; margin-bottom: 2pt; color: #333; }
+
+.marker::before {
+  content: url("assets/logo.png");
+}

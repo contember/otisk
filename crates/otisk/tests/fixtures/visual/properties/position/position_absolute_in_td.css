@@ -1,0 +1,25 @@
+/* position_absolute_in_td: abs-pos descendant inside a table cell
+   that establishes a containing block (`position: relative` on the
+   `<td>`). Exercises the abs-pos containing-block resolution
+   intersection with table-cell formatting context (see Issues
+   #270 / #271 / #272 for related abs-pos × table-cell bugs). */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+td {
+  border: 1pt solid #404040;
+  padding: 8pt;
+  vertical-align: top;
+  min-height: 64pt;
+}
+.cell {
+  position: relative;
+  min-width: 140pt;
+}
+.pinned {
+  position: absolute;
+  top: 4pt;
+  right: 4pt;
+  background-color: #ffd0c0;
+  border: 1pt solid #c04040;
+  padding: 2pt 4pt;
+}

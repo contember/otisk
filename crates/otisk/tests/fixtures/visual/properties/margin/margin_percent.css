@@ -1,0 +1,12 @@
+/* margin_percent: percentage margins resolve against the containing
+   block's INLINE size — for BOTH horizontal and vertical margins
+   (CSS 2.1 §8.3). The anchor is a fixed 300pt wide; `margin-left: 10%`
+   and `margin-top: 10%` both resolve to 30pt. Locks that vertical
+   percent margins use the inline measure, not the block measure. */
+body { font-size: 12pt; }
+.anchor { width: 300pt; border: 1pt solid #888; }
+.box {
+  margin-left: 10%;
+  margin-top: 10%;
+  background-color: #e0e0ff;
+}

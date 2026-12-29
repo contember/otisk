@@ -1,0 +1,5 @@
+/* background-size × block — explicit `<length> <length>`. The square
+   32×32 logo is stretched to a 60×40 rectangle (non-uniform), tiled
+   across both axes, so the diagonal split renders as a non-45° angle. */
+.box { width: 200pt; height: 100pt; background-color: #eee; color: #999; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-repeat: repeat; background-size: 60pt 40pt; }

@@ -1,0 +1,8 @@
+/* break-after: page — forces a break AFTER the box so the following
+   content starts on a new page (css-break-3 §4.1). Engine-reference
+   only (see break_before_page.css). 2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 12pt; }
+h1 { font-size: 18pt; color: #7a0000; margin: 0 0 8pt 0; }
+p { margin: 0; }
+.brk { break-after: page; }

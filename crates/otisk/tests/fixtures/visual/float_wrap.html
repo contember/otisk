@@ -1,0 +1,24 @@
+<!-- visual-regression: text-extraction-oracle: skip — the lorem-ipsum body has many words with fi/fl ligatures (`fill`, `float`, `floated`, `officia`) plus 3-letter Latin tokens (`est`, `anim`, `culpa`) that the ligature ToUnicode decomposition mangles below the threshold. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>float_wrap</title></head>
+  <body>
+    <h1>Figure float (Issue 57)</h1>
+    <p class="lead">The coloured box below is floated left; the paragraph
+       text wraps around its right edge until the float's vertical extent
+       is exhausted, then resumes at the full content width.</p>
+    <div class="logo">LOGO</div>
+    <p class="body">Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+       Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
+       nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
+       reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+       pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
+       culpa qui officia deserunt mollit anim id est laborum.</p>
+    <p class="cleared">Cleared paragraph: this paragraph declares
+       `clear: left` and therefore starts below the floated logo even
+       when the preceding paragraph didn't fill the float's vertical
+       extent.</p>
+  </body>
+</html>

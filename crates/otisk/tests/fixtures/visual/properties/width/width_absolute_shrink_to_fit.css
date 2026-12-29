@@ -1,0 +1,23 @@
+/* width_absolute_shrink_to_fit: `position: absolute` with `width:
+   auto` and BOTH `right` and `bottom` insets resolved — the
+   used-width comes from shrink-to-fit, not from a left↔right inset
+   subtraction (CSS 2.1 §10.3.7 case 1: `left + width + right` all
+   non-auto would over-constrain; `width: auto` is THE auto here).
+   Mirrors Issues #260 / #272 (recent shrink-to-fit + abs-pos fixes
+   on `<img>` and non-img elements). */
+body { font-size: 12pt; }
+.container {
+  position: relative;
+  min-height: 120pt;
+  background-color: #f0f0f0;
+  border: 1pt solid #808080;
+  padding: 8pt;
+}
+.pinned {
+  position: absolute;
+  right: 12pt;
+  bottom: 12pt;
+  background-color: #ffd0c0;
+  border: 1pt solid #c04040;
+  padding: 4pt 6pt;
+}

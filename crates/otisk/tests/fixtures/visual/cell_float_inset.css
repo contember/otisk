@@ -1,0 +1,44 @@
+/* cell_float_inset: Issue 335 — the table-cell float reclaim
+   (`reclaim_block`, the Issue 259/278 BFC-in-cell post-pass) must
+   keep the float parent's border + padding insets and report a
+   border-box height. Probe cell (left): a `<td>` holding a div with
+   `border: 5pt` + `padding: 20pt 10pt 8pt 10pt` and a float:left /
+   float:right pair — the floats start 25pt below (and 15pt inside)
+   the box edges, the cleared paragraph follows below them, and the
+   yellow background is border-box tall. Pre-335 the reclaim restarted
+   the flow at the BORDER-box origin: floats painted flush under the
+   top border and the background shrank to the bare content extent.
+   Control cell (right): the identical structure with zero insets is
+   byte-identical to the pre-335 render.
+
+   In-flow text inside the cells deliberately carries `clear: both` —
+   in-cell line boxes are NOT yet narrowed around floats (the Issue
+   335 Discoveries note); a non-cleared paragraph would overlap the
+   floats and the diff to Chrome would pin the wrong thing. */
+body { font-size: 11pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+table { border-collapse: separate; border-spacing: 8pt; }
+td.cell { width: 200pt; padding: 0; border: 0; vertical-align: top; }
+.pad {
+  margin: 0;
+  padding: 20pt 10pt 8pt 10pt;
+  border: 5pt solid #333333;
+  background-color: #f0f000;
+}
+.bare { margin: 0; padding: 0; border: 0; background-color: #f0f000; }
+.fl {
+  float: left;
+  width: 60pt;
+  height: 30pt;
+  background-color: #c80000;
+  color: #ffffff;
+}
+.fr {
+  float: right;
+  width: 60pt;
+  height: 30pt;
+  background-color: #0000c8;
+  color: #ffffff;
+}
+.clr { clear: both; margin: 0; }
+.last { margin-top: 12pt; background-color: #d8d8ff; }

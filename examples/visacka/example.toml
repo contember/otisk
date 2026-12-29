@@ -1,0 +1,13 @@
+# Per-example knobs read by `cargo example visacka`.
+# See `crates/otisk/examples/render.rs::ExampleConfig` for the schema.
+#
+# The badge's logo is `assets/otisk-days-white.pdf`, a page that paints
+# entirely in DeviceCMYK (`0 0 0 0 K`: white in ink, not in light). The engine
+# places it as vector art and holds it to ISO 15930-7 §6.2.4: an unmanaged
+# device space is only backed when the output intent is in the same family, so
+# a CMYK page under the default sRGB intent is refused with
+# `W0039 PdfImageRejected`.
+#
+# Declaring FOGRA39 is the fix, and it is also correct for the job: this is a
+# press-printed badge with a 3 mm bleed and crop marks, not a screen document.
+color_profile = "fogra39"

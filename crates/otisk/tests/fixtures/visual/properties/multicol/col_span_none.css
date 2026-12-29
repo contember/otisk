@@ -1,0 +1,10 @@
+/* column-span: none — the default; the heading stays within one column
+ * (does NOT span). Control for col_span_all. */
+.cols { column-count: 2; column-gap: 16pt; }
+.cols p { font-size: 10pt; margin: 0 0 5pt 0; }
+.nospan {
+  column-span: none;
+  font-size: 13pt;
+  color: #1133aa;
+  margin: 6pt 0;
+}

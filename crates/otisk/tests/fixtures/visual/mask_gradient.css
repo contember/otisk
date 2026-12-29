@@ -1,0 +1,45 @@
+/* mask_gradient: Issue 234 (M5) — `mask-image: <gradient>` in all three
+   flavours the engine models, on the PDF path and in the raster preview.
+
+   The engine does NOT paint these as a `/DeviceGray` shading, which is
+   what the masking plan's §9 M5 first proposed. It evaluates each stop
+   ramp into the one shared coverage plane both backends read, at the
+   measured 300 dpi. Three reasons, all from the plan's own addendum:
+   `mask-mode: match-source` on a gradient resolves to *alpha* and a PDF
+   shading carries none; the raster preview has no sweep shader, so a
+   conic mask would be exact in print and approximate on screen; and
+   §A1.4 / §A5 require the collapse to coverage to live in exactly one
+   engine function rather than once in the RIP and once in tiny-skia.
+
+   One flavour per panel, and the two modes are both exercised on
+   purpose. The first declares `mask-mode: luminance`, so the black-to-
+   white ramp is read as brightness. The second and third leave the
+   initial `match-source`, which on a gradient resolves to **alpha** —
+   so their ramps run opaque-black to transparent-black, which has no
+   luminance variation at all and would mask nothing if the channel were
+   read wrongly. A renderer that confused the two could not produce this
+   page by accident.
+
+   Captions are one short line each, deliberately. `compare-fixture.sh`
+   pins no body face, so Chrome falls back to a serif and re-wraps; a
+   paragraph of prose moves every box below it and the SSIM then measures
+   font fallback rather than masking. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+.panel {
+  width: 340pt;
+  height: 60pt;
+  background-color: #1b4d8f;
+  border: 4pt solid #d94f2b;
+}
+.linear {
+  mask-image: linear-gradient(to right, #000, #fff);
+  mask-mode: luminance;
+}
+.radial {
+  mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0));
+}
+.conic {
+  mask-image: conic-gradient(#000 0turn, rgba(0, 0, 0, 0) 1turn);
+}

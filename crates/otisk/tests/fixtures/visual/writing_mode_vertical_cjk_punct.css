@@ -1,0 +1,6 @@
+/* Issue 131 — CJK upright punctuation in vertical-rl text.
+   See the matching `.html` for the deviation note on bundled-font
+   glyph coverage; the load-bearing assertion is on the content-
+   stream operator envelope, not the rasterised glyph shape. */
+body { font-size: 16pt; writing-mode: vertical-rl; }
+p { padding: 12pt; }

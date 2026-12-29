@@ -1,0 +1,15 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+/* A repeating background is a tiling pattern in the PDF; its lattice has
+   to turn with the box, not stay aligned to the page. The box sits on a
+   multiple of the tile size from both the page's top-left and its
+   bottom-left corner: the PDF anchors the lattice at the page origin
+   rather than at the box, which is independent of transforms and kept
+   out of this measurement. */
+.t {
+  position: absolute; left: 100pt; top: 100pt; width: 200pt; height: 100pt;
+  background-image: url(photo.png);
+  background-size: 50pt 50pt;
+  background-repeat: repeat;
+  transform: rotate(25deg);
+}

@@ -1,0 +1,6 @@
+/* align-content: center — with flex-wrap the five items form two flex
+ * lines; align-content centers the BLOCK of lines within the tall
+ * container's extra cross-axis space (the two-line stack sits centered
+ * vertically, not pinned to the top). */
+.grid { display: flex; flex-wrap: wrap; align-content: center; gap: 10pt; width: 230pt; height: 200pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 100pt; height: 45pt; background-color: #b6d0ef; color: #102540; font-size: 16pt; }

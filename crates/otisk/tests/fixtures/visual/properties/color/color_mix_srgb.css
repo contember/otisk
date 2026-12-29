@@ -1,0 +1,4 @@
+/* color_mix_srgb: `color-mix(in srgb, red, blue)` — equal-weight mix
+   in sRGB → #800080-ish purple (CSS Color 5 §17 / Issue 99). Pins the
+   sRGB interpolation branch of mix_colors. */
+.panel { width: 240pt; height: 48pt; background-color: color-mix(in srgb, red, blue); color: white; font: 14pt sans-serif; padding: 8pt; }

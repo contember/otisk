@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- DISCOVERY (161-E): `display: list-item` on a non-<li> element
+     generates NO marker (apply_list_marker hard-checks local_name ==
+     "li", and DisplayValue has no ListItem variant). This golden pins
+     the engine's no-marker rendering, which DIVERGES from Chrome's
+     bullet. No Chrome ref; engine-golden-only. -->
+<html>
+  <head>
+    <title>display_list_item_non_li</title>
+    <link rel="stylesheet" href="display_list_item_non_li.css">
+  </head>
+  <body>
+    <div class="item">Bulleted div one</div>
+    <div class="item">Bulleted div two</div>
+  </body>
+</html>

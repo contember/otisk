@@ -1,0 +1,5 @@
+/* flex-direction: column-reverse. Main axis runs bottom to top, so
+ * document order 1-2-3 paints 3-2-1 down the page with item 1 at the
+ * bottom. The container has a fixed height so the reversal is visible. */
+.col { display: flex; flex-direction: column-reverse; gap: 12pt; background-color: #eef2f7; padding: 10pt; width: 120pt; height: 180pt; }
+.cell { height: 40pt; background-color: #b6d0ef; color: #102540; font-size: 18pt; }

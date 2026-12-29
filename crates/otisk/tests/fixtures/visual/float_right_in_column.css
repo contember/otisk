@@ -1,0 +1,44 @@
+/* float_right_in_column: Issue 136 (closes 110.A) — a `float: right`
+   inside a `column-count: 2` container.
+
+   KNOWN ENGINE QUIRK (Phase 7 follow-ups Issues 136.B + 136.C; cross-
+   referenced in `docs/api-reference.md` "Known limitations"):
+
+   1. Float placement deviates from CSS Multi-column §3.5. The engine
+      anchors this float to the right edge of the .cols container
+      (= column 1's right edge), so the float intrudes into column 1.
+      Chrome / Firefox / Safari instead place the float inside the
+      declaring column (column 0 in source order), anchored to that
+      column's right edge — column 0's lines wrap around the float
+      while column 1 starts after column 0 ends, unaffected. Compare
+      `target/compare/float_right_in_column/side-by-side.png` after
+      running `xtask/compare-fixture.sh float_right_in_column`. Filed
+      as Phase 7 Issue 136.C.
+
+   2. Tail-glyph truncation at the float's left edge ("flo" instead of
+      "float", "unaffecte" instead of "unaffected"). The line-breaker
+      shapes lines at the FULL column width (ignoring the float) and
+      the engine clips glyphs past the narrowed edge at emit time. A
+      spec-compliant fix needs a proper Knuth-Plass re-shape against
+      the narrowed width with column-aware coordination — fix-part2
+      (commit `30d1f7f`, reverted) attempted whole-block-narrow + line
+      substitution and broke column text distribution. Filed as Phase
+      7 Issue 136.B.
+
+   For v1.0 release, the engine ships with both quirks documented as
+   known limitations. The fixture's golden PNG reflects engine output
+   (NOT browser-reference layout). */
+body { font-size: 10pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+.cols {
+  column-count: 2;
+  column-gap: 24pt;
+}
+.logo {
+  float: right;
+  width: 40pt;
+  height: 40pt;
+  background-color: #ffd0c8;
+  margin-left: 6pt;
+}
+p { margin-top: 0; margin-bottom: 6pt; }

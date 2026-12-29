@@ -1,0 +1,189 @@
+/* brand_brochure — Issue 82 (Phase 4 closing deliverable).
+ *
+ * One fixture exercises every Phase 4 colour-management surface:
+ *   - @color-profile --press registers the bundled CoatedFOGRA39
+ *     ICC profile (Issue 72) under the press name. The asset
+ *     resolver supplies the bytes.
+ *   - @spot-color --pantone-185 registers a PANTONE 185 C ink
+ *     (Issue 76); spot-color() is invoked in both text and
+ *     backgrounds.
+ *   - cmyk() + device-cmyk() (Issues 70 / 74) drive CMYK-tagged
+ *     content-stream operators on the press-bound output intent.
+ *   - color(--press ...) drives the ICC-managed colour seam
+ *     (Issue 73).
+ *   - The pure-black h1 triggers the Issue 75 true-black bypass:
+ *     the K-only plate paints text without the rich-CMYK ghost.
+ *   - -gs-overprint-fill: overprint (Issue 77) flips the black
+ *     overlay onto the underlying coloured plates.
+ *   - mix-blend-mode: multiply (Issue 80) lowers the overlay into
+ *     an isolated transparency-group form XObject (/Group /S
+ *     /Transparency /CS ...).
+ *   - @page { bleed: 3mm; marks: crop cross registration; }
+ *     (Issues 55 / 81) emits the trim-corner crop ticks, edge
+ *     crosses, and the /All_registration DeviceN registration
+ *     marks.
+ *   - The cover-photo <img> references an untagged PNG so the
+ *     Issue 79 sRGB fallback path embeds the image as DeviceRGB.
+ *
+ * Two pages — section.article carries `break-before: page` so the
+ * editorial column lands on its own sheet.
+ */
+
+@color-profile --press {
+  src: url("CoatedFOGRA39.icc");
+  rendering-intent: relative-colorimetric;
+}
+
+@spot-color --pantone-185 {
+  ink-name: "PANTONE 185 C";
+  tint: 1;
+  fallback: rgb(228, 0, 43);
+}
+
+@page {
+  size: A4;
+  margin: 18mm;
+  bleed: 3mm;
+  marks: crop cross registration;
+}
+
+body {
+  font-family: sans-serif;
+  font-size: 11pt;
+  margin: 0;
+  -gs-overprint-mode: 1;
+}
+
+code { font-size: 9pt; color: #444; }
+
+/* ---- Page 1: cover ---- */
+
+.cover-headline {
+  /* Pure-black headline — Issue 75's true-black bypass kicks in:
+     the emitted operators carry `0 0 0 1 k` instead of the
+     equivalent RGB rich-black. */
+  color: rgb(0, 0, 0);
+  font-size: 32pt;
+  margin: 0 0 12pt 0;
+}
+
+.cover-subtitle {
+  /* cmyk() — Issue 70. The four-component literal maps to the
+     `c m y k` content-stream operator under the FOGRA39 intent.
+     Percentages map to [0, 1] internally — same as the
+     `device-cmyk(0 0.8 0.9 0.1)` numeric form. */
+  color: cmyk(0% 80% 90% 10%);
+  font-size: 14pt;
+  margin: 0 0 24pt 0;
+}
+
+.cover-strip {
+  /* Spot-color background — Issue 76. The PDF emit pass
+     registers `/CS_pantone-185 [/Separation /PANTONE#20185#20C ...]`
+     in the page's /Resources /ColorSpace and paints with
+     `1 scn` (full tint) against it. */
+  background-color: spot-color(--pantone-185);
+  width: 460pt;
+  height: 36pt;
+  margin-bottom: 18pt;
+}
+
+.strip-label {
+  /* Text in a spot ink — same Separation CS, used as a
+     non-stroking fill in the text BT...ET block. */
+  color: spot-color(--pantone-185, 0.85);
+  font-size: 11pt;
+}
+
+.cover-backdrop {
+  /* Backdrop for the mix-blend-mode demo (Issue 80). The
+     overlay sits inside; the multiply group will composite
+     red over yellow back to red on the rendered raster, but
+     the structural assertion is the transparency-group
+     form XObject. */
+  width: 240pt;
+  height: 80pt;
+  background-color: yellow;
+  margin-bottom: 18pt;
+}
+
+.cover-overlay {
+  width: 160pt;
+  height: 48pt;
+  background-color: red;
+  color: white;
+  mix-blend-mode: multiply;
+}
+
+.cover-photo {
+  /* Untagged PNG — Issue 79's sRGB-fallback path embeds it as
+     DeviceRGB without an iCCP override (the bundled logo.png
+     has no iCCP chunk). */
+  width: 60pt;
+  height: 60pt;
+  margin-bottom: 6pt;
+}
+
+.cover-credit {
+  font-size: 9pt;
+  color: #555;
+  margin-top: 0;
+}
+
+/* ---- Page 2: editorial ---- */
+
+.article {
+  break-before: page;
+}
+
+.article-headline {
+  color: color(--press 0 0 0 1 / #000000);
+  font-size: 22pt;
+  margin: 0 0 12pt 0;
+}
+
+.article-lead {
+  /* cmyk() body colour — content-stream emits four-component
+     CMYK fill operators (`c m y k k`) under the FOGRA39
+     output intent. */
+  color: cmyk(0% 80% 90% 10%);
+  font-size: 12pt;
+  margin: 0 0 12pt 0;
+}
+
+.article-body {
+  color: #333;
+  margin: 0 0 14pt 0;
+}
+
+.article-cmyk-panel {
+  /* device-cmyk() — Issue 70 / 74. Bypasses ICC management
+     and emits the literal CMYK quadruple. */
+  background-color: device-cmyk(0.85 0.10 0.30 0.05);
+  color: white;
+  width: 460pt;
+  height: 60pt;
+  margin-bottom: 14pt;
+  padding-top: 18pt;
+  padding-left: 12pt;
+  font-size: 12pt;
+}
+
+.article-overprint {
+  /* Pure-black text on a (coloured) ancestor background that
+     opts into overprint via -gs-overprint-fill. The PDF
+     /ExtGState carries `/op true`; the content stream
+     references it with `q /GS_<n> gs ... Q`. */
+  color: rgb(0, 0, 0);
+  background-color: cmyk(60% 0% 100% 0%);
+  -gs-overprint-fill: overprint;
+  width: 460pt;
+  padding: 10pt;
+  margin-bottom: 14pt;
+  font-size: 11pt;
+}
+
+.article-footer {
+  color: #555;
+  font-size: 9pt;
+}

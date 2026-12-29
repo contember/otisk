@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip — the rotate() CTM
+     reorders glyph PDF positions so pdftotext cannot reconstruct the
+     word "rotate 30deg"; the pHash + pixel-diff golden + Chrome SSIM are
+     the meaningful signals (same precedent as first_letter_dropcap /
+     writing_mode_vertical_*). -->
+<html>
+  <head><title>transform_rotate</title><link rel="stylesheet" href="transform_rotate.css"></head>
+  <body>
+    <div class="stage">
+      <div class="box">rotate 30deg</div>
+    </div>
+  </body>
+</html>

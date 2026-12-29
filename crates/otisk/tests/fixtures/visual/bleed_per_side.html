@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+  <head><title>bleed_per_side</title></head>
+  <body>
+    <h1>Asymmetric Bleed</h1>
+    <p>This fixture exercises Issue 90's per-side <code>bleed-*</code> longhands together with the bleed-aware <code>@page { background-color: ... }</code> rule. The page background extends through the bleed area on every side; the right and left bleed are wider than the top and bottom bleed.</p>
+    <p>The body content continues to lay out at the original A4 trim extents — only the MediaBox and the page background are widened.</p>
+  </body>
+</html>

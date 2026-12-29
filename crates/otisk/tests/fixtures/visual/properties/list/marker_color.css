@@ -1,0 +1,6 @@
+/* marker_color: `::marker { color }` recolours the bullet independently
+   of the item text (CSS Lists 3 3.4). The disc is red; the text stays
+   black. Pins the marker_pseudo style hand-off in apply_list_marker(). */
+body { font-size: 14pt; color: black; }
+ul { margin: 0; padding-left: 24pt; }
+li::marker { color: rgb(204, 0, 0); }

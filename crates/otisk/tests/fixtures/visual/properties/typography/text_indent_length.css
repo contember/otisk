@@ -1,0 +1,8 @@
+/* text_indent_length: `text-indent: 24pt` indents only the first line
+   of a wrapped block. Pins the first-line-only indent path with an
+   absolute length. */
+body { font-size: 12pt; }
+p {
+  width: 300pt;
+  text-indent: 24pt;
+}

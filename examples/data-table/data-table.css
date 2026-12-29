@@ -1,0 +1,214 @@
+/* Bundled font faces — engine + Chrome both load the same bytes via this @font-face,
+ * so side-by-side comparison via xtask/regen-example-chrome.sh isn't muddied by
+ * system-font drift. Update via the bundled files at assets/ if regenerating. */
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSans-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 700;
+  src: url("assets/NotoSans-Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  src: url("assets/NotoSans-VariableFont_wdth_wght.ttf") format("truetype-variations");
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansArabic-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans CJK JP";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansCJKjp-Regular-subset.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans Hebrew";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansHebrew-Regular.ttf") format("truetype");
+}
+
+/* Data table — Phase C example #2.
+ *
+ * Data-dense quarterly revenue table with CMYK accents marking
+ * direction of change (green for positive year-on-year, red for
+ * negative). Exercises:
+ *   - <table> with `border-collapse: collapse`, `thead`/`tbody`/`tfoot`.
+ *   - Conditional accent colour via class-driven cascade
+ *     (`.yoy-pos` / `.yoy-neg`).
+ *   - cmyk() colour syntax for the accent values (Issue 71). The
+ *     engine emits these as CMYK content-stream operators when an
+ *     output intent is configured; in the screen-facing render
+ *     they fall back to the sRGB approximation.
+ *   - Right-aligned numeric columns + thousands separators in the
+ *     source (string content; the engine does no number parsing).
+ *   - Striped rows via `tr:nth-child(even)`.
+ *   - Subtle column-rule via `border-left` on the "FY total" column.
+ *   - Monospace numeric typography for column alignment.
+ *
+ * Differentiation from `invoice` (Phase B): both use tables, but
+ * invoice is a single document with subtotal / VAT / total tfoot
+ * and a parties block. This is a pure data sheet — 8 data rows + a
+ * group total — where the value of the example is the conditional
+ * accent and the column rhythm, not the document framing.
+ *
+ * Cross-ref: docs/tutorial.md §5 (CMYK + output intent — cmyk()
+ * syntax surface), §8 (multi-page + @page rules).
+ */
+
+@page {
+  size: A4;
+  margin: 22mm 18mm 24mm 18mm;
+  @top-right {
+    content: "Q4 / FY 2025 — Confidential";
+    font-size: 8pt;
+    color: #666;
+  }
+  @bottom-center {
+    content: "Page " counter(page) " of " counter(pages);
+    font-size: 9pt;
+    color: #666;
+  }
+}
+
+body {
+  font-family: "Noto Sans", sans-serif;
+  font-size: 10pt;
+  color: #111;
+  margin: 0;
+}
+
+/* ---- Report header ---- */
+
+.report-head {
+  margin-bottom: 14pt;
+  border-bottom: 1pt solid rgb(0, 51, 102);
+  padding-bottom: 6pt;
+}
+
+.report-title {
+  font-size: 16pt;
+  font-weight: bold;
+  color: rgb(0, 51, 102);
+  margin-bottom: 2pt;
+}
+
+.report-sub {
+  font-size: 9pt;
+  color: #555;
+  letter-spacing: 0.5pt;
+}
+
+/* ---- Datasheet table ---- */
+
+table.datasheet {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16pt;
+}
+
+table.datasheet th {
+  background-color: rgb(0, 51, 102);
+  color: white;
+  font-size: 8pt;
+  font-weight: bold;
+  text-align: right;
+  padding: 5pt 6pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+}
+
+table.datasheet th.col-region {
+  text-align: left;
+}
+
+table.datasheet td {
+  font-size: 9.5pt;
+  padding: 4pt 6pt;
+  border-bottom: 0.25pt solid #ddd;
+  vertical-align: top;
+}
+
+table.datasheet tbody tr:nth-child(even) td {
+  background-color: #f6f8fb;
+}
+
+.col-region { width: 22%; text-align: left; font-weight: bold; }
+.col-q      { width: 11%; text-align: right; font-family: monospace; }
+.col-total  {
+  width: 13%;
+  text-align: right;
+  font-family: monospace;
+  font-weight: bold;
+  border-left: 0.5pt solid #ccc;
+}
+.col-yoy    {
+  width: 9%;
+  text-align: right;
+  font-weight: bold;
+  font-family: monospace;
+}
+
+/* Direction-of-change accents (CMYK syntax — Issue 71). */
+.yoy-pos { color: cmyk(70% 0% 70% 10%); }    /* press-green */
+.yoy-neg { color: cmyk(0% 85% 90% 5%);  }    /* press-red */
+
+/* ---- Group-total row (tfoot) ---- */
+
+tr.totals-row td {
+  font-size: 10.5pt;
+  font-weight: bold;
+  background-color: #eef2f8 !important;
+  border-top: 1pt solid rgb(0, 51, 102);
+  border-bottom: none;
+  padding-top: 6pt;
+  padding-bottom: 6pt;
+  color: rgb(0, 51, 102);
+}
+
+tr.totals-row td.col-yoy.yoy-pos { color: cmyk(70% 0% 70% 10%); }
+
+/* ---- Notes ---- */
+
+.notes {
+  font-size: 9pt;
+  color: #444;
+  line-height: 1.45;
+  padding-top: 8pt;
+  border-top: 0.5pt solid #ccc;
+}
+
+.note-label {
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+  color: rgb(0, 51, 102);
+  font-weight: bold;
+  margin-bottom: 4pt;
+}
+
+.notes ul {
+  margin: 0;
+  /* Align the hanging bullet with the "NOTES" label at the row's left
+   * edge: the marker hangs ~1em (≈ the 9pt font size) back into this
+   * padding, so a 9pt padding lands the bullet at x = 0. */
+  padding-left: 9pt;
+}
+
+.notes li {
+  margin-bottom: 3pt;
+}
+
+.legend-pos { color: cmyk(70% 0% 70% 10%); font-weight: bold; }
+.legend-neg { color: cmyk(0% 85% 90% 5%);  font-weight: bold; }

@@ -1,0 +1,11 @@
+/* target-counter() cross-reference — the link resolves the PAGE number
+   of its target (#ch, on page 2) via
+   `content: target-counter(attr(href url), page)`. The anchor has no
+   literal text, so only the resolved "2" is shown. Engine-reference
+   only. 2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 13pt; }
+h1 { font-size: 18pt; color: #00496b; margin: 0 0 8pt 0; }
+p { margin: 0 0 6pt 0; }
+.brk { break-before: page; }
+.xref::after { content: target-counter(attr(href url), page); }

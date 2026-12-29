@@ -1,0 +1,246 @@
+/* Book — facing-pages literary edition.
+ *
+ * A medium-length book interior: title page → table of contents →
+ * three opening chapters of a genuinely public-domain work (Lewis
+ * Carroll, *Alice's Adventures in Wonderland*, 1865). Designed as a
+ * recto/verso (facing-pages) interior with mirrored binding margins,
+ * running headers, and fine body typography.
+ *
+ * Exercises:
+ *   - @page :left / :right (Issue 50) — MIRRORED inner/outer margins:
+ *     the larger margin sits on the binding (inner) edge, page numbers
+ *     + running headers anchor toward the OUTER edge.
+ *   - @page :first (Issue 50) — title page suppresses the running
+ *     header + folio (empty margin boxes).
+ *   - string-set: chaptertitle content()  (Issue 52) — each chapter
+ *     <h1> feeds its title into the page-scoped `chaptertitle` string.
+ *   - content: string(chaptertitle) in @top-* margin boxes (Issue 52)
+ *     — recto running header reprints the current chapter title.
+ *   - counter(page) (Issue 50/52) — folio in the outer-edge footer.
+ *   - float: left drop cap (Issue 57) — the opening letter of each
+ *     chapter floats left at multi-line cap height; subsequent lines
+ *     narrow around it.
+ *   - font-variant: small-caps lead-in on the opening line.
+ *   - break-before: page on chapter openers + the TOC page.
+ *   - text-align: justify + hyphens: auto + widows / orphans for a
+ *     refined justified measure.
+ *
+ * Drop-cap note: the engine parses `::first-letter` as a selector but
+ * the cascade does not yet apply first-letter pseudo styles (see
+ * style/css/cascade.rs — FirstLetter maps to None). So the drop cap is
+ * implemented structurally with a `<span class="dropcap">` + float:
+ * left rather than `p::first-letter`, which renders identically and
+ * uses the supported float path. Documented in README.
+ *
+ * Cross-ref: docs/tutorial.md §8 (multi-page + @page).
+ */
+
+/* ---- Facing-pages geometry ---- */
+
+/* Base @page: content laid out once at this measure (the per-page
+ * cascade re-stamps margins but reuses the base content width — see
+ * page/at_page.rs content-width caveat). Inner (binding) margin is the
+ * larger of the two horizontal margins. */
+@page {
+  size: 152mm 229mm;            /* 6 x 9 in trade book trim */
+  margin: 22mm 18mm 20mm 26mm;  /* top right bottom left (left = inner) */
+}
+
+/* Verso (left-hand) page: binding is on the RIGHT, so the larger
+ * margin moves to the right; page number + book-title header anchor to
+ * the OUTER (left) edge. */
+@page :left {
+  margin: 22mm 26mm 20mm 18mm;  /* larger margin on the right (binding) */
+  @top-left {
+    content: "Alice's Adventures in Wonderland";
+    font-family: "Noto Sans", serif;
+    font-size: 8pt;
+    font-style: italic;
+    color: #555;
+  }
+  @bottom-left {
+    content: counter(page);
+    font-family: "Noto Sans", serif;
+    font-size: 9pt;
+    color: #444;
+  }
+}
+
+/* Recto (right-hand) page: binding is on the LEFT, so the larger
+ * margin sits on the left; running header reprints the current chapter
+ * title and the folio anchors to the OUTER (right) edge. */
+@page :right {
+  margin: 22mm 18mm 20mm 26mm;  /* larger margin on the left (binding) */
+  @top-right {
+    content: string(chaptertitle);
+    font-family: "Noto Sans", serif;
+    font-size: 8pt;
+    font-style: italic;
+    color: #555;
+  }
+  @bottom-right {
+    content: counter(page);
+    font-family: "Noto Sans", serif;
+    font-size: 9pt;
+    color: #444;
+  }
+}
+
+/* Title page (page 1): suppress the running header + folio. The empty
+ * margin-box content strings drop the boxes entirely. */
+@page :first {
+  @top-left { content: ""; }
+  @top-right { content: ""; }
+  @bottom-left { content: ""; }
+  @bottom-right { content: ""; }
+}
+
+/* ---- Body type ---- */
+
+body {
+  font-family: "Noto Sans", serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: #1a1a1a;
+  margin: 0;
+  hyphens: auto;
+  widows: 2;
+  orphans: 2;
+}
+
+/* ---- Title page ---- */
+
+.title-page {
+  text-align: center;
+  padding-top: 48mm;
+}
+
+.title-page .book-title {
+  font-size: 30pt;
+  font-weight: bold;
+  letter-spacing: -0.5pt;
+  line-height: 1.15;
+  margin: 0 0 8pt 0;
+  color: #111;
+}
+
+.title-page .book-subtitle {
+  font-size: 12pt;
+  font-style: italic;
+  color: #555;
+  margin: 0 0 36pt 0;
+}
+
+.title-page .book-author {
+  font-size: 13pt;
+  font-variant: small-caps;
+  letter-spacing: 1pt;
+  color: #222;
+  margin: 0 0 4pt 0;
+}
+
+.title-page .book-imprint {
+  font-size: 9pt;
+  font-variant: small-caps;
+  letter-spacing: 1.5pt;
+  color: #777;
+  margin-top: 60mm;
+}
+
+.title-page .book-rule {
+  width: 28mm;
+  border-top: 0.75pt solid #999;
+  margin: 18pt auto 18pt auto;
+}
+
+/* ---- Table of contents ---- */
+
+.toc {
+  break-before: page;
+}
+
+.toc h2 {
+  font-size: 16pt;
+  font-weight: bold;
+  font-variant: small-caps;
+  letter-spacing: 1pt;
+  text-align: center;
+  margin: 0 0 24pt 0;
+  color: #111;
+}
+
+.toc-entry {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11pt;
+  margin: 0 0 10pt 0;
+  padding-bottom: 2pt;
+  border-bottom: 0.25pt dotted #bbb;
+}
+
+.toc-entry .toc-chap {
+  font-variant: small-caps;
+  letter-spacing: 0.5pt;
+  color: #222;
+}
+
+.toc-entry .toc-folio {
+  font-size: 10pt;
+  color: #555;
+}
+
+/* ---- Chapters ---- */
+
+.chapter {
+  break-before: page;
+}
+
+.chapter h1 {
+  /* string-set feeds the running header on recto pages (Issue 52). */
+  string-set: chaptertitle content();
+  font-size: 18pt;
+  font-weight: bold;
+  text-align: center;
+  letter-spacing: 0.5pt;
+  margin: 6mm 0 2pt 0;
+  color: #111;
+}
+
+.chapter .chapter-label {
+  font-size: 9pt;
+  font-variant: small-caps;
+  letter-spacing: 2.5pt;
+  text-align: center;
+  color: #888;
+  margin: 0 0 18pt 0;
+}
+
+.chapter p {
+  margin: 0;
+  text-align: justify;
+  text-indent: 1.4em;
+}
+
+/* The opening paragraph of a chapter: no indent (the drop cap stands
+ * in for the indent) and a small-caps lead-in on its first words. */
+.chapter p.opening {
+  text-indent: 0;
+  margin-bottom: 2pt;
+}
+
+.chapter p.opening .lead-in {
+  font-variant: small-caps;
+  letter-spacing: 0.5pt;
+}
+
+/* Drop cap — float: left at multi-line cap height (Issue 57). The
+ * float narrows the following inline lines so they wrap around the
+ * cap. Implemented structurally (not ::first-letter) — see header note. */
+.chapter .dropcap {
+  float: left;
+  font-size: 42pt;
+  line-height: 0.8;
+  font-weight: bold;
+  padding: 2pt 6pt 0 0;
+  color: #111;
+}

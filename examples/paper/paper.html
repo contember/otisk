@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>On the Determinism of Templated PDF Pipelines</title><link rel="stylesheet" href="paper.css"></head>
+<body>
+
+  <header class="title-block">
+    <h1>On the Determinism of Templated PDF Pipelines</h1>
+    <div class="authors">Jane Doe<sup>1</sup>, Karel Novak<sup>2</sup></div>
+    <div class="affiliations">
+      <span><sup>1</sup>Institute of Reproducible Typesetting</span>
+      <span><sup>2</sup>Acme Press Research Lab</span>
+    </div>
+    <div class="abstract">
+      <strong>Abstract.</strong> Server-side PDF generation has long
+      treated determinism as a nice-to-have. We show — through a
+      survey of CMYK-tagged production templates rendered across two
+      compiler targets — that byte-identical reproducibility is both
+      achievable and useful. The full proof framework is laid out in
+      Section 3; consequences for archival fidelity are sketched in
+      Section 4.
+    </div>
+  </header>
+
+  <section class="paper-section">
+    <h2>1. Introduction</h2>
+    <p>The print industry has converged on PDF/X-4 as the
+       interchange format of choice<span class="fn">PDF/X-4 was
+       standardised in ISO 15930-7:2010 and revised in 2020. The
+       2020 revision tightened the transparency-group colour-space
+       requirements without breaking backward compatibility.</span>
+       for templated server-side output. What it has <em>not</em>
+       converged on, however, is a definition of <em>determinism</em>
+       at the byte level.</p>
+    <p>This paper proposes a working definition tied to two
+       observables: the SHA-256 hash of the produced bytes<span class="en">We
+       choose SHA-256 rather than the older SHA-1 because every
+       common build tool (cargo, npm, git, openssl) ships it by
+       default, and the collision-resistance margin remains
+       comfortable even under adversarial input.</span> and the
+       structural validity of the embedded output intent.</p>
+  </section>
+
+  <section class="paper-section">
+    <h2>2. Background</h2>
+    <p>Most renderer engines rely on at least one of three
+       non-deterministic sources: the system clock<span class="fn">The
+       wall-clock dependency surfaces in the
+       <code>/CreationDate</code> + <code>/ModDate</code> entries
+       of the document information dictionary.</span>, the
+       process-wide PRNG state, and the C standard-library
+       allocator's heuristic ordering. Each of these can be
+       neutralised, but only by treating determinism as a
+       first-class invariant of the build.</p>
+    <p>The closest prior art is the
+       <em>reproducible-builds</em> initiative<span class="en">See
+       reproducible-builds.org and the accompanying Debian
+       reproducible-builds project (2014—).</span> in the Debian
+       ecosystem, which targets binary packages rather than
+       templated documents.</p>
+  </section>
+
+  <section class="paper-section">
+    <h2>3. Proof framework</h2>
+    <p>We define a rendering pipeline <em>R</em> as deterministic
+       iff, for every pair of inputs
+       <em>(html<sub>1</sub>, css<sub>1</sub>)</em> and
+       <em>(html<sub>2</sub>, css<sub>2</sub>)</em>, equality of
+       inputs implies equality of outputs at the byte level.</p>
+    <p>The argument proceeds by induction over the pipeline
+       stages: tokenisation, parsing, cascade, layout, page
+       assembly, content-stream emission, and serialisation.
+       Each stage is shown to be a pure function of its inputs<span class="fn">For
+       the cascade stage specifically, &quot;pure function&quot;
+       requires the selector-matching iteration order to be
+       stable; iteration over an unordered hash map would violate
+       the invariant.</span>.</p>
+  </section>
+
+  <section class="paper-section">
+    <h2>4. Consequences for archival fidelity</h2>
+    <p>An immediate consequence of byte-level determinism is that
+       any divergence between two renders signals a bug — either
+       in the renderer or in the build environment. This sharply
+       reduces the surface area of &quot;does the output look the
+       same?&quot; debugging.</p>
+    <p>A second, less obvious, consequence concerns long-term
+       archival<span class="en">The Library of Congress accepts
+       PDF/X-4 as a long-term-stable interchange format with caveats:
+       the colour-management dependency on the embedded ICC profile
+       is the load-bearing component.</span>: deterministic builds
+       allow archival authorities to verify a document's provenance
+       without storing the original render — they need only the
+       source tuple and the renderer version pin.</p>
+  </section>
+
+  <section class="paper-section">
+    <h2>5. Conclusions</h2>
+    <p>Determinism is achievable, useful, and inexpensive. We
+       recommend it as the default posture for any new templated
+       PDF pipeline; the engineering cost is in the millimetres,
+       and the debugging savings accrue over the entire life of
+       the project.</p>
+  </section>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+/* Deeply nested elements (24 levels) — each level adds a 3pt padding +
+ * 1px border, so the accumulating insets stair-step inward and the
+ * innermost paragraph sits ~72pt + 24 borders in from the page edge.
+ * Pins that block-flow nesting depth does not blow recursion or mis-
+ * accumulate the containing-block offset. */
+.n { padding: 3pt; border: 1px solid rgba(0, 80, 160, 0.5); }
+.core { margin: 0; font-size: 13pt; color: #103; background-color: #cfe0f5; padding: 4pt; }

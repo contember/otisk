@@ -1,0 +1,57 @@
+[package]
+name = "otisk-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "`otisk` CLI binary (package `otisk-cli`): a driver for the otisk pipeline. Wraps `otisk::Engine` with a single `render <html> <css> --out <pdf>` subcommand, plus `--font-dir / --locale / --margins / --page-size / --orientation / --color-profile / --preflight` knobs (the same PDF/X-4 output the server and WASM preview produce)."
+
+[[bin]]
+# The package is `otisk-cli` (dir + package name follow the `otisk-*` workspace
+# convention); the binary is plain `otisk`, the name users type.
+name = "otisk"
+path = "src/main.rs"
+
+[dependencies]
+# Path dep on the in-workspace engine. No version constraint: the CLI is
+# always built against the engine next to it in this repository.
+# `raster-preview` gives the PDF its raster backend for `filter: blur()`,
+# which PDF cannot draw (without it a blur is drawn sharp, `W0042`).
+otisk = { path = "../otisk", features = ["raster-preview"] }
+
+# `clap` derive for declarative subcommand + flag parsing. v4 is the line
+# the rest of the Rust ecosystem has standardised on. The `derive` feature
+# enables `#[derive(Parser)]` / `#[derive(Subcommand)]`; no other features
+# are pulled (no wrap_help, suggestions or env). Keeps the binary
+# small (matters for the `otisk` Docker image, §4.8).
+clap = { version = "4", features = ["derive"] }
+
+# `anyhow` for the `main` return type and ad-hoc error context. The CLI is
+# the outermost layer where we are willing to erase error types into a
+# single `anyhow::Error`; the engine surface still uses concrete
+# `RenderError` / `FetchError` types internally.
+anyhow = "1"
+
+[dev-dependencies]
+# `assert_cmd` shells out the compiled `otisk` binary in integration tests
+# (see `tests/cli.rs`). The default features give us `Command::cargo_bin`
+# (which builds the bin once per `cargo test` invocation) and the
+# `predicates`-backed assertions over stdout / stderr / exit status.
+assert_cmd = "2"
+# `predicates` is re-exported by assert_cmd but pinning it explicitly lets
+# us write `predicate::str::contains(...)` without relying on the
+# re-export staying public.
+predicates = "3"
+
+[features]
+# Opt-in `--fetch-remote` flag: forwards `otisk`'s `http` feature so the
+# CLI can chain a real `HttpResolver` on top of the default
+# `FilesystemResolver`. Default builds stay HTTP-free.
+http = ["otisk/http"]
+
+# CLI is pure Rust; we inherit the workspace `unsafe_code = "deny"` lint
+# without override.
+[lints]
+workspace = true

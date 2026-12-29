@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+<body>
+  <h1>Replaced elements in flex</h1>
+  <!-- Shrink row: two images with different aspect ratios overflow the
+       150pt container; min-width:0 releases the automatic minimum so they
+       flex-shrink. The aspect ratio must be preserved (the circles stay
+       circular instead of becoming ellipses). -->
+  <div class="row shrink">
+    <img src="assets/ar_wide.png" class="i">
+    <img src="assets/ar_square.png" class="i">
+  </div>
+  <!-- Stretch row: a square image with align-self:stretch fills the
+       100pt-tall line and derives its width from the aspect ratio. -->
+  <div class="row stretch">
+    <img src="assets/ar_square.png" class="s">
+  </div>
+  <!-- Control row: flex-shrink:0 keeps the natural sizes even though the
+       two images overflow the 150pt container. -->
+  <div class="row control">
+    <img src="assets/ar_wide.png" class="c">
+    <img src="assets/ar_square.png" class="c">
+  </div>
+</body>
+</html>

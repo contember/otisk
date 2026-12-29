@@ -1,0 +1,12 @@
+/* Issue 446 × 441 — a conic-gradient layer stacked over a solid
+   `background-color`, written through the `background` SHORTHAND comma
+   list (the colour is legal only on the final layer). The first-listed
+   opaque conic gradient paints on top and fills the box; the `#f4c430`
+   colour is emitted UNDER the stack per CSS Backgrounds 3 §3.10.
+   Gradient stops are OPAQUE (per-stop alpha is a deferred 439/440/446
+   limitation). Proves a conic layer composes inside the 441 multi-layer
+   stack. */
+.box { width: 240pt; height: 120pt; color: #fff; font: 14pt sans-serif;
+  background:
+    conic-gradient(from 0deg, #e23b3b, #2e5bd8, #2eaa5b, #e23b3b),
+    #f4c430; }

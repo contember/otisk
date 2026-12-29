@@ -1,0 +1,136 @@
+/* Paper — Phase B example #3.
+ *
+ * Scientific-paper layout that exercises:
+ *   - float: footnote      (Issue 56) — inline `<span class="fn">` calls.
+ *   - flow-into: endnotes  (Issue 109) — `<aside class="en">` collected.
+ *   - @endnotes { ... }    (Issue 109) — styles the document-end section.
+ *   - Multi-page flow via the document-natural break points.
+ *
+ * Cross-ref: docs/tutorial.md §8 (multi-page + @page).
+ *
+ * Note on counters: footnotes and endnotes carry independent
+ * document-scoped counters — both start at 1. The PDF places footnote
+ * bodies at the bottom of the page where their inline call appears;
+ * endnote bodies all land on a dedicated section after the body
+ * content has settled.
+ */
+
+@page {
+  size: A4;
+  margin: 25mm 22mm 24mm 22mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-size: 9pt;
+    color: #666;
+  }
+  @top-right {
+    content: "Determinism of Templated PDF Pipelines";
+    font-size: 8.5pt;
+    color: #666;
+  }
+}
+
+body {
+  font-family: serif;
+  font-size: 11pt;
+  line-height: 1.45;
+  color: #111;
+  margin: 0;
+}
+
+/* ---- Title block ---- */
+
+.title-block {
+  text-align: center;
+  margin-bottom: 18pt;
+}
+
+.title-block h1 {
+  font-size: 18pt;
+  font-weight: bold;
+  margin: 0 0 8pt 0;
+  color: rgb(0, 51, 102);
+}
+
+.authors {
+  font-size: 11pt;
+  margin-bottom: 4pt;
+}
+
+.affiliations {
+  font-size: 9pt;
+  color: #555;
+  margin-bottom: 12pt;
+}
+
+.affiliations span {
+  display: inline-block;
+  margin: 0 8pt;
+}
+
+.abstract {
+  text-align: left;
+  font-size: 10pt;
+  line-height: 1.5;
+  padding: 8pt 24pt;
+  border-top: 0.5pt solid #999;
+  border-bottom: 0.5pt solid #999;
+  margin: 0 24pt 14pt 24pt;
+}
+
+/* ---- Section bodies ---- */
+
+.paper-section {
+  margin-bottom: 12pt;
+}
+
+.paper-section h2 {
+  font-size: 12pt;
+  font-weight: bold;
+  color: rgb(0, 51, 102);
+  margin: 14pt 0 6pt 0;
+}
+
+.paper-section p {
+  margin: 0 0 8pt 0;
+  text-align: justify;
+}
+
+code {
+  font-family: monospace;
+  font-size: 10pt;
+  color: #444;
+}
+
+em {
+  font-style: italic;
+}
+
+/* ---- Footnotes (Issue 56) ---- */
+
+/* The `.fn` span is removed from inline flow at its source position.
+ * A small superscript counter call replaces it; the span content is
+ * rendered at the bottom of the page above the page margin. */
+.fn {
+  float: footnote;
+  font-size: 9pt;
+  line-height: 1.35;
+}
+
+/* ---- Endnotes (Issue 109) ---- */
+
+/* `.en` asides flow out of normal layout into the document-end
+ * endnotes section. No inline call is emitted at the source
+ * position — readers reference endnotes by the auto-numbered
+ * marker prepended in the section. */
+.en {
+  flow-into: endnotes;
+}
+
+@endnotes {
+  border-top: 0.75pt solid #333;
+  padding-top: 8pt;
+  margin-top: 12pt;
+  font-size: 9.5pt;
+  line-height: 1.4;
+}

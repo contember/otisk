@@ -1,0 +1,5 @@
+/* background-size × block — single-value form. One value sets the width
+   and the height defaults to `auto` (CSS Backgrounds 3 §3.9), so the
+   square logo renders 50×50 (aspect preserved), tiled. */
+.box { width: 200pt; height: 100pt; background-color: #eee; color: #999; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-repeat: repeat; background-size: 50pt; }

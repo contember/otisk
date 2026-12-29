@@ -1,0 +1,8 @@
+/* text_indent_percent: `text-indent: 15%` resolves against the
+   containing-block width (here 300pt -> 45pt). Pins the percentage
+   first-line-indent resolution, distinct from the length fixture. */
+body { font-size: 12pt; }
+p {
+  width: 300pt;
+  text-indent: 15%;
+}

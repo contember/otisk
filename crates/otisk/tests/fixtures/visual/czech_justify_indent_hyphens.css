@@ -1,0 +1,48 @@
+/* Issue 320 — Czech book page: justification × first-line indent ×
+   `hyphens: auto`, all three live at once under `lang="cs"`.
+
+   The measure is deliberately book-narrow — A5 trim with 30 mm side
+   margins leaves 88 mm (249.45 pt) of text, ~50 characters at 10 pt — so
+   K-P has real decisions to make: 7 of the page's 28 lines only reach the
+   right edge because the Czech hyphenator supplied a mid-word break, and
+   the 1.4 em first-line indent shifts line 0's target by more than a
+   whole word. The Czech keep-rules (Issue 306) then veto a subset of the
+   breaks K-P would otherwise pick, so all three features negotiate on
+   every paragraph.
+
+   The measure is load-bearing, not arbitrary: at this width every
+   paragraph is K-P-feasible at the engine's tolerance 2.0, which is what
+   makes the golden a *good* page rather than a record of the greedy
+   fallback. It is a narrow window: of the seven A5-plausible side margins
+   from 28 mm to 34 mm, only 29 mm and 30 mm keep every paragraph inside the
+   band — one step either way and a paragraph exceeds tolerance 2.0 and is
+   re-broken by the unbounded greedy fallback. See the `#[ignore]`d
+   `issue_320_justified_lines_stay_within_tolerance_band` in
+   `otisk-layout/src/inline_tests.rs`. Do not retune this measure without
+   re-checking that. */
+
+@page {
+  size: 148mm 210mm;
+  margin: 25mm 30mm;
+}
+
+body {
+  font-size: 10pt;
+  line-height: 13pt;
+  margin: 0;
+}
+
+h1 {
+  font-size: 13pt;
+  line-height: 18pt;
+  font-weight: bold;
+  margin: 0 0 9pt 0;
+  text-align: center;
+}
+
+p {
+  margin: 0;
+  text-align: justify;
+  text-indent: 1.4em;
+  hyphens: auto;
+}

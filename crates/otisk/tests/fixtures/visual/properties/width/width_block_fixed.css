@@ -1,0 +1,11 @@
+/* width_block_fixed: explicit length `width` on a block element.
+   Locks the base width-resolution path (CSS 2.1 §10.3.3) — the box's
+   content-width is the specified length; remaining inline space goes
+   to the right margin (no `auto` margin involved). */
+body { font-size: 12pt; }
+.box {
+  width: 200pt;
+  background-color: #e0e0ff;
+  border: 1pt solid #4040c0;
+  padding: 6pt;
+}

@@ -1,0 +1,5 @@
+/* background-position × block — two-keyword form `right bottom`.
+   Keywords pre-resolve to 100%/100% at parse time, so the single
+   no-repeat 24pt tile lands flush in the box's bottom-right corner. */
+.box { width: 200pt; height: 100pt; background-color: #eee; color: #999; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-repeat: no-repeat; background-size: 24pt 24pt; background-position: right bottom; }

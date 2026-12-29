@@ -1,0 +1,15 @@
+/* height_percent_definite_parent: a percentage `height` resolves only
+   when the containing block has a DEFINITE height (CSS 2.1 §10.5). The
+   parent is a fixed 200pt, so the child's `height: 50%` resolves to
+   100pt — the inner box fills exactly half the parent's height. */
+body { font-size: 12pt; }
+.parent {
+  height: 200pt;
+  width: 300pt;
+  background-color: #eee;
+  border: 1pt solid #888;
+}
+.child {
+  height: 50%;
+  background-color: #d0e0ff;
+}

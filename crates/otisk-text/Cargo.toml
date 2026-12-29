@@ -1,0 +1,61 @@
+[package]
+name = "otisk-text"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Text engine for otisk: font face parsing (ttf-parser + cached rustybuzz Face), the FontProvider trait + FontCache, @font-face loading, Knuth-Liang hyphenation, vertical-writing metrics, and the CSN 01 6910 smart-quote/dash/number passes. Owns the bundled fonts + hyphenation dictionaries."
+
+[dependencies]
+rustybuzz = "0.20"
+ttf-parser = "0.25"
+hyphenation = { version = "0.8", default-features = false }
+thiserror = "2.0"
+# FontCache::to_fontdb projects faces into a fontdb::Database for SVG text.
+fontdb = { workspace = true }
+# Per-table zlib inflate for the WOFF1 to sfnt reconstruction in `woff.rs`.
+# otisk-image and otisk-pdf link the same 0.8 line, so it adds no code to the
+# `@otisk/preview` bundle. `otisk-deflate` only encodes, so it cannot serve
+# here.
+miniz_oxide = "0.8"
+# The brotli half of the WOFF2 to sfnt reconstruction in `woff2.rs`.
+# Decompression only: `brotli-decompressor` is the decoder split out of
+# `brotli`, pure Rust with no `cc`/`libz-sys` edge, and it builds for
+# `wasm32-unknown-unknown` with plain cargo. It brings `alloc-stdlib` and
+# `alloc-no-stdlib` (BSD-3-Clause/MIT).
+#
+# Not `allsorts`, which has a WOFF2 reader: its default features pull
+# `flate2/zlib` -> `libz-sys` -> `cc`, which does not build for
+# `wasm32-unknown-unknown`, and the pure-Rust opt-out can be undone silently
+# by feature unification elsewhere in the graph. It also returns a table
+# provider rather than sfnt bytes, so the directory / checksum / layout work
+# would have been ours either way.
+brotli-decompressor = "6"
+
+otisk-style = { path = "../otisk-style" }
+otisk-asset = { path = "../otisk-asset" }
+
+[features]
+# Test fixtures for the workspace's own tests: the in-memory TTC, WOFF and
+# WOFF2 builders (`test_ttc`, `test_woff`, `test_woff2`) and the synthetic
+# "Morx Test" / "CFF Test" faces that `FontCache::with_default` registers.
+# Enable it only from `[dev-dependencies]`, so release builds and the wasm
+# bundle carry none of it.
+test-support = []
+
+[dev-dependencies]
+# The integration tests under `tests/` build against the library without
+# `cfg(test)`, so they reach the WOFF2 / TTC builders through the feature.
+otisk-text = { path = ".", features = ["test-support"] }
+# `tests/cs_hyphenation_source.rs` rebuilds `assets/hyphenation/cs.standard.bincode`
+# from the vendored hyph-cs patterns (`cs-hyph-cs.pat`) with the same builder and
+# serializer the `hyphenation` crate's own build script uses, and fails if the
+# committed blob is anything else. Both are already in the graph through
+# `hyphenation`; pinned to its line so the bytes match what it deserializes.
+hyphenation_commons = "0.8"
+bincode = "1.3"
+
+[lints]
+workspace = true

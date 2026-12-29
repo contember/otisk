@@ -1,0 +1,12 @@
+@otisk/preview
+Copyright 2026 Contember
+
+Licensed under the Apache License, Version 2.0; see the LICENSE file
+distributed with this package, or
+<https://www.apache.org/licenses/LICENSE-2.0>, for the full text.
+Source: <https://github.com/contember/otisk>
+
+Third-party components, fonts, ICC profiles and hyphenation patterns compiled
+into the bundle keep their own licenses. THIRD-PARTY-NOTICES.md, shipped
+alongside this file, lists them, including components under the Mozilla Public
+License 2.0, whose source is available as described there.

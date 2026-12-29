@@ -1,0 +1,4 @@
+/* columns: 3 — the `columns` shorthand, count form (Issue 176).
+ * The count side wires into the column-count splitter. */
+.cols { columns: 3; }
+p { font-size: 10pt; margin: 0 0 5pt 0; }

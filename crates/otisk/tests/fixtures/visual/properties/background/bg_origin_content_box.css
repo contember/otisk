@@ -1,0 +1,9 @@
+/* background-origin × block — `content-box` anchors background-position
+   to the content edge (inside padding), so the top-left no-repeat tile
+   sits at the inner content corner, offset from the border by the 20pt
+   padding (CSS Backgrounds 4 §3.3). The default origin is padding-box,
+   so this visibly shifts the tile in by the padding. */
+.box { width: 220pt; height: 90pt; padding: 20pt; border: 2pt solid #444; box-sizing: border-box;
+  background-color: #f0f0f0; background-image: url("assets/logo.png"); background-repeat: no-repeat;
+  background-size: 28pt 28pt; background-position: left top; background-origin: content-box;
+  color: #999; font: 12pt sans-serif; }

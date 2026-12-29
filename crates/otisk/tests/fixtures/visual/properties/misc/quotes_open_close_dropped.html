@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<!-- visual-regression: text-extraction-oracle: skip — the oracle's
+     source-side word extractor reads the bytes without UTF-8 decoding,
+     so the Czech diacritics ("Babička", "patří") mojibake on the
+     EXPECTED side and can never match the correctly-extracted PDF text
+     (same precedent as czech_pretty_inline). The pHash + pixel-diff
+     golden is the meaningful signal. -->
+<html>
+  <head><title>quotes_open_close_dropped</title><link rel="stylesheet" href="quotes_open_close_dropped.css"></head>
+  <body>
+    <p>Knihy <q>Babička</q> a <q>Máj</q> patří do klasiky.</p>
+  </body>
+</html>

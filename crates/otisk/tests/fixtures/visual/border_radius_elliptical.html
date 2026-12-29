@@ -1,0 +1,18 @@
+<!-- visual-regression: text-extraction-oracle: skip — the fixture is two empty bordered divs (an elliptical-corner box + a percent-elliptical box); there is no body text to round-trip through pdftotext. -->
+<!DOCTYPE html>
+<html>
+  <head><title>border_radius_elliptical</title></head>
+  <body>
+    <!-- Issue 398 — the elliptical `<rx> / <ry>` form sets the x- and
+         y-axis corner radii independently (CSS Backgrounds 3 §5.5). The
+         `.ellipse-corner` box uses `border-radius: 40pt / 20pt`: each
+         corner is wider horizontally (rx = 40) than it is tall (ry = 20).
+         Pre-Issue-398 the DEVIATIONS notes claimed the `/` form collapsed
+         to circular; this fixture pins the elliptical geometry. -->
+    <div class="ellipse-corner"></div>
+    <!-- Combined with Issue 394 — a percent elliptical `50% / 25%`: the
+         horizontal 50% resolves against the box WIDTH and the vertical
+         25% against the HEIGHT, independently. -->
+    <div class="ellipse-percent"></div>
+  </body>
+</html>

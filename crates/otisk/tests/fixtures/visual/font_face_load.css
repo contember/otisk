@@ -1,0 +1,11 @@
+/* font_face_load: @font-face exercised via the asset resolver.
+ * The fixture loader registers `seed-font.ttf` with a copy of the bundled
+ * Noto Sans bytes (DEFAULT_FONT_BYTES) so the loader path is exercised
+ * even though the rendered glyphs are visually identical to the fallback.
+ */
+@font-face {
+  font-family: 'Seed';
+  src: url("seed-font.ttf");
+}
+body { font-family: 'Seed'; font-size: 12pt; }
+.custom { color: #003366; }

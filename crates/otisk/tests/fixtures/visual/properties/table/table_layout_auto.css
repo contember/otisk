@@ -1,0 +1,7 @@
+/* table-layout: auto (the initial value) — column widths are content
+   driven, so the long second-cell content widens column 2 well past
+   column 1. Contrast with `table_fixed_layout` (top-level) where the
+   first row pins the widths regardless of later content. */
+body { font-size: 12pt; }
+table { border-collapse: collapse; table-layout: auto; }
+td { border: 1pt solid #333; padding: 4pt; }

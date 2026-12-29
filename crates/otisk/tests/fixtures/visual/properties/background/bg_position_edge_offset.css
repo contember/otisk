@@ -1,0 +1,7 @@
+/* background-position × block — the CSS Backgrounds 3 §3.7 3/4-value
+   edge-offset form (Issue 387). `right 12pt bottom 8pt` insets the tile
+   12pt from the RIGHT edge and 8pt from the BOTTOM edge — measured from
+   the named edge, resolved against the per-axis slack at paint time
+   (cannot be pre-folded to a fixed percentage). */
+.box { width: 200pt; height: 100pt; background-color: #eee; color: #999; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-repeat: no-repeat; background-size: 24pt 24pt; background-position: right 12pt bottom 8pt; }

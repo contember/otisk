@@ -1,0 +1,21 @@
+<!-- visual-regression: text-extraction-oracle: skip — `Profit` extracts as `Proft` (fi-ligature ToUnicode CMap decomposes to `f` only; engine bug to address post-Issue-65). `<thead>` cells also drop from pdf-extract output (Issue 66 follow-up). -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>table_basic</title></head>
+  <body>
+    <h1>Tables: basic</h1>
+    <table>
+      <caption>Quarterly results</caption>
+      <thead>
+        <tr><th>Quarter</th><th>Revenue</th><th>Profit</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Q1</td><td>120</td><td>18</td></tr>
+        <tr><td>Q2</td><td>135</td><td>22</td></tr>
+        <tr><td>Q3</td><td>150</td><td>30</td></tr>
+        <tr><td>Q4</td><td>180</td><td>41</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>

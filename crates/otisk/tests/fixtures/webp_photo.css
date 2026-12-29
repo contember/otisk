@@ -1,0 +1,17 @@
+/* webp_photo: GH #33 — WebP `<img>` embedding across the three modes a
+   media library actually produces (lossy VP8, lossless VP8L with an
+   alpha plane, animated). WebP has no PDF filter of its own, so all
+   three decode to a `/DeviceRGB` sample plane plus an optional `/SMask`
+   — the same carrier PNG takes. The lossy URL appears twice at
+   different sizes so the URL-keyed XObject cache is exercised too.
+
+   This fixture exists for `wasm_parity.rs`: the whole point is that
+   `image-webp`'s decode is integer arithmetic end to end (VP8 IDCT and
+   loop filter, VP8L Huffman + colour transforms, the fixed-point
+   YUV->RGB conversion), so the PDF bytes must be identical on native
+   and on `wasm32-unknown-unknown`. A float sneaking into that decode
+   path is exactly what this catches. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+img { margin-top: 4pt; margin-bottom: 8pt; }

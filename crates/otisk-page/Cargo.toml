@@ -1,0 +1,70 @@
+[package]
+name = "otisk-page"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Pagination + page assembly for otisk: runs the multi-page flow loop, assembles layout fragments into Page/Document structures, resolves @page geometry and margin boxes, substitutes page/target counters, and (behind raster-preview) rasterises pages via tiny-skia. Sits below pdf, above layout."
+
+[dependencies]
+# Inline measurement during margin-box / running-element assembly.
+rustybuzz = "0.20"
+# tiny-skia and resvg are not optional: the mask assembler (`assemble::mask`)
+# rasterises an SVG mask source into the one coverage plane both backends
+# read, and that runs on the print path with `raster-preview` off. resvg
+# renders the usvg tree with tiny-skia, for SVG masks here and for SVG images
+# in the raster preview. Both are already linked by `otisk-pdf` through the
+# vendored `svg2pdf`, and `raster-images` + `text` match the features svg2pdf
+# enables, so naming them here adds no code to the binary or the WASM bundle.
+tiny-skia = { workspace = true }
+# raster-preview only (see `[features]`): glyph outlines.
+ttf-parser = { version = "0.25", optional = true }
+resvg = { workspace = true, features = ["raster-images", "text"] }
+# raster-preview only: names the `SvgDocument` carrier type (already in the
+# graph via otisk-box-tree).
+otisk-svg = { path = "../otisk-svg", optional = true }
+# raster-preview only: decode a JPEG at 1/2, 1/4 or 1/8 size when the preview
+# draws it that small. zune-jpeg (what `image` uses) always decodes at full size, and
+# the decode is most of a cold preview render. Pure Rust, integer IDCT;
+# default `rayon` off because wasm32 has no threads; `platform_independent`
+# keeps native output identical to wasm (no x86/NEON IDCT paths).
+jpeg-decoder = { version = "0.3", default-features = false, features = ["platform_independent"], optional = true }
+# raster-preview only: hands a reduced JPEG back to resvg inside an SVG as an
+# uncompressed PNG. Already in the graph through `image` / otisk-image.
+png = { version = "0.18", optional = true }
+
+otisk-style = { path = "../otisk-style" }
+otisk-layout = { path = "../otisk-layout" }
+otisk-box-tree = { path = "../otisk-box-tree" }
+otisk-text = { path = "../otisk-text" }
+otisk-dom = { path = "../otisk-dom" }
+otisk-color = { path = "../otisk-color" }
+otisk-geom = { path = "../otisk-geom" }
+otisk-image = { path = "../otisk-image" }
+
+[dev-dependencies]
+# AssetResolver / FetchError fixtures for the assembly tests.
+otisk-asset = { path = "../otisk-asset" }
+# Build DecodedImage::Svg fixtures for the raster preview tests (decode_svg needs an SvgCascade + a fontdb::Database).
+fontdb = { workspace = true }
+# The in-memory TTC builder and `BundledFontProvider` the unit tests use.
+otisk-text = { path = "../otisk-text", features = ["test-support"] }
+otisk-layout = { path = "../otisk-layout", features = ["test-support"] }
+# The raster tests encode JPEG fixtures and zlib-compress image planes.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+miniz_oxide = "0.8"
+
+[features]
+# Raster preview backend (`raster` module). Off by default; the PDF path and
+# the wasm_parity byte-identity baselines do not depend on it.
+raster-preview = [
+    "dep:ttf-parser",
+    "dep:otisk-svg",
+    "dep:jpeg-decoder",
+    "dep:png",
+]
+
+[lints]
+workspace = true

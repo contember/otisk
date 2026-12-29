@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>float_sequence_heights</title></head>
+  <body>
+    <h1>Float-bearing container heights (Issue 333)</h1>
+    <div class="wrap bfc">
+      <div class="fl">L80</div>
+      <div class="fr">R50</div>
+    </div>
+    <p class="after-bfc">After the BFC wrapper: the yellow background
+       above is exactly as tall as the TALLER float (80pt, CSS 2.1
+       10.6.7 max — not the 130pt sum), and this paragraph starts
+       directly below it at full width.</p>
+    <div class="wrap plain">
+      <div class="fl">L80</div>
+      <div class="fr">R50</div>
+    </div>
+    <p class="after-plain">After the non-BFC wrapper: the wrapper is
+       zero-height (its floats overflow), so this paragraph starts at
+       the wrapper's top and its lines narrow between the two
+       overflowing floats until their bottoms are passed. Lorem ipsum
+       dolor sit amet, consectetur adipiscing elit, sed do eiusmod
+       tempor incididunt ut labore et dolore magna aliqua.</p>
+    <div class="wrap bfc taller-text">
+      <div class="short-fl">F30</div>
+      <p class="inner">A BFC wrapper whose in-flow text runs deeper
+         than its 30pt float keeps the text-driven height: the yellow
+         band ends with this paragraph, not with the float. Lorem
+         ipsum dolor sit amet, consectetur adipiscing elit, sed do
+         eiusmod tempor incididunt ut labore et dolore magna aliqua.
+         Ut enim ad minim veniam, quis nostrud exercitation ullamco
+         laboris nisi ut aliquip ex ea commodo consequat. Duis aute
+         irure dolor in reprehenderit in voluptate velit esse cillum
+         dolore eu fugiat nulla pariatur.</p>
+    </div>
+    <p class="last">Closing paragraph below everything.</p>
+  </body>
+</html>

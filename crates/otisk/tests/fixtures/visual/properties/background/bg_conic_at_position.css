@@ -1,0 +1,7 @@
+/* Issue 446 — `conic-gradient(at <position>, …)`. The sweep centre is
+   moved to 30% 70% of the box (off-centre), exercising the `at
+   <position>` arm (shared RadialPosition carrier with radial `at`) and
+   the paint-time centre resolution against the painting area. */
+.box { width: 200pt; height: 200pt;
+  background-image: conic-gradient(at 30% 70%, #e23b3b, #2e5bd8 50%, #e23b3b);
+  color: #fff; font: 14pt sans-serif; }

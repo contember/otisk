@@ -1,0 +1,115 @@
+/* Name-tag badge preset ("visačka") for an invented event.
+ *
+ * Browser-bundle variant of examples/visacka/visacka.css. As with the other
+ * gallery presets, the bundled `@font-face` rules are stripped here and
+ * `font-family` falls back to the system sans-serif: the browser console has
+ * no asset resolver.
+ *
+ * Exercises:
+ *   - @page { size: 100mm 80mm; bleed: 3mm; marks: crop }, the smallest
+ *     custom trim in the gallery with bleed + crop marks.
+ *   - position: absolute layered badge layout (artwork, logo, lanyard hole,
+ *     centred name + company).
+ */
+
+@page {
+  size: 100mm 80mm;
+  margin: 0;
+  bleed: 3mm;
+  marks: crop;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 100mm;
+  height: 80mm;
+  overflow: hidden;
+  background: #000;
+  font-family: sans-serif;
+  color: #fff;
+}
+
+.badge {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Lanyard hole */
+.hole {
+  position: absolute;
+  top: 4mm;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5mm;
+  height: 5mm;
+  border-radius: 50%;
+  border: 0.3mm solid #e91e8c;
+  z-index: 10;
+}
+
+.graphic {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 82mm;
+  height: 49mm;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.logo {
+  position: absolute;
+  top: 52mm;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32mm;
+  height: 3.4mm;
+  object-fit: contain;
+  object-position: center;
+  opacity: 0.9;
+}
+
+.firstname {
+  position: absolute;
+  top: 58.5mm;
+  left: 0;
+  width: 100%;
+  font-size: 25pt;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Last name · company */
+.subline {
+  position: absolute;
+  top: 70.5mm;
+  left: 0;
+  width: 100%;
+  font-size: 9pt;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+
+.subline strong {
+  font-weight: 700;
+  opacity: 1;
+}
+
+.subline .sep {
+  margin: 0 0.4em;
+  opacity: 0.5;
+}

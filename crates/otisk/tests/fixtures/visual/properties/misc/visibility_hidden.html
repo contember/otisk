@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip — the middle box's
+     text "two" is CORRECTLY suppressed by visibility:hidden, so it is
+     absent from the PDF; the oracle reads it from the source HTML and
+     flags the (intentional) miss. The pHash + pixel-diff golden + Chrome
+     SSIM verify the hidden box leaves a blank gap. -->
+<html>
+  <head><title>visibility_hidden</title><link rel="stylesheet" href="visibility_hidden.css"></head>
+  <body>
+    <div class="box vis">one</div>
+    <div class="box hid">two</div>
+    <div class="box vis">three</div>
+  </body>
+</html>

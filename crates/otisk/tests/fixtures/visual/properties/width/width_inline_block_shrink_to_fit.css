@@ -1,0 +1,31 @@
+/* width_inline_block_shrink_to_fit: `width: auto` on an inline-block.
+   CSS 2.1 §10.3.9 shrink-to-fit — `min(max(min-content, available),
+   max-content)`. Three rows pin the three regimes:
+
+     1. `.ib` short content → sizes to max-content (a tight box).
+     2. `.ib.wide` long content on a narrow line → caps at the
+        available width and re-wraps its interior over several lines.
+     3. `.ib.cap` long content with `max-width: 50pt` → clamps to
+        50pt (CSS 2.1 §10.4) and wraps.
+
+   The visible border + background make the atomic box observable: an
+   auto-width inline-block keeps its box (Issue 391; pre-391 it
+   dissolved into inline flow and the decoration vanished). */
+body { font-size: 11pt; }
+.ib {
+  display: inline-block;
+  border: 1pt solid #406080;
+  padding: 2pt 4pt;
+  background-color: #eef3f8;
+}
+.ib.wide {
+  /* No width: shrink-to-fit. The long content overflows the line so
+     the box caps at the available width and wraps. */
+  background-color: #f3eef8;
+  border-color: #604080;
+}
+.ib.cap {
+  max-width: 50pt;
+  background-color: #f8eeee;
+  border-color: #804040;
+}

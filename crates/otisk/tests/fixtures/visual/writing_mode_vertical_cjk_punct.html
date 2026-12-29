@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Issue 131 — CJK upright punctuation in vertical text (closes
+     111.D). The body is in `writing-mode: vertical-rl`; the
+     paragraph mixes Latin letters (rotate with body) with the CJK
+     corner-bracket pair `「`/`」`, ideographic comma `、`, and
+     ideographic full-stop `。` — all of which the engine paints
+     upright via the per-glyph counter-rotation envelope emitted in
+     `pdf::content::emit_glyph_run` when the parent writing-mode is
+     vertical AND the glyph's source codepoint is in the upright-
+     punctuation set (`text::vertical::is_upright_in_vertical`).
+
+     The pHash comparator pins the rasterised pixels; the text-
+     extraction oracle is skipped per Issue 128's precedent (CTM
+     rotations + per-glyph counter-rotations both reorder glyph PDF
+     positions in ways that confuse pdftotext word reconstruction).
+
+     Font note (Issue 154). The engine now bundles a tiny ~2.3 KB
+     Noto Sans CJK JP subset (covering only the 11 codepoints in the
+     upright-punctuation set) as a fourth entry on
+     `FontCache::with_default()`'s fallback chain. The inline shaping
+     pass's `.notdef` re-shape resolves the CJK punctuation against
+     this face after exhausting the default Latin / Hebrew / Arabic
+     fallbacks, so the rasterised PDF now contains the real
+     `「」、。` glyphs upright between the rotated Latin words —
+     matching Chrome's Hiragino-rendered reference much more
+     closely than the original Issue 131 `.notdef`-box rendering. -->
+<html>
+<body>
+<p>「Hello」、World。</p>
+</body>
+</html>

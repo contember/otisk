@@ -1,0 +1,27 @@
+/* Issue 52 — running header fixture. Exercises:
+ *   h1 { string-set: chapter content(); }
+ *   @page { @top-left { content: string(chapter); } }
+ *
+ * Layout: 3 A4 pages forced by `break-before: page` on `h1.brk` so
+ * the page count is deterministic. Each page's top-left margin box
+ * carries the chapter title that landed on (or before) that page —
+ * the CSS GCPM 3 §6.2 "latest-seen at-or-before" rule.
+ */
+
+body { color: black; font-size: 12pt; }
+
+h1 {
+    string-set: chapter content();
+    font-size: 18pt;
+    margin: 12pt 0 6pt 0;
+    color: rgb(0, 0, 102);
+}
+
+p { margin: 6pt 0; }
+
+h1.brk { break-before: page; }
+
+@page {
+    margin: 25mm;
+    @top-left { content: string(chapter); }
+}

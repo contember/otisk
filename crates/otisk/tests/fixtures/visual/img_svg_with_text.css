@@ -1,0 +1,10 @@
+/* img_svg_with_text: Issue 253 — SVG payload with `<text>` elements.
+   svg2pdf's `embed_text: true` (Issue 253's fixed ConversionOptions)
+   emits these as PDF text operators backed by an embedded font. This
+   is the load-bearing reason vector SVG + svg2pdf beats a 300dpi
+   raster on both file size and quality — fonts subset down to the
+   used glyphs, text remains crisp at any zoom level. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+img { margin-top: 4pt; margin-bottom: 8pt; }

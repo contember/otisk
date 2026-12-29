@@ -1,0 +1,6 @@
+/* Issue 438 — CSS Grid via the taffy-grid bridge. A single 1fr column
+ * with explicit row tracks `60pt 30pt auto`: the first two items get
+ * fixed-height rows, the third sizes to content. Chrome-cross-checked
+ * (see CHROME_REF_FIXTURES). */
+.grid { display: grid; grid-template-columns: 1fr; grid-template-rows: 60pt 30pt auto; gap: 10pt; background-color: #f6efe6; padding: 10pt; }
+.cell { background-color: #efc99c; color: #402510; font-size: 16pt; }

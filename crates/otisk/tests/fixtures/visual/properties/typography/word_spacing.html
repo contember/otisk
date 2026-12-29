@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: enlarged word gaps are read as the SAME word
+     boundaries, but the widened advance can perturb pdf-extract's
+     grouping; the visual golden + Chrome cross-check are the gate. -->
+<html>
+  <head>
+    <title>word_spacing</title>
+    <link rel="stylesheet" href="word_spacing.css">
+  </head>
+  <body>
+    <p>Word spacing widens the gaps between words.</p>
+  </body>
+</html>

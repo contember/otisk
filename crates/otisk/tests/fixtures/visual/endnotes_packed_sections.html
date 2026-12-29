@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+<head><title>Endnotes — packed + sections (Issue 135)</title></head>
+<body>
+  <h1>Endnotes — opportunistic packing + per-section grouping (Issue 135)</h1>
+  <p>This fixture exercises three Phase 6 endnote follow-ups landed in
+    Issue 135 (closes DEVIATIONS 109.B / 109.C / 109.D).</p>
+  <section>
+    <h2>Section one</h2>
+    <p>Body content for the first section. A first source-position
+      endnote glyph<aside class="en">First endnote body, scoped to
+      section one. Discusses the historical context of endnote
+      grouping by ancestor.</aside> appears here in the body text, and
+      a second one follows<aside class="en">Second endnote body, also
+      scoped to section one. Demonstrates that two siblings inside the
+      same section share a single endnote block at that section's
+      bottom.</aside> with another short comment.</p>
+  </section>
+  <section>
+    <h2>Section two</h2>
+    <p>Body content for the second section. This section carries one
+      endnote of its own.<aside class="en">Third endnote body, scoped
+      to section two. Lives in a separate block from section one's
+      endnotes because <code>@endnotes { range: section }</code>
+      partitions by ancestor.</aside> The two sections render two
+      distinct endnote blocks rather than one shared block at the
+      document end.</p>
+  </section>
+</body>
+</html>

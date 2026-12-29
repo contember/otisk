@@ -1,0 +1,119 @@
+# syntax=docker/dockerfile:1
+#
+# otisk-server — multi-stage build for the long-running HTTP service
+# (Issue 434). Wraps the native `otisk::Engine` in an axum server with
+# content-addressed asset upload + `POST /render`.
+#
+# Like the `otisk` CLI image (`Dockerfile`), the engine is pure Rust: pdfium /
+# Chrome / veraPDF / qpdf are TEST-only and are neither build nor runtime
+# dependencies. A fallback font is embedded in the binary; documents that rely
+# on non-default fonts must upload them as assets (`PUT /assets/{sha256}`),
+# which is the documented contract (see docs/http-api.md) — the container
+# carries no system font set.
+#
+# Dependency-layer caching uses cargo-chef, mirroring `Dockerfile`: the
+# dependency graph is "cooked" from a recipe in a layer that only invalidates
+# when manifests / Cargo.lock change, so editing source does not rebuild the
+# whole dep tree.
+
+ARG RUST_VERSION=1
+ARG DEBIAN_RELEASE=bookworm
+
+# ---------------------------------------------------------------------------
+# Stage 0: chef — pin cargo-chef on top of the toolchain image.
+# ---------------------------------------------------------------------------
+FROM rust:${RUST_VERSION}-slim-${DEBIAN_RELEASE} AS chef
+WORKDIR /app
+RUN cargo install cargo-chef --locked --version ^0.1
+
+# ---------------------------------------------------------------------------
+# Stage 1: planner — compute the dependency recipe.
+# ---------------------------------------------------------------------------
+FROM chef AS planner
+COPY . .
+RUN cargo chef prepare --recipe-path recipe.json
+
+# ---------------------------------------------------------------------------
+# Stage 2: builder — cook deps (cached), then build the real binary.
+# ---------------------------------------------------------------------------
+FROM chef AS builder
+COPY --from=planner /app/recipe.json recipe.json
+# Cook ONLY the deps needed by `otisk-server` (-p otisk-server). This layer is
+# cached and only rebuilds when recipe.json changes (a manifest / Cargo.lock
+# edit), so source-only changes skip straight to the final `cargo build`.
+# No `--locked` here (chef cook builds against skeleton manifests that make
+# cargo want to rewrite the lock; the recipe already pins the exact versions).
+# `--profile otisk-release` (NOT `--release`): the workspace `release` profile is
+# tuned for the smallest `@otisk/preview` WASM bundle (opt-level = "s"); the
+# native binary opts into `otisk-release` (LTO/strip + opt-level = 3) for full
+# runtime speed. The cook and build steps MUST use the same profile or the
+# cooked dependency layer is a cache miss.
+# `--features s3` must match the final `cargo build` below EXACTLY: a feature
+# set mismatch changes the dependency graph and turns the cooked layer into a
+# cache miss (the whole point of the recipe).
+RUN cargo chef cook --profile otisk-release -p otisk-server --features s3 --recipe-path recipe.json
+# Bring in the full source and build the binary. Deps are already compiled, so
+# this step only recompiles the workspace crates that changed. `strip = true`
+# is on the profile; the artefact lands in target/otisk-release/.
+#
+# `--features s3` compiles in the object-store (S3 / R2 / MinIO) asset backend
+# (Issue 442). The crate DEFAULT stays SDK-free — 442's contract is about the
+# library's default feature set, not the deployable artefact — but the shipped
+# image must be able to serve `OTISK_STORE_BACKEND=s3`, which without this flag
+# is a hard startup error. Selecting `memory` or `disk` is unaffected: the
+# object-store client is constructed only on the `s3` arm of `build_store`.
+COPY . .
+# Issue 467 — stamp the release version + commit into the binary so
+# `GET /healthz` can report what a consumer must assert their
+# `@otisk/preview` pin against. Both default to empty, in which case the
+# engine reports `<cargo-version>+dev` / `unknown` rather than claiming a
+# release it is not.
+ARG OTISK_RELEASE_VERSION=""
+ARG OTISK_BUILD_SHA=""
+RUN OTISK_RELEASE_VERSION="${OTISK_RELEASE_VERSION}" OTISK_BUILD_SHA="${OTISK_BUILD_SHA}" \
+    cargo build -p otisk-server --profile otisk-release --features s3 --locked
+
+# ---------------------------------------------------------------------------
+# Stage 3: runtime — slim Debian with just the binary + ca-certificates.
+# ---------------------------------------------------------------------------
+FROM debian:${DEBIAN_RELEASE}-slim AS runtime
+
+LABEL org.opencontainers.image.source=https://github.com/contember/otisk
+LABEL org.opencontainers.image.title=otisk-server
+LABEL org.opencontainers.image.description="otisk-server — HTTP service wrapping the otisk PDF/X-4 engine (content-addressed assets + POST /render)"
+LABEL org.opencontainers.image.licenses=Apache-2.0
+
+# `curl` is used by the HEALTHCHECK below; `ca-certificates` is harmless and
+# kept for parity with the otisk image (the server itself performs no outbound
+# fetches — assets are client-uploaded and content-verified).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl \
+ && rm -rf /var/lib/apt/lists/*
+
+# Non-root user. `/work` is a writable scratch dir. The default `memory` store
+# keeps state in RAM; `OTISK_STORE_BACKEND=disk` needs a mounted volume the
+# `otisk` uid (10001) can write, and `s3` keeps no local state at all beyond
+# the in-memory hot cache.
+RUN useradd --create-home --uid 10001 otisk \
+ && mkdir -p /work \
+ && chown otisk:otisk /work
+# The image is a binary distribution, so it carries the license and NOTICE
+# (Apache-2.0 §4) and the notices its third-party components require, the
+# MPL-2.0 source pointer (cssparser, selectors) included.
+COPY LICENSE NOTICE THIRD-PARTY-NOTICES.md /usr/share/doc/otisk/
+COPY --from=builder /app/target/otisk-release/otisk-server /usr/local/bin/otisk-server
+
+USER otisk
+WORKDIR /work
+
+# The server binds OTISK_BIND (default 0.0.0.0:8080); expose the default port.
+EXPOSE 8080
+
+# Liveness probe hits /healthz (no engine work). Tuned conservatively so a
+# brief GC / cold start doesn't flap the container.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:8080/healthz || exit 1
+
+# ENTRYPOINT is the bare binary; it reads all config from OTISK_* env vars, so
+# `docker run -e OTISK_BIND=... <image>` just works with no CLI args.
+ENTRYPOINT ["otisk-server"]

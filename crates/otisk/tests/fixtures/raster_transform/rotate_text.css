@@ -1,0 +1,15 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+.t {
+  position: absolute; left: 60pt; top: 110pt; width: 260pt;
+  font-size: 44pt; line-height: 1.2; color: #000000;
+  transform: rotate(-30deg);
+}
+/* A side strip: rotated a quarter turn about its top-left corner. */
+.side {
+  position: absolute; left: 380pt; top: 20pt; width: 120pt; height: 18pt;
+  font-size: 14pt; line-height: 18pt; color: #ffffff;
+  background-color: #0000ff;
+  transform: rotate(90deg);
+  transform-origin: left top;
+}

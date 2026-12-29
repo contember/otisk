@@ -1,0 +1,12 @@
+/* margin_inline_block: margin on an inline-block. Inline-level
+   margins contribute to the line-box's outer width but NOT to its
+   line-box height (CSS 2.1 §10.8.1) — a separate path from the
+   block-level margin code covered by margin_block. */
+body { font-size: 12pt; }
+.chip {
+  display: inline-block;
+  margin: 4pt 8pt;
+  padding: 2pt 4pt;
+  background-color: #e0ffe0;
+  border: 1pt solid #40c040;
+}

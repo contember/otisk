@@ -1,0 +1,36 @@
+[package]
+name = "otisk-box-tree"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Box-tree construction for otisk: bridges (Document, StyleMap) to the layout engine. Builds the deterministic BoxArena (block/inline/flex/table formatting contexts + anonymous-block wrapping), resolves generated content and link targets, fetches/decodes images and inline SVG, and projects the per-document fontdb. Sits below layout/page/pdf."
+
+[dependencies]
+# Document-scope fontdb projection cache (FontCache::to_fontdb output),
+# threaded into the image/SVG decode path.
+fontdb = { workspace = true }
+# Interned qualified/local names for DOM element matching (shared with otisk-dom).
+markup5ever = "0.39"
+# Stable content hashing for the inline-SVG dedup cache.
+sha2 = "0.10"
+
+otisk-style = { path = "../otisk-style" }
+otisk-dom = { path = "../otisk-dom" }
+otisk-asset = { path = "../otisk-asset" }
+otisk-text = { path = "../otisk-text" }
+otisk-svg = { path = "../otisk-svg" }
+otisk-image = { path = "../otisk-image" }
+# The `%PDF-` byte sniff and the `#page=N` fragment split that route `<img src="logo.pdf">` to `otisk_image::decode_pdf`.
+otisk-pdfsrc = { path = "../otisk-pdfsrc" }
+otisk-color = { path = "../otisk-color" }
+otisk-diag = { path = "../otisk-diag" }
+
+[dev-dependencies]
+# Test helpers synthesise PNG fixtures to feed the image-decode path.
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[lints]
+workspace = true

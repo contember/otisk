@@ -1,0 +1,27 @@
+/* cmyk_text — Issue 96 (closes DEVIATIONS 73.A + 74.A).
+ *
+ * Exercises the typed-`Color` end-to-end path for the `color:`
+ * property:
+ *
+ *   * `color: cmyk(...)` — Managed CMYK. Under `OutputIntent::Fogra39`
+ *     the four components must land in the content stream as a literal
+ *     `c m y k k` operator with no sRGB round-trip.
+ *   * `color: device-cmyk(...)` — Device CMYK. The four components
+ *     pass through verbatim regardless of which CMYK profile is
+ *     registered (the author opted out of profile management).
+ *   * `color: rgb(...)` — Plain sRGB. Under a CMYK intent the engine
+ *     still ICC-converts to CMYK at emit time (the pre-Issue-96
+ *     behaviour for sRGB authors is preserved).
+ *
+ * The matching integration assertion in `tests/visual_regression.rs`
+ * byte-greps the rendered PDF (rendered with `ColorProfile::Fogra39`)
+ * for the literal CMYK operands above.
+ */
+
+body { font-size: 12pt; }
+h1 { font-size: 18pt; margin-bottom: 6pt; }
+p { margin-bottom: 6pt; }
+
+.managed { color: cmyk(0.2, 0.4, 0.6, 0.0); }
+.device  { color: device-cmyk(0.5, 0.3, 0.7, 0.0); }
+.srgb    { color: rgb(255, 0, 0); }

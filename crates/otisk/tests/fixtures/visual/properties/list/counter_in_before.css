@@ -1,0 +1,6 @@
+/* counter_in_before: a `counter(section)` materialised purely in a
+   `h2::before` content string (no list element). Pins counter()
+   substitution inside generated content. */
+body { font-size: 14pt; counter-reset: section; }
+h2 { counter-increment: section; font-size: 16pt; margin: 8pt 0 4pt 0; }
+h2::before { content: counter(section) ". "; color: rgb(204, 0, 0); }

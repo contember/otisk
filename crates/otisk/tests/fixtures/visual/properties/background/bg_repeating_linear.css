@@ -1,0 +1,16 @@
+/* Issue 439 — repeating-linear-gradient tiles a short stop cycle across
+   the gradient line (a 0..20% red→blue band repeated down the box).
+
+   NOTE (engine-reference-leaning pin): the engine emits the repeating
+   gradient as ONE PDF axial shading whose stitching function tiles the
+   stop cycle across the gradient line. pdfium and Chrome rasterize the
+   band BOUNDARIES of a repeated shading slightly differently (edge
+   anti-aliasing on the cycle seams), so the Chrome cross-check SSIM
+   lands at ~0.934 — just below the ~0.95 target the single-cycle
+   fixtures (multistop = 0.985) clear. This is a rasterizer artifact at
+   the cycle seams, not a paint bug: the ramp colours and band spacing
+   match. The committed baseline pins the engine's own output; the
+   per-fixture gate (baseline - 0.02, hard floor 0.90) holds. */
+.box { width: 240pt; height: 140pt;
+  background-image: repeating-linear-gradient(#d8202e 0%, #2e5bd8 20%);
+  color: #fff; font: 14pt sans-serif; }

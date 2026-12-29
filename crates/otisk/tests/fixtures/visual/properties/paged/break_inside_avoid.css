@@ -1,0 +1,10 @@
+/* break-inside: avoid — the .card block must not be split across the
+   page boundary; it moves whole to page 2 (css-break-3 §5.2). The tall
+   spacer leaves room for only part of the card on page 1, so without
+   the rule the card would tear. Engine-reference only. 2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 13pt; }
+.spacer { height: 560pt; background: #eef2f7; padding: 6pt; box-sizing: border-box; }
+.card { border: 1.5pt solid #335; padding: 8pt; }
+.card p { margin: 0 0 4pt 0; }
+.card { break-inside: avoid; }

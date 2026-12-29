@@ -1,0 +1,8 @@
+/* align-items: baseline — items with different font sizes align on their
+ * first text baseline, so the bottoms of the glyphs sit on a common line
+ * despite the differing box heights / type sizes. */
+.row { display: flex; align-items: baseline; gap: 14pt; height: 90pt; background-color: #eef2f7; padding: 10pt; }
+.cell { background-color: #b6d0ef; color: #102540; padding: 4pt; }
+.big { font-size: 30pt; }
+.small { font-size: 12pt; }
+.mid { font-size: 20pt; }

@@ -1,0 +1,7 @@
+/* cmyk_managed_preview: `cmyk(0 1 1 0)` is profile-managed (Issue 70);
+   under the default sRGB output profile the engine converts it to an
+   sRGB preview via the bundled CMYK->sRGB transform. ENGINE-REFERENCE:
+   Chrome lacks CMYK, so no Chrome oracle; the golden pins the managed
+   preview. (Under a FOGRA39 output intent this would emit `k`; that
+   path is covered by `brand_brochure`.) */
+.panel { width: 240pt; height: 48pt; background-color: cmyk(0 1 1 0); color: white; font: 14pt sans-serif; padding: 8pt; }

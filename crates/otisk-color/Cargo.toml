@@ -1,0 +1,15 @@
+[package]
+name = "otisk-color"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Colour engine for otisk: the CSS <color> value types (Color, Rgb, CmykMode), ICC profile parsing + transforms, sRGB/CMYK/wide-gamut conversion, color-mix(), and spot-colour inks/registries. Pure std, no dependencies; the stylesheet -> registry bridge (which consumes parsed @color-profile / @spot-color rules) lives in the engine crate's color_bridge module."
+
+# No dependencies. The ICC math is hand-rolled pure Rust (no FFI colour
+# library such as lcms2/qcms), so this builds clean for wasm32.
+
+[lints]
+workspace = true

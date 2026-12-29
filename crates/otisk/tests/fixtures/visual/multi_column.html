@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <body>
+    <h1>Multi-column deliverable</h1>
+    <div class="cols">
+      <p>This fixture exercises the Issue 37 multi-column post-pass.
+      Twelve or so lines of body text reflow into two columns of
+      roughly equal height inside a single A4 page. Lorem ipsum is
+      avoided so a future ToUnicode regression would surface in the
+      rendered pixels as well as in text extraction.</p>
+      <p>Body content alpha. The column-count cascade picks up the
+      authored value, the assembler re-shapes inline content at the
+      narrower column width, and the splitter routes each line into
+      the right column. A 24-pt column-gap separates the two halves.</p>
+      <p>Body content beta. Lines flow top-to-bottom inside the left
+      column and continue top-to-bottom inside the right column. The
+      page-flow loop closes the page once both columns are full.</p>
+      <p>Body content gamma. Final filler paragraph so the right
+      column has enough material to fill its half of the band.</p>
+    </div>
+  </body>
+</html>

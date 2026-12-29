@@ -1,0 +1,7 @@
+/* ENGINE-REFERENCE: column-width parses but does NOT drive a splitter
+ * (crates/otisk-layout/src/multi_column.rs: only column-count >= 2 opens
+ * the column path). With count auto the content stays single full-width
+ * column. The golden pins this current behaviour, NOT the conformant
+ * multi-track layout Chrome produces. No Chrome twin. See Discoveries. */
+.cols { column-width: 140pt; }
+p { font-size: 11pt; margin: 0 0 6pt 0; }

@@ -1,0 +1,8 @@
+/* img_svg_chart: Issue 253 — SVG payload with axes + 5 colored bars.
+   Exercises path emit (lines + rects) with multiple distinct fills,
+   so the Form XObject's content stream carries a non-trivial number
+   of `re … f` operators. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+img { margin-top: 4pt; margin-bottom: 8pt; }

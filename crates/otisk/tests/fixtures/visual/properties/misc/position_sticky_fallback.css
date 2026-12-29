@@ -1,0 +1,21 @@
+/* ENGINE-REFERENCE: position: sticky is UNSUPPORTED.
+ *
+ * `sticky` parses and collapses to `Static`
+ * (crates/otisk-style/src/css/property.rs:6302) — there is no scroll
+ * container in a paginated PDF, so the "header" simply lays out as a
+ * normal static in-flow block at the top of its container and its
+ * `top: 0` offset is inert. In a paginated context this is effectively
+ * what a sticky element resolves to anyway (nothing to stick to), so the
+ * static fallback is reasonable; the golden pins it. No Chrome twin (a
+ * print render would also static-place it, but the engine drops the
+ * offset entirely). See Discoveries. */
+.scroller { width: 220pt; background-color: #eef; padding: 6pt; }
+.head {
+  position: sticky;
+  top: 0;
+  background-color: #355c9c;
+  color: #fff;
+  font-size: 14pt;
+  padding: 6pt;
+}
+.line { font-size: 13pt; margin: 6pt 0; }

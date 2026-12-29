@@ -1,0 +1,4 @@
+/* inline_runs: a single paragraph with multiple inline runs. */
+body { font-size: 12pt; }
+.em { color: #cc0000; }
+.big { font-size: 16pt; }

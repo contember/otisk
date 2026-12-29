@@ -1,0 +1,797 @@
+# CI for otisk. Every job runs on GitHub-hosted runners.
+
+name: CI
+
+# What runs when:
+#
+#   * Cheap tier (fmt, clippy, build-wasm, wasm-parity-linux) runs on every PR
+#     event, drafts included.
+#     On a push to main it is SKIPPED when the pushed tree is byte-identical to
+#     the head of a PR whose CI already passed (the `gate` job checks it, it is
+#     not assumed): a squash merge of an up-to-date PR re-proves nothing.
+#   * `test` (cargo test --workspace --all-features) runs on every PR event and
+#     every push to main.
+#   * Heavy tier (verapdf-preflight, visual incl. Chrome-ref, fuzz, msrv) runs:
+#       - nightly (`schedule:`), and only when main moved since the last
+#         successful nightly (the `gate` job compares SHAs; a red nightly
+#         repeats the next night); the nightly also runs the cheap
+#         tier so main's cargo caches stay fresh for PRs to restore;
+#       - on demand: `workflow_dispatch` (runs everything on the chosen ref);
+#       - on a PR labelled `ci:heavy` (adding the label starts it; while the
+#         label stays, every push to that PR runs the heavy tier too).
+#         Only `labeled` and `synchronize` start it: a PR created with the
+#         label also gets a `labeled` event, and ready/reopen would repeat
+#         the same commit.
+#     So a visual or fuzz regression surfaces the morning after the merge,
+#     not minutes after it. That is the accepted trade.
+#   * Every gated job uses `!cancelled() && ...` so a skipped `gate` (on PRs)
+#     does not skip it, and a FAILED gate fails open: it runs everything.
+#   * The `test` job is Linux-only: maintainers develop on macOS, so
+#     mac-specific breaks surface in their own `cargo test`, and Windows is not
+#     covered. The matrix is there to add platforms.
+#
+# Toolchain — deliberately rolling, and what that costs you (GH #51):
+#
+#   Every job installs `dtolnay/rust-toolchain@stable`, which resolves to
+#   whatever stable exists on the DAY THE JOB RUNS. `rust-toolchain.toml` pins
+#   `channel = "stable"`, which resolves to whatever stable the developer LAST
+#   INSTALLED. Those are not the same thing and nothing keeps them in step, so
+#   a lint introduced by a newer stable can only ever fail here.
+#
+#   That is the deliberate trade. A rolling CI toolchain is free early warning
+#   about the next release's lints; the project would rather hear about them
+#   from a red gate than from a toolchain bump months later. The price is real:
+#   on 2026-09-08 a local 1.97 and a CI 1.98 disagreed about
+#   `clippy::chunks_exact_to_as_chunks`, and GH #32 and GH #33 each ran the
+#   byte-identical clippy command locally, saw it pass, pushed, and failed here.
+#   Issue 482 had hit the same lint once already.
+#
+#   Two things make that failure cheap instead of impossible, and neither of
+#   them pins the toolchain:
+#     * The `clippy` job prints `cargo clippy --version` + `rustc --version`, so
+#       the version this gate actually ran with is one line of log away.
+#     * Contributors run `rustup update stable` before trusting a local clippy
+#       run — documented in README `## Development`. A green local clippy
+#       predicts this gate only when the two toolchains agree.
+#
+#   If you are here to pin `toolchain: 1.xx`: that does make local green mean
+#   CI green, and it trades the early warning for a periodic bump chore. It is
+#   a legitimate option (GH #51 option 1); it is just not the one chosen.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    # `labeled` so adding `ci:heavy` starts the heavy tier on that PR.
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+  schedule:
+    # Nightly heavy tier, 02:17 UTC. Skips itself when main has not moved.
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+# Supersede previous runs on the same ref, in separate lanes: a push to main
+# never cancels a nightly or a dispatch (nor they each other), and a label
+# never cancels the PR's running checks or another label's run.
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.ref }}-${{
+      github.event_name == 'schedule' && 'nightly'
+      || github.event_name == 'workflow_dispatch' && 'dispatch'
+      || github.event.action == 'labeled' && format('label-{0}', github.event.label.name)
+      || 'run' }}
+  cancel-in-progress: true
+
+# Pull requests from forks run this workflow, so no job gets more than read
+# access and none uses a secret. Keep every job on GitHub-hosted runners: a
+# self-hosted one would run a stranger's code on our machine.
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  # Decides what a push to main or a nightly run has to do. Not run on PRs or
+  # workflow_dispatch (their jobs' conditions need no lookup). API calls only,
+  # no checkout.
+  #   tested:  push to main whose tree equals the head of a PR that passed CI.
+  #   changed: nightly whose main SHA differs from the last nightly run's.
+  gate:
+    name: gate
+    if: github.event_name == 'push' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+    outputs:
+      tested: ${{ steps.tested.outputs.tested }}
+      changed: ${{ steps.changed.outputs.changed }}
+    steps:
+      - name: Already tested as a PR head?
+        id: tested
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          tested=false
+          tree=$(gh api "repos/$REPO/git/commits/$SHA" --jq .tree.sha)
+          for head in $(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[] | select(.merged_at != null) | .head.sha'); do
+            head_tree=$(gh api "repos/$REPO/git/commits/$head" --jq .tree.sha)
+            # Each cheap-tier job's NEWEST real (not skipped) run on that head,
+            # across all workflow runs, must have succeeded (one still running
+            # has no conclusion yet, so it is not green). A run that merely
+            # concluded `success` is not enough: a `ci:heavy` label run skips
+            # the cheap tier and can still succeed over a failed clippy.
+            green=$(gh api --paginate "repos/$REPO/commits/$head/check-runs?filter=all&per_page=100" \
+                --jq '.check_runs[] | select(.app.slug == "github-actions" and .conclusion != "skipped") | {id, name, conclusion}' \
+              | jq -s '[group_by(.name) | map(max_by(.id))[]
+                  | select(.name == "rustfmt" or .name == "clippy" or (.name | startswith("build (wasm32")) or (.name | startswith("wasm-parity-linux")))
+                  | select(.conclusion == "success")] | length')
+            echo "PR head $head: tree $head_tree (main $tree), cheap-tier jobs green: $green/4"
+            if [ "$head_tree" = "$tree" ] && [ "$green" -eq 4 ]; then tested=true; fi
+          done
+          echo "tested=$tested"
+          echo "tested=$tested" >> "$GITHUB_OUTPUT"
+
+      - name: Main moved since the last nightly?
+        id: changed
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          # The last SUCCESSFUL nightly: a failed, cancelled or never-started one
+          # (a spending limit refuses jobs) does not count, so a red nightly
+          # runs again the next night even if main has not moved.
+          last=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?event=schedule&branch=main&status=success&per_page=5" \
+            --jq "[.workflow_runs[] | select(.id != $RUN_ID)][0].head_sha // \"\"")
+          if [ "$last" = "$SHA" ]; then changed=false; else changed=true; fi
+          echo "last nightly: ${last:-none}, main: $SHA, changed=$changed"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+  fmt:
+    name: rustfmt
+    needs: gate
+    if: >-
+      ${{ !cancelled() && github.event.action != 'labeled'
+      && needs.gate.outputs.tested != 'true' && needs.gate.outputs.changed != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install Rust toolchain (stable + rustfmt)
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+          components: rustfmt
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+      - name: cargo fmt --all -- --check
+        run: cargo fmt --all -- --check
+
+  clippy:
+    name: clippy
+    needs: gate
+    if: >-
+      ${{ !cancelled() && github.event.action != 'labeled'
+      && needs.gate.outputs.tested != 'true' && needs.gate.outputs.changed != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install Rust toolchain (stable + clippy)
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+          components: clippy
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+      # The toolchain this gate actually ran with (GH #51). `stable` above is a
+      # moving target and a contributor's local `stable` is a different moving
+      # target, so a lint new in this release fails here after passing locally.
+      # Two seconds of log turns "why did it pass on my machine" into a diff of
+      # two version strings. See the toolchain note in this file's header.
+      - name: Toolchain versions (rolling stable — see header)
+        run: |
+          cargo clippy --version
+          rustc --version
+      # TWO invocations, deliberately (Issue 479). Neither feature
+      # configuration is a superset of the other, so neither step can stand
+      # in for the other and deleting either one silently un-lints code:
+      #
+      #   * Default features are what `cargo build`, the `otisk` binary and the
+      #     shipped `@otisk/preview` bundle actually compile. They are also
+      #     the ONLY configuration in which the `#[cfg(not(feature = ...))]`
+      #     arms exist: `otisk-server`'s `build_s3_store` stub and `otisk`'s
+      #     `--fetch-remote` refusal. Under `--all-features` both compile to
+      #     nothing.
+      #   * `--all-features` is the ONLY configuration in which the
+      #     feature-gated files compile at all: `visual_regression`,
+      #     `raster-preview`, `wasm_parity`, `verapdf`, `compressed-objstm`,
+      #     `s3`, and otisk-wasm's `parity_export`. Without it those files
+      #     lint to nothing and this job's green says nothing whatsoever
+      #     about them — which is exactly how six live `-D warnings` errors
+      #     in three files sat unnoticed until Issue 478 tripped over two of
+      #     them by hand. External tooling is not a concern: pdfium is
+      #     dlopen'd and veraPDF is shelled out to, both at RUNTIME, and the
+      #     `test` job above already proves `--all-features` compiles on a
+      #     stock ubuntu runner.
+      #
+      # Cost, measured on an empty target dir (Issue 479): the first step is
+      # 1m18s / 328 units, the second adds 43s / 180 units (69 of which are
+      # crates only `--all-features` pulls in — lcms2, image-compare,
+      # hyper-rustls, ...). ~2 min for the pair against `timeout-minutes: 30`,
+      # and both steps share one restored cache, so a cache hit re-runs them
+      # in ~2 s total. If you are here to drop the second step to save time,
+      # what you are buying back is ~43 s and what you are giving up is every
+      # feature-gated file in the tree.
+      - name: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: cargo clippy --workspace --all-targets --all-features -- -D warnings
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+
+  test:
+    name: test (${{ matrix.os }})
+    # Every PR event but a label, every push to main, and workflow_dispatch.
+    if: ${{ github.event_name != 'schedule' && github.event.action != 'labeled' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    # Build test binaries without debug info. `cargo test --all-features`
+    # links ~40 integration-test binaries; with full debuginfo that OOMs
+    # the Linux linker (`ld terminated with signal 7 [Bus error]`) and
+    # markedly slows the Windows compile/link. Debug info has no effect on
+    # test behavior. These merge with the workflow-level `RUSTFLAGS`.
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    strategy:
+      fail-fast: false
+      matrix:
+        # A one-element matrix, so adding `macos-latest`/`windows-latest` is a
+        # one-line change and the job name / cache key keep working.
+        os: [ubuntu-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install Rust toolchain (stable)
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          key: ${{ matrix.os }}
+      # GH #62 — the WOFF2 reconstruction gate
+      # (`crates/otisk-text/tests/gh62_woff2_reference.rs`) compares this
+      # engine's `glyf` / `loca` / `hmtx` reconstruction against
+      # fontTools', table by table and glyph record by glyph record. It
+      # is the evidence that the decoder is correct rather than merely
+      # self-consistent, and without fontTools installed it *skips*.
+      # `OTISK_REQUIRE_WOFF2_REFERENCE` turns that skip into a failure,
+      # so a broken install shows up as a red job rather than as a gate
+      # that quietly stopped being one. ~5 s, two pure-python wheels.
+      # Pinned deliberately, unlike the Rust toolchain two jobs up
+      # (GH #51). That one rolls because a newer clippy is early
+      # warning about our code; this is a *reference oracle*, and a
+      # newer fontTools tells us nothing about ours — it can only move
+      # the answer the gate compares against. Bumping it is a review
+      # event: read the fontTools changelog for `glyf`/`loca`
+      # reconstruction changes, then bump here in its own commit.
+      - name: Install the WOFF2 reference decoder (fontTools + brotli)
+        run: python3 -m pip install --break-system-packages 'fonttools==4.63.0' 'brotli==1.2.0'
+      - name: cargo test --workspace --all-features
+        env:
+          OTISK_REQUIRE_WOFF2_REFERENCE: "1"
+        run: cargo test --workspace --all-features --locked
+      # The library without `raster-preview` (the default build, and the
+      # WASM package's): `filter: blur()` falls back to sharp + W0042.
+      # `--all-features` above compiles this test out.
+      - name: cargo test -p otisk --test filter_blur_sharp (no raster-preview)
+        run: cargo test -p otisk --locked --test filter_blur_sharp
+
+  build-wasm:
+    name: build (wasm32-unknown-unknown)
+    needs: gate
+    if: >-
+      ${{ !cancelled() && github.event.action != 'labeled'
+      && needs.gate.outputs.tested != 'true' && needs.gate.outputs.changed != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # An env RUSTFLAGS replaces `.cargo/config.toml`'s wasm32 rustflags
+      # instead of extending them, so the SIMD flag the shipped bundle uses
+      # is repeated here (otisk-wasm refuses to build without it).
+      RUSTFLAGS: -D warnings -C target-feature=+simd128
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install Rust toolchain (stable + wasm32 target)
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          key: wasm32
+      # Workspace-wide build. `otisk-server` is host-only: axum/tokio/hyper do NOT
+      # compile for `wasm32-unknown-unknown`, so it is excluded here. The host
+      # `test` / `clippy` jobs (which run `--workspace`) still cover it; this
+      # exclusion is scoped to the wasm target only.
+      - name: cargo build --workspace --target wasm32-unknown-unknown
+        run: cargo build --workspace --exclude otisk-server --target wasm32-unknown-unknown --locked
+      # GH #81: the step above builds DEFAULT features only, so an opt-in
+      # feature that broke the wasm build (`compressed-objstm`, via lopdf ->
+      # getrandom) stayed green here for months. This step builds the final
+      # wasm artifact, `otisk-wasm`, with all of its own features plus every
+      # `otisk` feature, read from `cargo metadata` so a new feature is covered
+      # without editing this file. Only the host-only features are named, and
+      # the step fails if one of those names stops existing:
+      #   * `http`: a blocking socket client; otisk-asset refuses it on wasm
+      #     with a compile_error! naming the constraint.
+      #   * `visual_regression`, `wasm_parity`: native test harnesses (pdfium,
+      #     wasmtime), never part of an engine that runs in a browser.
+      # It goes through `otisk-wasm` rather than `otisk` alone because the
+      # final artifact is what picks the `getrandom` backend lopdf needs.
+      - name: cargo build opt-in features --target wasm32-unknown-unknown
+        run: |
+          set -euo pipefail
+          host_only="http visual_regression wasm_parity"
+          meta=$(cargo metadata --no-deps --format-version 1 --locked)
+          features() {
+            jq -r --arg p "$1" '.packages[] | select(.name == $p) | .features | keys[] | select(. != "default")' <<<"$meta"
+          }
+          for f in $host_only; do
+            features otisk | grep -qx "$f" || { echo "::error::host-only feature '$f' no longer exists in otisk; update this list"; exit 1; }
+          done
+          otisk=$(features otisk | grep -vxF -f <(tr ' ' '\n' <<<"$host_only") | sed 's|^|otisk/|' | tr '\n' ' ')
+          wasm=$(features otisk-wasm | tr '\n' ' ')
+          echo "features: $wasm$otisk"
+          cargo build -p otisk-wasm --features "$wasm$otisk" --target wasm32-unknown-unknown --locked
+      # Issue 489: the exact feature set the publish job ships as
+      # `@otisk/preview`. The steps above build defaults and everything; this
+      # combination (no `pdf-export`) was otherwise first compiled at release
+      # time. `issue_483_preview_bundle_surface.rs` fails if this list stops
+      # matching publish.yml's.
+      - name: cargo build the published @otisk/preview feature set
+        run: cargo build -p otisk-wasm --no-default-features --features raster-preview,document-pdf --target wasm32-unknown-unknown --locked
+
+  # GH #81: the declared MSRV (workspace `rust-version`) checked on that exact
+  # toolchain. Every other job runs rolling stable, so a dependency bump that
+  # needs a newer Rust would otherwise stay green. `.cargo/config.toml`'s
+  # `incompatible-rust-versions = "fallback"` keeps `cargo update` from taking
+  # one where an older version exists; this job catches the rest. Same command
+  # the MSRV note in Cargo.toml was measured with. Heavy tier (see header).
+  msrv:
+    name: msrv (workspace rust-version)
+    # Heavy tier: nightly when main moved, workflow_dispatch, and a PR
+    # labelled `ci:heavy`. Never on a plain push or PR (see header).
+    needs: gate
+    if: >-
+      ${{ !cancelled() && ((github.event_name == 'schedule' && needs.gate.outputs.changed != 'false')
+      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:heavy') && (github.event.action == 'labeled' && github.event.label.name == 'ci:heavy' || github.event.action == 'synchronize'))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install the MSRV toolchain
+        id: msrv
+        run: |
+          msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)
+          test -n "$msrv"
+          rustup toolchain install "$msrv" --profile minimal
+          echo "version=$msrv" >> "$GITHUB_OUTPUT"
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          key: msrv-${{ steps.msrv.outputs.version }}
+      - name: cargo check on the MSRV
+        run: cargo +${{ steps.msrv.outputs.version }} check --workspace --all-targets --locked
+
+  # Issue 67: veraPDF preflight regression gate — blocking.
+  #
+  # Runs every veraPDF-backed conformance gate the engine has: three for
+  # PDF/X-4 (allow-list proxy / 433-A Policy / 433-B profile) and, since
+  # Issue 450, one for PDF/A-2b (`-f 2b`, native, no allow-list). They
+  # share one veraPDF install and one cargo cache.
+  #
+  # The job exercises the engine itself: `Engine::render` is invoked on
+  # four feature-dense fixtures (`bleed_crop`, `outline`, `hyperlinks`,
+  # `footnotes`), each fixture's
+  # output is fed to veraPDF (`-f 4` — PDF/A-4, the closest profile;
+  # see docs/verapdf.md), and any failed rule outside the documented
+  # allow-list fails the job.
+  #
+  # **Why blocking:** Phase 3 closing report flagged a 5/109 → 6/109
+  # regression (Issue 53 forgot the `/F 4` print flag on Link
+  # annotations); audit FU3.1 fixed it manually. This job is the
+  # mechanism that catches the next such drift **before** merge.
+  #
+  # Install path: the apt repos do not ship veraPDF (it's a Java
+  # IzPack-packaged tool); the official download is a signed zip from
+  # `software.verapdf.org`. We pin the major version (`1.30.x`) and
+  # bump deliberately — new releases occasionally tighten rules.
+  # JDK 17 is required by veraPDF 1.30; ubuntu-latest does not
+  # pre-install it.
+  verapdf-preflight:
+    name: verapdf-preflight (PDF/A-4 regression gate)
+    # Heavy tier: nightly when main moved, workflow_dispatch, and a PR
+    # labelled `ci:heavy`. Never on a plain push or PR (see header).
+    needs: gate
+    if: >-
+      ${{ !cancelled() && ((github.event_name == 'schedule' && needs.gate.outputs.changed != 'false')
+      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:heavy') && (github.event.action == 'labeled' && github.event.label.name == 'ci:heavy' || github.event.action == 'synchronize'))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Pinned veraPDF version: bump deliberately. New versions occasionally
+      # tighten rules and could fail unchanged engine output.
+      VERAPDF_VERSION: "1.30.1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install Rust toolchain (stable)
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          key: verapdf-preflight
+      - name: Set up JDK 17
+        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Download and install veraPDF
+        run: |
+          set -euo pipefail
+          curl -fL -o verapdf-installer.zip \
+            "https://software.verapdf.org/releases/verapdf-installer.zip"
+          unzip -q verapdf-installer.zip
+          cd verapdf-greenfield-*
+          # Headless auto-install with default targets.
+          cat > /tmp/verapdf-auto-install.xml <<'EOF'
+          <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+          <AutomatedInstallation langpack="eng">
+            <com.izforge.izpack.panels.htmlhello.HTMLHelloPanel id="welcome"/>
+            <com.izforge.izpack.panels.target.TargetPanel id="install_dir">
+              <installpath>/opt/verapdf</installpath>
+            </com.izforge.izpack.panels.target.TargetPanel>
+            <com.izforge.izpack.panels.packs.PacksPanel id="package_select">
+              <pack index="0" name="veraPDF GUI" selected="true"/>
+              <pack index="1" name="veraPDF Mac and *nix Scripts" selected="true"/>
+            </com.izforge.izpack.panels.packs.PacksPanel>
+            <com.izforge.izpack.panels.install.InstallPanel id="install"/>
+            <com.izforge.izpack.panels.finish.FinishPanel id="finish"/>
+          </AutomatedInstallation>
+          EOF
+          sudo java -jar verapdf-izpack-installer-*.jar /tmp/verapdf-auto-install.xml
+          /opt/verapdf/verapdf --version
+          echo "/opt/verapdf" >> "$GITHUB_PATH"
+      - name: cargo test --features verapdf --test verapdf_preflight
+        run: |
+          cargo test -p otisk --features verapdf --locked \
+            --test verapdf_preflight -- --nocapture
+      # Issue 433-A: direct PDF/X-4 (ISO 15930-7) Policy gate over the
+      # feature report (xtask/pdfx4.policy.sch). Positively asserts the
+      # descriptors the PDF/A-4 proxy above does NOT check; runs on
+      # brand_brochure + the four injected-violation cases.
+      - name: cargo test --features verapdf --test verapdf_pdfx4_direct
+        run: |
+          cargo test -p otisk --features verapdf --locked \
+            --test verapdf_pdfx4_direct -- --nocapture
+      # Issue 433-B: full custom PDF/X-4 (ISO 15930-7) VALIDATION PROFILE
+      # gate — `verapdf -p xtask/pdfx4-profile.xml` over the full parsed
+      # object model. Asserts ISO 15930-7 directly with zero false
+      # positives (no allow-list); runs on brand_brochure + the four
+      # injected-violation cases.
+      - name: cargo test --features verapdf --test verapdf_pdfx4_profile
+        run: |
+          cargo test -p otisk --features verapdf --locked \
+            --test verapdf_pdfx4_profile -- --nocapture
+      # Issue 450: PDF/A-2b (ISO 19005-2 level B) gate. Unlike the three
+      # PDF/X-4 steps above, veraPDF ships a NATIVE PDF/A-2b profile
+      # (`-f 2b`), so this lane has no allow-list, no Schematron policy and
+      # no custom profile: `brand_brochure` rendered under
+      # `ConformanceTarget::PdfA2b` x FOGRA39 must report failedRules=0 /
+      # isCompliant="true" outright. Also runs the three injected-violation
+      # cases and the PDF/X-4-must-not-validate-as-PDF/A counterpart.
+      # Shares this job's veraPDF install and cargo cache rather than
+      # paying for a second cold compile.
+      - name: cargo test --features verapdf --test verapdf_pdfa2b
+        run: |
+          cargo test -p otisk --features verapdf --locked \
+            --test verapdf_pdfa2b -- --nocapture
+      - name: Upload veraPDF reports on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verapdf-preflight-reports
+          path: |
+            target/tmp/**/verapdf_*.pdf
+            target/debug/deps/verapdf_preflight-*
+            target/debug/deps/verapdf_pdfx4_direct-*
+            target/debug/deps/verapdf_pdfx4_profile-*
+            target/debug/deps/verapdf_pdfa2b-*
+          if-no-files-found: ignore
+
+  # Visual regression — blocking.
+  #
+  # Also the Chrome-reference gate (Issue 156): the `visual_regression`
+  # `#[test]` runs the Chrome-ref / WeasyPrint comparator as a sub-pass
+  # against committed `.chrome.pdf` references — an independent oracle
+  # that does NOT regenerate from engine output, so it catches the
+  # broken-against-broken pHash blind spot the Phase 6 closing report
+  # surfaced. The standalone `chrome-reference` job was merged in here
+  # to avoid a redundant ~18 min cold compile of the same test binary;
+  # its failure artefacts (`target/chrome-diffs/**`) are folded into the
+  # shard's upload step below.
+  #
+  # Rasterises each fixture's rendered PDF via pdfium-render and compares
+  # against a committed golden PNG using a pHash + per-pixel-diff combo
+  # (see crates/otisk/tests/visual_regression.rs). Catches behavioural
+  # regressions that unit tests miss — e.g. the GID-remap bug of
+  # 2026-05-13, where every glyph rendered as `.notdef` (tofu) but
+  # 188 unit tests stayed green.
+  #
+  # Linux-only by design: pdfium binaries are reliably packaged for
+  # ubuntu-latest via bblanchon/pdfium-binaries; macOS / Windows would
+  # need platform-specific downloads, which we defer until the corpus
+  # matures (Phase 6).
+  #
+  # First-run regen note: the in-tree goldens were generated on
+  # darwin-arm64. If a clean Linux CI run diffs against them by a small
+  # margin (<2% pixel ratio), it's almost certainly anti-aliasing noise
+  # between pdfium builds — a maintainer should download the failure
+  # artifact, eyeball the renders, and regenerate by re-running CI with
+  # `UPDATE_GOLDEN=1` (one-off; revert the env after the seed commit).
+  # Larger diffs are real regressions: fix the code.
+  visual:
+    name: visual regression (shard ${{ matrix.shard }}/2)
+    # Heavy tier: nightly when main moved, workflow_dispatch, and a PR
+    # labelled `ci:heavy`. Never on a plain push or PR (see header).
+    needs: gate
+    if: >-
+      ${{ !cancelled() && ((github.event_name == 'schedule' && needs.gate.outputs.changed != 'false')
+      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:heavy') && (github.event.action == 'labeled' && github.event.label.name == 'ci:heavy' || github.event.action == 'synchronize'))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The visual corpus (~10 min) runs as one serial `#[test]`
+    # (`runs_all_fixtures`) because pdfium's one-shot global bind forbids
+    # re-binding within a process. Parallelize across processes instead:
+    # two shards, each a separate job/runner handling `i % 2 == shard` of
+    # the corpus. Dropped from 4 shards to 2 as a budget cut — each shard
+    # pays its own cold cargo build, so fewer shards = fewer redundant
+    # compiles (trades some wall-clock for billable minutes).
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    env:
+      # Pinned pdfium binary release. Bump deliberately; new builds can
+      # shift glyph rasterisation within the tolerance band.
+      PDFIUM_RELEASE: "chromium/7763"
+      PDFIUM_DIR: ${{ github.workspace }}/.pdfium
+      VISUAL_SHARD_INDEX: ${{ matrix.shard }}
+      VISUAL_SHARD_COUNT: "2"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install Rust toolchain (stable)
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          key: visual
+      - name: Download prebuilt pdfium binary
+        run: |
+          set -euo pipefail
+          mkdir -p "$PDFIUM_DIR"
+          curl -fL \
+            "https://github.com/bblanchon/pdfium-binaries/releases/download/${PDFIUM_RELEASE}/pdfium-linux-x64.tgz" \
+            -o /tmp/pdfium.tgz
+          tar -xzf /tmp/pdfium.tgz -C "$PDFIUM_DIR"
+          ls -la "$PDFIUM_DIR/lib/"
+          test -f "$PDFIUM_DIR/lib/libpdfium.so"
+          echo "PDFIUM_DYNAMIC_LIB_PATH=$PDFIUM_DIR/lib" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$PDFIUM_DIR/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+      # `raster-preview` as the CLI and the server build: the PDF needs it
+      # for `filter: blur()` (without it a blur is drawn sharp, W0042).
+      - name: cargo test --features visual_regression,raster-preview
+        run: |
+          cargo test -p otisk --features visual_regression,raster-preview --locked \
+            --test visual_regression -- --nocapture
+      # The raster preview against pdfium on the transform fixtures
+      # (tests/fixtures/raster_transform/). Every other job runs this file
+      # without pdfium, where only its analytic checks run. One shard is
+      # enough: it is a single process and takes seconds.
+      - name: cargo test --features visual_regression,raster-preview --test raster_transform_parity
+        if: matrix.shard == 0
+        run: |
+          cargo test -p otisk --features visual_regression,raster-preview --locked \
+            --test raster_transform_parity -- --nocapture
+      - name: Upload goldens + Chrome-ref diffs on failure (for diff inspection)
+        # Engine-vs-engine goldens (pHash failures) AND the Chrome-ref
+        # side-by-side diff PNGs (`dump_chrome_diff_artifact` writes these
+        # only when a comparator assertion fires) — a reviewer triaging a
+        # Chrome divergence gets the artefact tree without rerunning the
+        # harness locally. (Folded in from the former standalone
+        # `chrome-reference` job — Issue 156 acceptance criterion.)
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: visual-regression-diffs-shard-${{ matrix.shard }}
+          path: |
+            crates/otisk/tests/fixtures/visual/*.golden.png
+            crates/otisk/target/chrome-diffs/**
+            target/chrome-diffs/**
+            crates/otisk/tests/fixtures/visual/*.chrome.baseline.txt
+          if-no-files-found: ignore
+
+  # Issue 31 + Issue 117: native vs `wasm32-unknown-unknown` BYTE parity
+  # for the full PDF pipeline on an explicitly Linux-named runner —
+  # blocking. Issue 31 introduced the gate; Issue 117 promotes the
+  # platform claim from implicit ("we happen to run on ubuntu-latest")
+  # to explicit ("Linux is a named runner in the matrix") so the Phase 7
+  # Windows sibling (`wasm-parity-windows`) has an obvious mirror.
+  wasm-parity-linux:
+    name: wasm-parity-linux (native vs wasm on ubuntu-latest)
+    needs: gate
+    if: >-
+      ${{ !cancelled() && github.event.action != 'labeled'
+      && needs.gate.outputs.tested != 'true' && needs.gate.outputs.changed != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install Rust toolchain (stable + wasm32 target)
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          key: wasm-parity-linux
+      - name: cargo test -p otisk --features wasm_parity --test wasm_parity
+        run: |
+          cargo test -p otisk --features wasm_parity --locked \
+            --test wasm_parity -- --nocapture
+
+  # Coverage-guided fuzzing (see fuzz/README.md).
+  #
+  # Sanity gate (heavy tier, so nightly and on demand): build every target
+  # under `fuzz/` and run each for 60 seconds. It catches a shallow crash; it is
+  # no substitute for a long fuzzing run.
+  #
+  # Linux-only — cargo-fuzz's libFuzzer integration is mature on Linux and
+  # we don't need the matrix at this stage. `fuzz/` is outside the main
+  # workspace, so we run the cargo invocations from inside it and use the
+  # nightly toolchain only here (the rest of CI stays on stable).
+  fuzz-short:
+    name: fuzz-short ${{ matrix.group }} (60s each)
+    # Heavy tier: nightly when main moved, workflow_dispatch, and a PR
+    # labelled `ci:heavy`. Never on a plain push or PR (see header).
+    needs: gate
+    if: >-
+      ${{ !cancelled() && ((github.event_name == 'schedule' && needs.gate.outputs.changed != 'false')
+      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:heavy') && (github.event.action == 'labeled' && github.event.label.name == 'ci:heavy' || github.event.action == 'synchronize'))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Two jobs, not one per target: a job pays a ~7.5 min instrumented compile
+    # of the engine for one minute of fuzzing. Targets built with the same
+    # flags share that compile, so they are grouped by flags; every target
+    # still fuzzes for 60 s, and a crash in one target does not stop the others
+    # from running.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # html_parser, css_parser: the HTML and CSS front ends.
+          # image_icc (GH #50): the image ICC container walkers (PNG `iCCP`,
+          #   JPEG APP2, WebP `ICCP`), the engine's own parsers over bytes from
+          #   an uncontrolled media library, with no upstream crate absorbing
+          #   the malformed input first.
+          # woff2_decode (GH #62): the WOFF2 container decoder: a varint table
+          #   directory, a brotli stream and seven parallel sub-streams whose
+          #   every offset derives from a length the input chose. `font_parser`
+          #   does not cover it; that target starts from sfnt bytes, which is
+          #   what this one produces.
+          # pdfsrc_place (GH #79): the source-PDF reader behind
+          #   `<img src="logo.pdf">`, end to end (`lopdf` cannot be built for
+          #   wasm32, so the reader is ours): the object scan, stream extents
+          #   from a lying `/Length`, the COS lexer, object-stream expansion,
+          #   six filters, two predictors, cyclic page-tree and resource
+          #   graphs. It drives `place()` as well as `parse()`.
+          - group: parsers
+            targets: "html_parser css_parser image_icc woff2_decode pdfsrc_place"
+            flags: ""
+          # `-O` (release) for font_parser only: it hands raw bytes straight
+          # to upstream `ttf-parser`, whose `debug_assert!` fires on some
+          # malformed TrueType-Collection headers (offset overflows `u32`).
+          # That assert is compiled out in release (exactly how the engine
+          # ships, where the same bytes parse to a clean `Err`), so fuzzing
+          # in release models the shipped binary rather than tripping a
+          # debug-only upstream guard. ASan still runs. The engine is
+          # hardened separately via a `catch_unwind` boundary in
+          # `text::face::FontFace::parse` (see `malformed_ttc_*` tests).
+          - group: font_parser
+            targets: "font_parser"
+            flags: "-O"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      # Pinned nightly. A rolling `nightly` changes the rustc version
+      # daily, and rustc is part of the Swatinem cache key — so every day's
+      # first fuzz run was cold (~8 min rebuild of the instrumented engine).
+      # Pinning stops that; bump the date deliberately (e.g. to pick up a
+      # newer sanitizer feature). This nightly is verified to build
+      # cargo-fuzz 0.13.1 + every target.
+      - name: Install Rust toolchain (nightly, pinned)
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: nightly-2026-06-01
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          # Per-group key: font_parser builds with `-O` (debug-assertions
+          # off), so its instrumented artifacts differ from the parsers
+          # group's; a shared key would leave one of them perpetually cold.
+          key: fuzz-short-${{ matrix.group }}
+          workspaces: |
+            .
+            fuzz
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+      - name: Fuzz ${{ matrix.targets }} (60s each)
+        working-directory: fuzz
+        env:
+          FLAGS: ${{ matrix.flags }}
+          TARGETS: ${{ matrix.targets }}
+        # `cargo fuzz run` builds the target first; targets with the same
+        # FLAGS share that compile. Not `-e`: a target that fails to build or
+        # crashes is recorded and the remaining targets still run.
+        run: |
+          set -uo pipefail
+          failed=""
+          # $FLAGS is empty or `-O` and must split; $TARGETS is a word list.
+          # shellcheck disable=SC2086
+          for t in $TARGETS; do
+            echo "::group::fuzz $t (60s)"
+            if ! cargo +nightly fuzz run $FLAGS "$t" -- -max_total_time=60; then
+              failed="$failed $t"
+              echo "::error::fuzz target $t failed (build or crash); a reproducer, if any, is in the fuzz-artifacts upload"
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "Failed targets:$failed"
+            exit 1
+          fi
+      - name: Upload fuzz artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fuzz-artifacts-${{ matrix.group }}
+          path: fuzz/artifacts/
+          if-no-files-found: ignore

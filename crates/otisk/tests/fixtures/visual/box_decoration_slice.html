@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1>Box decoration break: slice</h1>
+    <div class="card">
+      <p>Issue 332 — this bordered, filled, rounded box is 1000 pt
+      tall on an A4 page whose content area is roughly 700 pt, so it
+      MUST fragment across the page break.</p>
+      <p>Page one shows the top border edge, both side rails, and the
+      background colour down to the bottom of the content area — with
+      the top corners rounded and the cut edge square.</p>
+      <p>Page two continues with the side rails, the background, and
+      the bottom border edge — bottom corners rounded, top edge of the
+      fragment square and unpainted (no border line at the seam).</p>
+    </div>
+    <p class="after">Text after the sliced box.</p>
+  </body>
+</html>

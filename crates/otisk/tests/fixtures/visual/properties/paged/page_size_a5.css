@@ -1,0 +1,7 @@
+/* @page size: A5 keyword. Engine is the reference — the Chrome-ref
+   harness pins `@page { size: A4 }`, so Chrome cannot reproduce a
+   non-A4 page; this fixture is engine-vs-engine only. */
+@page { size: A5; margin: 15mm; }
+body { font-size: 12pt; }
+h1 { font-size: 20pt; color: #002b5c; margin: 0 0 8pt 0; }
+p { margin: 0; }

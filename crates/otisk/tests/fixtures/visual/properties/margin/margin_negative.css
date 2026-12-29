@@ -1,0 +1,10 @@
+/* margin_negative: a negative `margin-left` shifts the box LEFT of its
+   normal flow position (CSS 2.1 §8.3), so the box overhangs the
+   anchor's left content edge. Locks the signed-offset path — a clamp
+   bug that floored margins at 0 would leave the box flush instead. */
+body { font-size: 12pt; }
+.anchor { border: 1pt solid #888; padding: 12pt; }
+.box {
+  margin-left: -20pt;
+  background-color: #ffe0e0;
+}

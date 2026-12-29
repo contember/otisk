@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Issue 159: the morx Noncontextual subtable rewrites the input
+     `A` (gid 1) to glyph `C` (gid 3). The PDF content stream
+     therefore carries the substituted glyph IDs, and a naive
+     pdftotext extraction of the page recovers the substituted
+     letters rather than the input string. That's the whole point
+     of the fixture — skip the text-extraction oracle so the pHash
+     comparator is the sole gate on the visual output. -->
+<html>
+  <head><title>aat_morx_substitutions</title></head>
+  <body>
+    <p class="morx">ABC ABC ABC</p>
+  </body>
+</html>

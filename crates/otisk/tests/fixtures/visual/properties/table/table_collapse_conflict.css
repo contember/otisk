@@ -1,0 +1,9 @@
+/* conflicting per-cell borders under border-collapse (CSS 2.1 §17.6.2.1
+   border-conflict resolution). Two diagonal cells declare a thick 5pt
+   blue border; their thin 1pt grey neighbours share each contested
+   edge. The wider blue border must win every shared edge it touches, so
+   the collapsed grid shows blue rails framing the thick cells. */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+td { border: 1pt solid #999; padding: 6pt; }
+td.thick { border: 5pt solid #1437a6; }

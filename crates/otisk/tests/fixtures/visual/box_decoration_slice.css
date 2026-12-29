@@ -1,0 +1,37 @@
+/* Issue 332 — `box-decoration-break: slice` at fragmentation
+ * (css-break-3 §3.4, the initial value — no declaration needed).
+ *
+ * A 1000 pt bordered + filled + ROUNDED block on default A4 (content
+ * height ≈ 700 pt) crosses the page break. The engine must slice the
+ * decorations per page: top border edge + side rails + background on
+ * page 1 (rounded top corners, square cut edge, nothing painted past
+ * the content area), side rails + background + bottom border edge on
+ * page 2 (rounded bottom corners, no border line at the seam).
+ *
+ * Margins are the engine default (25 mm uniform); page size is the
+ * default A4 portrait.
+ */
+
+h1 {
+  font-size: 20pt;
+  margin-bottom: 12pt;
+}
+
+.card {
+  height: 1000pt;
+  padding: 14pt;
+  background-color: rgb(225, 235, 252);
+  border: 3pt solid rgb(31, 71, 136);
+  border-radius: 12pt;
+}
+
+.card p {
+  font-size: 12pt;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+p.after {
+  font-size: 12pt;
+  margin-top: 12pt;
+}

@@ -1,0 +1,5 @@
+/* Issue 439 — multi-stop ramp with explicit positions (a three-colour
+   vertical gradient, default `to bottom`). */
+.box { width: 240pt; height: 140pt;
+  background-image: linear-gradient(#d8202e 0%, #f0c020 50%, #1f8f3a 100%);
+  color: #fff; font: 14pt sans-serif; }

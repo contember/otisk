@@ -1,0 +1,11 @@
+/* border_inline_block: border on an inline-block. Unlike plain
+   inline, inline-block contributes border width AND border height
+   to the line-box (the inline-block is an atomic inline-level box —
+   CSS 2.1 §9.2.4). A separate code path from border_inline. */
+body { font-size: 12pt; }
+.chip {
+  display: inline-block;
+  border: 2pt solid #406080;
+  padding: 2pt 6pt;
+  background-color: #f0f4f8;
+}

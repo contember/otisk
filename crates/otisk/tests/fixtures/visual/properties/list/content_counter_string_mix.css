@@ -1,0 +1,7 @@
+/* content_counter_string_mix: a `content:` value mixing leading string,
+   `counter(fig)`, and a trailing string into one generated run
+   ("Figure 1 - "). Pins multi-item content list assembly with a
+   counter token between two string tokens. */
+body { font-size: 13pt; counter-reset: fig; }
+.fig { counter-increment: fig; margin: 0 0 5pt 0; }
+.fig::before { content: "Figure " counter(fig) " \2014 "; color: rgb(0, 102, 204); }

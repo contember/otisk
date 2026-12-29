@@ -1,0 +1,4 @@
+/* text_decoration_overline: `text-decoration: overline` on an inline
+   span. Pins the overline stroke placement above the ascenders. */
+body { font-size: 14pt; }
+.o { text-decoration: overline; }

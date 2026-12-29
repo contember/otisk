@@ -1,0 +1,35 @@
+/* color_mix_cmyk — Issue 99 (CSS Color 5 §17 `color-mix()` end-to-end).
+ *
+ * Exercises the typed-`Color` end-to-end paths for `color-mix()`:
+ *
+ *   * `color-mix(in cmyk, cmyk(0,1,0,0) 50%, cmyk(1,0,0,0) 50%)` — two
+ *     Managed CMYK args, mix in the configured CMYK output profile.
+ *     Under `OutputIntent::Fogra39` the mid-point lands as literal
+ *     `0.5 0.5 0 0 k` in the content stream (the four components are
+ *     half of each arg per component, both `y` and `k` are 0).
+ *   * `color-mix(in device-cmyk, device-cmyk(0,1,0,0) 50%,
+ *     device-cmyk(1,0,0,0) 50%)` — Device CMYK mix; bytes pass through
+ *     verbatim under any intent. The mid-point lands as literal
+ *     `0.5 0.5 0 0 k`.
+ *   * `color-mix(in srgb, cmyk(0,1,1,0) 50%, rgb(0,0,255) 50%)` —
+ *     ICC convert the CMYK arg to sRGB via FOGRA39 first, then mix.
+ *     The result is `Color::Rgb` (the parent class). We only pin the
+ *     shape — the conversion is profile-dependent.
+ *   * Parent `color: cmyk(0.5, 0.5, 0.5, 0)`, child `border: 2pt solid
+ *     currentColor` — the border fragment must carry `Color::Cmyk
+ *     { Managed }` (the spec's second headline acceptance bullet). The
+ *     stroke operator emits `0.5 0.5 0.5 0 K` verbatim under FOGRA39.
+ *
+ * The matching integration assertion in `tests/color_mix_cmyk.rs`
+ * byte-greps the rendered PDF for the literal CMYK operands.
+ */
+
+body { font-size: 12pt; }
+p { width: 60pt; height: 12pt; margin-bottom: 6pt; }
+div { width: 60pt; height: 12pt; margin-bottom: 6pt; }
+
+.mix-cmyk    { color: color-mix(in cmyk, cmyk(0, 1, 0, 0) 50%, cmyk(1, 0, 0, 0) 50%); }
+.mix-device  { color: color-mix(in device-cmyk, device-cmyk(0, 1, 0, 0) 50%, device-cmyk(1, 0, 0, 0) 50%); }
+.mix-srgb    { color: color-mix(in srgb, cmyk(0, 1, 1, 0) 50%, rgb(0, 0, 255) 50%); }
+.mix-current { color: cmyk(0.5, 0.5, 0.5, 0); border: 2pt solid currentColor; }
+.bg-mix      { background-color: color-mix(in cmyk, cmyk(0, 0, 1, 0) 50%, cmyk(0, 0, 0, 1) 50%); }

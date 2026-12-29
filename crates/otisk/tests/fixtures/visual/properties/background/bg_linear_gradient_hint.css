@@ -1,0 +1,6 @@
+/* Issue 439 — color-stop list with an interpolation hint between two
+   stops (`red 0%, 30%, blue 100%`). The engine consumes the hint and
+   ramps between the explicit-position neighbours. */
+.box { width: 240pt; height: 120pt;
+  background-image: linear-gradient(to right, #e23b3b 0%, 30%, #2e5bd8 100%);
+  color: #fff; font: 14pt sans-serif; }

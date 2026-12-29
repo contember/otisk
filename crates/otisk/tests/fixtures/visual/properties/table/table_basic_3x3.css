@@ -1,0 +1,6 @@
+/* table / block context — minimal 3×3 grid. Pins the auto column-sizing
+   + row-stacking baseline: three equal-content columns, three rows, a
+   visible 1pt border per cell so every cell box edge is checkable. */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+td { border: 1pt solid #333; padding: 4pt; }

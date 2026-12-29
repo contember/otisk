@@ -1,0 +1,8 @@
+/* text_align_right: `text-align: right` on a wrapped block. Pins the
+   line-box right-alignment path (each line flush right, left ragged).
+   Distinct from the existing `text_align_justify` fixture. */
+body { font-size: 12pt; }
+p {
+  width: 300pt;
+  text-align: right;
+}

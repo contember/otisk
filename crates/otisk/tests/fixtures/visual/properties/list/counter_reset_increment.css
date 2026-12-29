@@ -1,0 +1,7 @@
+/* counter_reset_increment: `counter-reset` on the container plus
+   `counter-increment` on each step, surfaced via `counter(step)` in a
+   ::before. Pins the reset/increment resolver + decimal counter(). */
+body { font-size: 13pt; }
+.list { counter-reset: step; }
+.step { counter-increment: step; margin: 0 0 6pt 0; }
+.step::before { content: "Step " counter(step) ": "; color: rgb(0, 102, 204); }

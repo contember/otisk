@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<html>
+  <head><title>svg_gradient_cmyk</title></head>
+  <body>
+    <h1>SVG gradient with device-cmyk() stops (Issue 389)</h1>
+    <p>Below: an inline SVG whose linear gradient declares
+       <code>stop-color="device-cmyk(...)"</code> stops. usvg cannot parse the
+       CMYK values and would drop them to SVG-initial black — collapsing the
+       whole gradient to a flat black fill. Issue 389 pre-processes the stop
+       declarations and substitutes the sRGB approximation of each CMYK colour,
+       so the band renders as a real cyan&rarr;magenta&rarr;yellow colour ramp.</p>
+    <svg width="300" height="80" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="device-cmyk(1 0 0 0)"/>
+          <stop offset="0.5" stop-color="device-cmyk(0 1 0 0)"/>
+          <stop offset="1" stop-color="device-cmyk(0 0 1 0)"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="300" height="80" fill="url(#brand)"/>
+    </svg>
+    <p>The band must NOT be black: a correct render shows cyan on the left,
+       magenta in the middle, and yellow on the right.</p>
+  </body>
+</html>

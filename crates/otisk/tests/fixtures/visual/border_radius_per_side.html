@@ -1,0 +1,14 @@
+<!-- visual-regression: text-extraction-oracle: skip — the fixture is a single empty bordered div; there is no body text to round-trip through pdftotext. -->
+<!DOCTYPE html>
+<html>
+  <head><title>border_radius_per_side</title></head>
+  <body>
+    <!-- Issue 395 — per-side rounded borders. A rounded box mixing a
+         thin red ring with a thick blue bottom edge must paint the
+         bottom edge blue + 4pt while the other three sides stay red +
+         2pt, the shared corners transitioning between the two at the
+         45° bisector. Pre-395 the rounded path collapsed every side to
+         the first visible edge (all red 2pt). -->
+    <div class="mixed"></div>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- visual-regression: text-extraction-oracle: skip — same reason as
+     `czech_pretty_inline`: the oracle's expected-word extractor reads the
+     source bytes without UTF-8 decoding, so every Czech diacritic
+     (měření, přirozeně, ďábelsky, …) mangles into Latin-1 mojibake on the
+     EXPECTED side and can never match the correctly-extracted PDF text.
+     On top of that the auto-hyphenation breaks split source words across
+     lines with an injected U+002D (Issue 330 wraps each in an /ActualText
+     span the oracle's extractor does not read — see the same note on
+     `hyphenated_paragraph`). The Czech text round-trip is pinned at the
+     layout level by the Issue 320 suite in
+     `otisk-layout/src/inline_tests.rs` instead. -->
+<!-- Issue 320 — the composition the roadmap calls out as untested: a
+     Czech book page that runs justification (Issues 6/165), a first-line
+     `text-indent` (Issue 307) and `hyphens: auto` with `lang="cs"`
+     (Issues 44/45) over the Czech keep-rules (Issue 306) all at once.
+
+     The indent narrows line 0's measure, which moves every K-P break,
+     which changes which words become hyphenation candidates, which then
+     has to negotiate with the single-letter-preposition rule that forbids
+     some break points outright. Each paragraph below targets one corner
+     of that negotiation:
+
+       .body        — ordinary prose, mixed sentence lengths, the full
+                      Czech diacritic set (ě š č ř ž ý á í é ú ů ň ť ď)
+                      so subsetting + mark positioning are exercised too.
+       .prepositions — every one of the eight keep-set words
+                      (k s v z o u a i) sits near a natural break.
+       .compound    — two very long Czech compounds that cannot fit the
+                      measure unbroken, so hyphenation is the only way
+                      out.
+       .runt        — short enough that the last line is a runt
+                      candidate, which Issue 306 rule 2 must pull back.
+
+     No engine change ships with this fixture; it is coverage. -->
+<html lang="cs">
+<body>
+  <h1>Sazba českého odstavce</h1>
+
+  <p class="body">Když se o typografii mluví v úzkém sloupci, ukáže se, že
+    sazba není jen otázkou vkusu, ale i přesného měření. Řádek, který končí
+    jednopísmennou předložkou, působí v české knize nepatřičně a čtenář
+    o něj zakopne dřív, než si stačí uvědomit proč. Předložky k, s, v a z se
+    proto vážou k následujícímu slovu nepřerušitelnou mezerou, stejně jako
+    spojky a i. Dělení slov na konci řádku je druhou stranou téže mince:
+    sazba musí najít místo, kde se slovo rozdělí přirozeně, a nikdy nesmí
+    na řádku zůstat méně než dvě písmena. Odstavcová zarážka na prvním
+    řádku zúží míru sazby, a tím posune všechna rozhodnutí o zlomu.</p>
+
+  <p class="prepositions">Vešli jsme v tichu do sálu a v šeru u okna seděl
+    muž s knihou o včelách i o mravencích, a když jsme přišli k němu, zvedl
+    hlavu z knihy a usmál se na nás v tom pološeru.</p>
+
+  <p class="compound">Ten nejnezpravděpodobnostňovávatelnější případ,
+    o kterém se v učebnicích píše, je slovo
+    nejzdemokratizovávatelnějšího, které se do úzkého sloupce nevejde ani
+    omylem.</p>
+
+  <p class="runt">Poslední řádek odstavce nesmí být osamělým útržkem;
+    sazeč to ví a redaktor to ví. I tak.</p>
+</body>
+</html>

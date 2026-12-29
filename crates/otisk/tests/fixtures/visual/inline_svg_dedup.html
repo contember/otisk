@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- The labels live in `<li>` content immediately after a sibling
+     inline `<svg>` box; `pdftotext`'s heuristic chops the line in two
+     around the vector box and reports the labels as not-present. The
+     Issue 266 acceptance is about Form-XObject allocation count, not
+     text-extraction order — the pHash comparator (0/0 against golden)
+     pins visual correctness, the integration test
+     `issue_266_inline_svg_dedup.rs` pins the dedup invariant. -->
+<html>
+  <head><title>inline_svg_dedup</title></head>
+  <body>
+    <h1>Inline &lt;svg&gt; dedup (Issue 266)</h1>
+    <p>Below: a 4-item icon menu. Each <code>&lt;li&gt;</code> contains
+       an identical inline <code>&lt;svg&gt;</code> glyph plus a label.
+       Issue 266 hashes the canonicalised SVG bytes salted with the
+       resolved <code>SvgCascade</code> — all four occurrences dedup to a
+       single PDF Form XObject + four <code>Do</code> invocations.</p>
+    <ul class="menu">
+      <li><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M 2 8 L 6 12 L 14 4" fill="none" stroke="#1e3a8a" stroke-width="2"/></svg> Dashboard</li>
+      <li><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M 2 8 L 6 12 L 14 4" fill="none" stroke="#1e3a8a" stroke-width="2"/></svg> Reports</li>
+      <li><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M 2 8 L 6 12 L 14 4" fill="none" stroke="#1e3a8a" stroke-width="2"/></svg> Settings</li>
+      <li><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M 2 8 L 6 12 L 14 4" fill="none" stroke="#1e3a8a" stroke-width="2"/></svg> Profile</li>
+    </ul>
+    <p>The dedup is content-hash-keyed (SHA-256 over the canonicalised
+       SVG subtree bytes salted with the SvgCascade), so cascade-
+       different inline SVGs are correctly NON-deduped.</p>
+  </body>
+</html>

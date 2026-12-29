@@ -1,0 +1,5 @@
+/* list_style_type_disc: the default `<ul>` marker — a filled disc
+   (U+2022). Pins the bullet branch of `list_marker_text()` and the
+   `outside` hanging-indent reserve for a bullet glyph. */
+body { font-size: 14pt; }
+ul { list-style-type: disc; margin: 0; padding-left: 24pt; }

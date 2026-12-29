@@ -1,0 +1,27 @@
+/* position_absolute_inside_relative: containing-block resolution.
+   The `.pinned` element's nearest positioned ancestor is `.inner`
+   (NOT `.outer`, which is `static`, and NOT the initial containing
+   block) — CSS 2.1 §10.1. The pinned box's top/left therefore
+   resolve to the inner container's padding edge. */
+body { font-size: 12pt; }
+.outer {
+  background-color: #f0f0f0;
+  padding: 12pt;
+  border: 1pt dashed #808080;
+}
+.inner {
+  position: relative;
+  margin-top: 8pt;
+  min-height: 80pt;
+  background-color: #e0e8f0;
+  padding: 8pt;
+  border: 1pt solid #406080;
+}
+.pinned {
+  position: absolute;
+  top: 8pt;
+  left: 8pt;
+  background-color: #ffd0c0;
+  border: 1pt solid #c04040;
+  padding: 2pt 4pt;
+}

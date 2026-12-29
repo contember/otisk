@@ -1,0 +1,8 @@
+/* border-collapse: separate (the initial value) — each cell keeps its
+   own border and the default border-spacing leaves a visible gap
+   between adjacent cell boxes (contrast with `table_collapse`, where
+   shared edges merge into one stroke). 10pt spacing makes the gap
+   unambiguous. */
+body { font-size: 12pt; }
+table { border-collapse: separate; border-spacing: 10pt; }
+td { border: 1pt solid #333; padding: 4pt; }

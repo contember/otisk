@@ -1,0 +1,27 @@
+/* Issue 53 — visual fixture: external + internal `<a href>` links.
+ *
+ * The UA stylesheet sets `a { color: rgb(0, 0, 238); }` already; this
+ * fixture just nudges the size + spacing so the rendered glyphs are
+ * comfortable to scan in the golden image. The link colour stays the
+ * default so a regression in the cascade (UA rule lost / overridden)
+ * would surface as a visible diff against the golden. */
+
+body {
+    font-size: 14pt;
+}
+
+h1 {
+    font-size: 24pt;
+    color: #222;
+}
+
+h2 {
+    font-size: 18pt;
+    color: #222;
+}
+
+p {
+    margin-top: 10pt;
+    margin-bottom: 10pt;
+    color: #333;
+}

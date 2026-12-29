@@ -1,0 +1,37 @@
+/* table_collapse_cmyk — Issue 122 (Phase 6 follow-up to Issues 89 + 98).
+ *
+ * Phase 5 Issue 98 widened `BorderShorthand.color` to typed
+ * [`otisk::style::css::value::Color`] and routed element borders
+ * through `set_stroke_for_intent_color` so author-declared `cmyk(...)`
+ * lands as `K` (uppercase = stroke) under a CMYK output intent. The
+ * collapsed-table emit path (Issue 89's `CollapsedEdge.color: Rgb`)
+ * was out of Issue 98's scope: it collapsed the typed colour via
+ * `.to_rgb_fallback()` at the `resolve_edge` seam, so author-declared
+ * `border: 2pt solid cmyk(0, 0, 0, 1)` on a cell never reached the
+ * CMYK content-stream operator.
+ *
+ * Issue 122 widens `CollapsedEdge.color` to typed `Color` and adds
+ * a variant-keyed dispatch in `emit_collapsed_edge_slot`:
+ * `Color::Rgb` stays on the legacy filled-rectangle path (preserves
+ * the existing `table_collapse` visual-regression golden and every
+ * WASM-parity baseline); `Color::Cmyk` / `Color::Named` /
+ * `Color::Spot` route through a `Fragment::Border` whose visible
+ * edge dispatches the stroke through `set_stroke_for_intent_color`.
+ *
+ * Acceptance: under FOGRA39 the four cell-edge strokes carry the
+ * literal `0 0 0 1 K` (uppercase `K` = stroke) in the inflated
+ * content stream. The matching integration assertion lives in
+ * `tests/issue_122_table_collapse_cmyk.rs`. The output intent is
+ * supplied by the test sibling via `Engine::builder().with_color_profile`;
+ * no `<meta name="output-intent">` declaration is required (the
+ * existing CMYK fixtures `cmyk_border_shadow` + `box_shadow_cmyk_blur`
+ * follow the same convention).
+ */
+body { font-size: 11pt; }
+table.grid {
+  border-collapse: collapse;
+}
+td {
+  border: 2pt solid cmyk(0, 0, 0, 1);
+  padding: 6pt;
+}

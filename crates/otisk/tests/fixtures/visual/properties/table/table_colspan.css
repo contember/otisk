@@ -1,0 +1,6 @@
+/* table-cell colspan — the first cell of row 1 carries `colspan="2"`
+   and stretches across the first two of three columns; row 2 fills all
+   three. Pins horizontal span-slot reservation in isolation. */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+td { border: 1pt solid #333; padding: 4pt; }

@@ -1,0 +1,9 @@
+/* background-origin × block — `border-box` anchors background-position to
+   the border edge, so the top-left no-repeat tile sits in the very
+   corner of the box, UNDER the border (CSS Backgrounds 4 §3.3).
+   Contrast with the content-box sibling, which insets the tile by the
+   padding. */
+.box { width: 220pt; height: 90pt; padding: 20pt; border: 2pt solid #444; box-sizing: border-box;
+  background-color: #f0f0f0; background-image: url("assets/logo.png"); background-repeat: no-repeat;
+  background-size: 28pt 28pt; background-position: left top; background-origin: border-box;
+  color: #999; font: 12pt sans-serif; }

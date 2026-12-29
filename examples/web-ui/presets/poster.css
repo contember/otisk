@@ -1,0 +1,165 @@
+/* Poster — Phase C example #4.
+ *
+ * Wall-mountable A2 poster (16.5in x 23.4in = 420mm x 594mm) with
+ * 5mm bleed + crop marks, a single oversized headline, and a
+ * geometric CSS-art panel that survives without external image
+ * assets.
+ *
+ * Exercises:
+ *   - @page { size: A2; } — the largest paper size in the example
+ *     gallery (4x the A4 surface area). Stress-tests page-geometry
+ *     paths that hard-code A4 assumptions.
+ *   - @page { bleed: 5mm; marks: crop cross; } — wider bleed than
+ *     A4 print work (A2 trim tolerance is looser).
+ *   - cmyk() colour syntax (Issue 71) for press-bound accent values
+ *     — Pantone-185-like red and registration blue declared as
+ *     cmyk(0% 90% 80% 5%) / cmyk(95% 75% 0% 25%).
+ *   - Large headline at 96pt — exercises font hinting + caching at
+ *     a size most documents never reach.
+ *   - Geometric CSS art via stacked div backgrounds (no external
+ *     image asset — the poster is fully self-contained).
+ *   - Flexbox vertical column layout for the four poster bands.
+ *
+ * Differentiation from `letterhead` (Phase B): both share the bleed
+ * + crop-marks surface, but letterhead is A4 correspondence with a
+ * header band and three-column footer. Poster is wall-mount A2 with
+ * one giant headline, one image panel, and minimal copy — the
+ * graphic-design end of the spectrum rather than the office-document
+ * end.
+ *
+ * Cross-ref: docs/tutorial.md §3 (page geometry — non-A4 sizes),
+ * §5 (CMYK + output intent — cmyk() syntax surface).
+ */
+
+@page {
+  size: A2;
+  margin: 0;
+  bleed: 5mm;
+  marks: crop cross;
+}
+
+body {
+  font-family: sans-serif;
+  font-size: 14pt;
+  color: #111;
+  margin: 0;
+  /* Off-white paper colour extending to the bleed area. */
+  background-color: rgb(255, 253, 247);
+  /* Negative margin pulls the body background into the bleed edge
+   * so the cream paper colour survives the trim guillotine. */
+  margin: -5mm;
+  padding: 5mm;
+}
+
+.poster {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Bands ---- */
+
+.poster-band {
+  padding: 16mm 22mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.poster-top {
+  background-color: cmyk(95% 75% 0% 25%);
+  color: white;
+}
+
+.poster-bottom {
+  background-color: cmyk(0% 90% 80% 5%);
+  color: white;
+  margin-top: auto;
+}
+
+.poster-kicker {
+  font-size: 16pt;
+  font-weight: bold;
+  letter-spacing: 4pt;
+  text-transform: uppercase;
+}
+
+.poster-cta {
+  font-size: 18pt;
+  font-weight: bold;
+  letter-spacing: 1pt;
+}
+
+/* ---- Art panel ---- */
+
+.poster-art {
+  position: relative;
+  height: 240mm;
+  background-color: cmyk(95% 75% 0% 25%);
+  overflow: hidden;
+}
+
+.art-sky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 65%;
+  background-color: cmyk(95% 75% 0% 25%);
+}
+
+.art-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 32%;
+  height: 6mm;
+  background-color: rgb(36, 33, 29);
+}
+
+.art-coach {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 26%;
+  height: 32mm;
+  background-color: rgb(36, 33, 29);
+  border-top-left-radius: 6mm;
+  border-top-right-radius: 6mm;
+}
+
+.art-headlight {
+  position: absolute;
+  right: 18%;
+  bottom: 30%;
+  width: 14mm;
+  height: 14mm;
+  background-color: rgb(255, 253, 240);
+  border-radius: 50%;
+}
+
+/* ---- Body copy ---- */
+
+.poster-body {
+  padding: 18mm 22mm;
+  background-color: rgb(255, 253, 247);
+  color: rgb(36, 33, 29);
+}
+
+.poster-title {
+  font-size: 96pt;
+  line-height: 0.92;
+  font-weight: bold;
+  margin: 0 0 14pt 0;
+  letter-spacing: -2pt;
+  color: cmyk(95% 75% 0% 25%);
+}
+
+.poster-sub {
+  font-size: 22pt;
+  line-height: 1.35;
+  color: rgb(60, 55, 49);
+  margin: 0;
+  font-weight: normal;
+}

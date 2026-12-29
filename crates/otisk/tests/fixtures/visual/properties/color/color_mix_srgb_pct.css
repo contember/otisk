@@ -1,0 +1,4 @@
+/* color_mix_srgb_pct: weighted `color-mix(in srgb, red 25%, blue)` —
+   25% red / 75% blue (CSS Color 5 §17). Pins per-arg percentage
+   weighting in sRGB. */
+.panel { width: 240pt; height: 48pt; background-color: color-mix(in srgb, red 25%, blue); color: white; font: 14pt sans-serif; padding: 8pt; }

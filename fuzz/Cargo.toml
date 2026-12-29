@@ -1,0 +1,94 @@
+# Cargo-fuzz workspace for the otisk parsers (SPECIFICATION.md §9.10,
+# coverage-guided fuzzing). This crate is **intentionally outside the
+# top-level workspace** because libfuzzer-sys uses `unsafe` internally (required
+# by the libFuzzer C runtime) and the workspace `[workspace.lints.rust]
+# unsafe_code = "deny"` would otherwise fail the build. The repo root's
+# `Cargo.toml` adds `fuzz` to `[workspace.exclude]` to make the separation
+# explicit.
+#
+# Build / run requires nightly:
+#
+#     cargo install cargo-fuzz
+#     cd fuzz
+#     cargo +nightly fuzz run html_parser -- -runs=10000
+#
+# See `fuzz/README.md` for the full procedure.
+
+[package]
+name = "otisk-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+# Standard cargo-fuzz harness: the `fuzz_target!` macro plus the libFuzzer
+# C runtime glue. 0.4 is the current crates.io line.
+libfuzzer-sys = "0.4"
+
+# The fuzz subjects:
+#
+# - `otisk`: `otisk::dom::parse_html`, `otisk::style::parse_stylesheet` and
+#   the other parsers it re-exports.
+# - `otisk-pdfsrc`: fuzzed directly rather than through `otisk`, because
+#   `place()` (where most of its attack surface is) is not reachable from the
+#   engine's public API without a whole render.
+# - `ttf-parser`: the same 0.25 line the engine uses, so the fuzzer exercises
+#   the version we ship.
+otisk = { path = "../crates/otisk" }
+otisk-pdfsrc = { path = "../crates/otisk-pdfsrc" }
+ttf-parser = "0.25"
+
+# Each fuzz target is its own bin; `cargo fuzz run <name>` takes the bin
+# name, which matches the `fuzz_targets/<name>.rs` file name.
+[[bin]]
+name = "html_parser"
+path = "fuzz_targets/html_parser.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "css_parser"
+path = "fuzz_targets/css_parser.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "font_parser"
+path = "fuzz_targets/font_parser.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "image_icc"
+path = "fuzz_targets/image_icc.rs"
+test = false
+doc = false
+bench = false
+
+# The WOFF2 container decoder. Distinct from `font_parser`:
+# that one fuzzes `ttf-parser` on sfnt bytes, this one fuzzes the
+# engine's own `otisk_text::woff2` on container bytes, where every
+# offset is derived from a length the input chose.
+[[bin]]
+name = "woff2_decode"
+path = "fuzz_targets/woff2_decode.rs"
+test = false
+doc = false
+bench = false
+
+# The source-PDF reader behind `<img src="logo.pdf">`: the engine's own
+# parser end to end, fed bytes from wherever an `<img src>` points. Drives `place` as well as
+# `parse`: the box arithmetic, the filter chain, the content tokeniser and
+# the resource-graph walk are all behind it.
+[[bin]]
+name = "pdfsrc_place"
+path = "fuzz_targets/pdfsrc_place.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,4 @@
+/* currentcolor_border: `border-color: currentColor` resolves to the
+   element's cascaded `color` (CSS Color 4 §4.4 / Issue 99). The 3pt
+   border and the text share the one red. */
+.box { color: rgb(180, 30, 30); border: 3pt solid currentColor; width: 220pt; padding: 12pt; font: 14pt sans-serif; }

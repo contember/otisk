@@ -1,0 +1,9 @@
+/* border_shorthand: `border: <width> <style> <color>` shorthand on
+   a block element. Locks parsing of the three-value shorthand and
+   the all-sides uniform emit path. */
+body { font-size: 12pt; }
+.box {
+  border: 3pt solid #406080;
+  padding: 8pt;
+  background-color: #f0f4f8;
+}

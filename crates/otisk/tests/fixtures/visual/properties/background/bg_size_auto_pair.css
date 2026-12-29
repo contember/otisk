@@ -1,0 +1,6 @@
+/* background-size × block — `<length> auto`. The width pins to 40pt and
+   the height resolves to the value that preserves the photo's intrinsic
+   2:1 aspect ratio (→ 20pt), per CSS Backgrounds 3 §3.9. no-repeat,
+   top-left, over the 32×16 JPEG. */
+.box { width: 200pt; height: 100pt; background-color: #e8e8e8; color: #888; font: 12pt sans-serif;
+  background-image: url("assets/photo.jpg"); background-repeat: no-repeat; background-size: 40pt auto; }

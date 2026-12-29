@@ -1,0 +1,5 @@
+/* letter_spacing_negative: a negative `letter-spacing` (-1pt) tightens
+   inter-letter advance. Pins the negative-tracking path that the
+   existing positive-tracking `letter_spacing` fixture does not cover. */
+body { font-size: 18pt; }
+p { letter-spacing: -1pt; }

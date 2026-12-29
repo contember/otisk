@@ -1,0 +1,4 @@
+/* content balancing across 2 tracks with uneven source paragraphs — one
+ * long paragraph plus short ones still balance to near-equal heights. */
+.cols { column-count: 2; column-gap: 16pt; }
+p { font-size: 10pt; margin: 0 0 5pt 0; }

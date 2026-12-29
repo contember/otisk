@@ -1,0 +1,15 @@
+/* table_cell_valign: Issue 370 — CSS 2.1 §17.5.3 cell vertical-align.
+   A tall first cell drives the row height; siblings exercise
+   top / middle / bottom and the default baseline alignment. Row 2
+   pins the baseline default with mixed first-line font sizes. */
+body { font-size: 12pt; }
+h1 { margin-top: 0; margin-bottom: 12pt; }
+table.va { border-spacing: 0; width: 480pt; table-layout: fixed; }
+td { border: 1pt solid #888; padding: 2pt; }
+td.tall .box { height: 120pt; background: #eef; }
+td.top { vertical-align: top; }
+td.middle { vertical-align: middle; }
+td.bottom { vertical-align: bottom; }
+td.base { vertical-align: baseline; }
+td.big { font-size: 32pt; }
+td.small { font-size: 12pt; }

@@ -1,0 +1,17 @@
+/* width_percentage: `width: 50%` resolves against the containing
+   block's content width (CSS 2.1 §10.2). The outer container has a
+   fixed width so the percentage resolves to a deterministic length.
+   Exercises the percentage-resolution branch of the width pass. */
+body { font-size: 12pt; }
+.outer {
+  width: 300pt;
+  background-color: #f0f0f0;
+  border: 1pt solid #808080;
+  padding: 8pt;
+}
+.inner {
+  width: 50%;
+  background-color: #fff0c0;
+  border: 1pt solid #c08020;
+  padding: 4pt;
+}

@@ -1,0 +1,6 @@
+/* background-repeat × block — the 2-value per-axis form `space repeat`
+   (Issue 387): X axis spaces whole tiles with distributed gaps, Y axis
+   tiles edge-to-edge. A genuinely mixed pair with no legacy
+   single-keyword name, so it surfaces through the per-axis carrier. */
+.box { width: 200pt; height: 100pt; background-color: #eee; color: #999; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-size: 28pt 28pt; background-repeat: space repeat; }

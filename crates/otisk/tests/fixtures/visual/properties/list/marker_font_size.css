@@ -1,0 +1,6 @@
+/* marker_font_size: `::marker { font-size }` enlarges the bullet; the
+   hang reserve scales with the marker's own font-size (apply_list_marker
+   sizes the negative text-indent off marker_style.font_size). */
+body { font-size: 12pt; }
+ul { margin: 0; padding-left: 28pt; }
+li::marker { font-size: 24pt; }

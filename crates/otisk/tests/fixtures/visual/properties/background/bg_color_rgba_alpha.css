@@ -1,0 +1,7 @@
+/* background-color × block — rgba() alpha lowers to an ExtGState `/ca`
+   (Issue 275): the half-opaque blue panel composites over the solid
+   orange backdrop, so the overlap reads as a muted blue-grey rather
+   than pure blue. Distinct from the color/ batch's rgba_legacy_alpha
+   (text panel) — here the alpha is on a nested block background. */
+.backdrop { background-color: #ff7a00; width: 240pt; height: 120pt; padding: 20pt; box-sizing: border-box; }
+.panel { width: 100%; height: 100%; background-color: rgba(20, 80, 220, 0.5); color: #fff; font: 13pt sans-serif; }

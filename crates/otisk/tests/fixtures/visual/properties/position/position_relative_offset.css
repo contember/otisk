@@ -1,0 +1,13 @@
+/* position_relative_offset: `position: relative` + top/left shifts
+   the paint position WITHOUT removing the box from in-flow. The
+   following sibling sits where the un-shifted box was, not where
+   the shifted box paints (CSS 2.1 §9.4.3). */
+body { font-size: 12pt; }
+.shifted {
+  position: relative;
+  top: 8pt;
+  left: 24pt;
+  background-color: #fff0c0;
+  border: 1pt solid #c08020;
+  padding: 4pt;
+}

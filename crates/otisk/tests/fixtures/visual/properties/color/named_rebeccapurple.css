@@ -1,0 +1,12 @@
+/* named_rebeccapurple: a CSS Color 4 <named-color> keyword as a
+   `background-color`. Locks the named-colour table lookup
+   (cssparser `parse_named_color`) → sRGB fill. rebeccapurple =
+   #663399 = rgb(102, 51, 153). White text keeps the label legible. */
+.panel {
+  width: 220pt;
+  height: 48pt;
+  background-color: rebeccapurple;
+  color: white;
+  font: 14pt sans-serif;
+  padding: 8pt;
+}

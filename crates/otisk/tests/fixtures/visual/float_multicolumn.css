@@ -1,0 +1,19 @@
+/* float_multicolumn: Issue 110 (closes 93.B) — a `float: left`
+   inside a `column-count: 2` container. The float lives in
+   column 0 and only column 0's lines narrow around it; column 1's
+   lines paint at the column's natural origin, unaffected by the
+   float. */
+body { font-size: 10pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+.cols {
+  column-count: 2;
+  column-gap: 24pt;
+}
+.logo {
+  float: left;
+  width: 40pt;
+  height: 40pt;
+  background-color: #c8e0ff;
+  margin-right: 6pt;
+}
+p { margin-top: 0; margin-bottom: 6pt; }

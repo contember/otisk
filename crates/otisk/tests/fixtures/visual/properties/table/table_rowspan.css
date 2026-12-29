@@ -1,0 +1,7 @@
+/* table-cell rowspan — a single `rowspan="2"` cell occupies both rows
+   of column 1 while column 2 stacks two ordinary cells beside it. Pins
+   the row-span grid-slot reservation in isolation (combined span is
+   covered by `table_spanning`). */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+td { border: 1pt solid #333; padding: 4pt; }

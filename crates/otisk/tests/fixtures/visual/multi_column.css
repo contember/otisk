@@ -1,0 +1,27 @@
+/* Issue 37 — multi-column layout fixture.
+ *
+ * Exercises the column-count + column-gap path end-to-end: a single
+ * A4 page where the body's `<div class="cols">` lays out four short
+ * paragraphs into two equal-width columns with a 24-pt inter-column
+ * gap.
+ *
+ * Margins are the engine default (25 mm uniform); page size is the
+ * default A4 portrait.
+ */
+
+h1 {
+  font-size: 24pt;
+  color: #cc0000;
+  margin-bottom: 8pt;
+}
+
+.cols {
+  column-count: 2;
+  column-gap: 24px;
+}
+
+p {
+  font-size: 12pt;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}

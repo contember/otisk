@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<html>
+  <head>
+    <title>table_row_overflow_clip_next_page</title>
+    <link rel="stylesheet" href="table_row_overflow_clip_next_page.css">
+  </head>
+  <body>
+    <div class="spacer">Spacer leaving too little room on page 1 for the
+      tall row below.</div>
+    <table>
+      <tbody>
+        <tr class="keep"><td class="clip"><div class="inner">Tall
+          clipped cell content that overflows the fixed cell height; the
+          row moves whole to page 2 and the overflow is clipped
+          there.</div></td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>

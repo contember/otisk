@@ -1,0 +1,12 @@
+<!-- visual-regression: text-extraction-oracle: skip — `&amp;` HTML entity in the `<h1>` decodes to `&` for the renderer but the source-text tokeniser sees the raw entity and emits `amp` as a word that has no PDF round-trip. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>border_radius</title></head>
+  <body>
+    <h1>Borders &amp; border-radius</h1>
+    <div class="rounded">Rounded 8pt</div>
+    <div class="per-corner">Per-corner 4 / 8 / 16 / 24 pt</div>
+    <div class="pill">Pill (large radius)</div>
+  </body>
+</html>

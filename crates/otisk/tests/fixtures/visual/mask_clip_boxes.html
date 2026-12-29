@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>mask_clip_boxes</title></head>
+  <body>
+    <h1>mask-clip and mask-origin (Issue 234)</h1>
+    <p>The same black-to-white ramp masks every bar below. Only the boxes
+      change: mask-origin decides where the ramp is laid out, mask-clip
+      decides where the result may paint.</p>
+
+    <p class="cap">mask-clip: border-box &mdash; the initial value. The
+      ramp runs across the whole 150&nbsp;pt bar.</p>
+    <div class="bar clip-border"></div>
+
+    <p class="cap">mask-clip: content-box &mdash; the painting area
+      shrinks inside the 24&nbsp;pt padding. The ramp is unchanged, so the
+      visible ends are mid-grey.</p>
+    <div class="bar clip-content"></div>
+
+    <p class="cap">mask-origin: content-box &mdash; the positioning area
+      shrinks instead. Same span as the row above, but the ramp is
+      squeezed into it and reaches both its ends.</p>
+    <div class="bar origin-content"></div>
+
+    <p class="cap">mask-clip: no-clip &mdash; no box bounds the painting,
+      so the 300&nbsp;pt child hanging outside this 150&nbsp;pt host stays
+      masked rather than cut. Chrome clips it at the border box; see the
+      note in the CSS.</p>
+    <div class="host"><div class="kid"></div></div>
+  </body>
+</html>

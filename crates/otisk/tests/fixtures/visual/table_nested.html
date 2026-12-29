@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>table_nested</title></head>
+  <body>
+    <h1>Nested tables render (Issue 350)</h1>
+
+    <!-- A: the audit's probe 1a — a width:100% table inside a 150pt
+         outer table's cell. Pre-350 the host cell painted h=0.00 and
+         the inner cells + text were absent entirely (zero taffy leaf
+         + no Table arm in the cell-subtree painter). -->
+    <table class="t-outer">
+      <tr><td class="oc">
+        <table class="t-inner">
+          <tr><td class="ia">aaa</td><td class="ib">bbb</td></tr>
+        </table>
+      </td></tr>
+    </table>
+    <p>Paragraph after probe A — clears the outer table.</p>
+
+    <!-- B: depth-2 nesting (table in table in table). Each level
+         insets by its host cell's 4pt padding; the innermost text
+         must paint and no level may collapse or run away. -->
+    <table class="l0">
+      <tr><td class="c0">
+        <table class="l1">
+          <tr><td class="c1">
+            <table class="l2"><tr><td class="c2">deep</td></tr></table>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+    <p>Paragraph after probe B.</p>
+
+    <!-- C: a nested table WITH a caption (Issue 340 interaction):
+         the caption's background + glyphs paint and the body row
+         stacks below it. -->
+    <table class="t-cap-outer">
+      <tr><td class="cc">
+        <table class="t-cap-inner">
+          <caption>Inner caption</caption>
+          <tr><td class="cbody">body</td></tr>
+        </table>
+      </td></tr>
+    </table>
+
+    <!-- D: outer row growth — a 3-row nested table makes the host
+         row (and the peach sibling cell sharing it) three text lines
+         tall; the closing paragraph clears the whole table. -->
+    <table class="t-grow">
+      <tr>
+        <td class="gc">
+          <table class="t-rows">
+            <tr><td class="gr">r1</td></tr>
+            <tr><td class="gr">r2</td></tr>
+            <tr><td class="gr">r3</td></tr>
+          </table>
+        </td>
+        <td class="gs">side</td>
+      </tr>
+    </table>
+    <p class="last">Closing paragraph below the growth probe.</p>
+  </body>
+</html>

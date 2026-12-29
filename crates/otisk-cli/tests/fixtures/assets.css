@@ -1,0 +1,22 @@
+/* Issue 454 — the reproduction shape: a brand face pulled in over
+ * @font-face plus an <img>, both resolved relative to --font-dir /
+ * --asset-dir. Rendered WITHOUT that flag the engine has no resolver:
+ * the face falls back to the bundled default (W0004) and the image is
+ * dropped (W0011). Both must be reported on stderr. */
+@font-face {
+  font-family: "Issue454 Brand Face";
+  font-style: normal;
+  font-weight: 400;
+  src: url("brand.ttf") format("truetype");
+}
+
+body {
+  font-family: "Issue454 Brand Face";
+  font-size: 12pt;
+}
+
+img {
+  display: block;
+  width: 20mm;
+  height: 20mm;
+}

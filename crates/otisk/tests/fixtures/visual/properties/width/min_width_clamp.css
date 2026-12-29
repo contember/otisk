@@ -1,0 +1,11 @@
+/* min_width_clamp: `min-width` is a floor applied AFTER `width`
+   (CSS 2.1 §10.4). A specified `width: 100pt` is below `min-width:
+   250pt`, so the used width is clamped UP to 250pt. Locks the
+   min-over-width precedence. */
+body { font-size: 12pt; }
+.box {
+  width: 100pt;
+  min-width: 250pt;
+  background-color: #e0e0ff;
+  border: 1pt solid #4040c0;
+}

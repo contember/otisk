@@ -1,0 +1,10 @@
+/* margin_collapse_parent_child: a block's `margin-top` collapses with
+   its first in-flow child's `margin-top` when no border/padding/clearance
+   separates them (CSS 2.1 §8.3.1). The parent has NO top border/padding,
+   so the child's 36pt top margin surfaces as the PARENT's top margin —
+   the parent's background therefore starts 36pt below the spacer, with
+   no extra gap inside the parent above the child. */
+body { font-size: 12pt; margin: 0; }
+.spacer { background-color: #eee; }
+.parent { background-color: #d0ffd0; }
+.child { margin-top: 36pt; background-color: #b0e0b0; }

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>table_shrink_contexts</title></head>
+  <body>
+    <h1>Auto table layout in shrink-to-fit contexts (Issue 349)</h1>
+
+    <!-- A: width:100% table inside a 150pt float. Pre-349 the table
+         resolved against the PAGE content width (453.54pt — 3×
+         overflow painting over the wrapping paragraph); the cells now
+         sum to the float's 150pt content width. -->
+    <div class="fl-fixed">
+      <table class="t-percent">
+        <tr><td class="ca">aaa</td><td class="cb">bbb</td></tr>
+      </table>
+    </div>
+    <p>Paragraph wrapping beside the fixed-width float. The two table
+       cells split the float's 150pt; this text starts at the float's
+       right edge and never collides with the green cell.</p>
+
+    <!-- B: width:auto float shrink-to-fit around a 60pt table
+         (CSS 2.1 §10.3.5). Pre-349 the float pre-measure was
+         inline-only, so the float kept taffy's full strip width and
+         pushed this paragraph below itself. -->
+    <div class="clr"></div>
+    <div class="fl-auto">
+      <table class="t-fixed">
+        <tr><td class="cc">x</td></tr>
+      </table>
+    </div>
+    <p>Paragraph wrapping beside the auto-width float: the grey float
+       box hugs the 60pt table and this text flows at its right edge.</p>
+
+    <!-- C: host column with a nested table no longer balloons. This
+         pins the OUTER geometry: a tiny blue host cell beside the
+         peach sibling cell instead of a ~441pt blow-up. Since Issue
+         350 the inner table's content ("x") also paints inside the
+         host cell (pre-350 the cell rendered empty — the golden was
+         regenerated for that change alone). -->
+    <div class="clr"></div>
+    <table class="t-host">
+      <tr>
+        <td class="oc"><table class="t-inner"><tr><td>x</td></tr></table></td>
+        <td class="od">yy</td>
+      </tr>
+    </table>
+    <p class="last">Closing paragraph below the host table.</p>
+  </body>
+</html>

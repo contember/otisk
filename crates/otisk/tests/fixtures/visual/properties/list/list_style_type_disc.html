@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: the synthetic bullet marker (U+2022 + EN SPACE) is
+     generated content with no source text node, so the extraction
+     oracle has nothing to anchor on; the visual golden + Chrome
+     cross-check are the gate. -->
+<html>
+  <head>
+    <title>list_style_type_disc</title>
+    <link rel="stylesheet" href="list_style_type_disc.css">
+  </head>
+  <body>
+    <ul>
+      <li>First bullet item</li>
+      <li>Second bullet item</li>
+      <li>Third bullet item</li>
+    </ul>
+  </body>
+</html>

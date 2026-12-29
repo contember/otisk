@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="960" viewBox="-700 -480 1400 960">
+  <g fill="none" stroke-width="5">
+    <g stroke="#19c3e6">
+      <ellipse rx="640" ry="150"/>
+      <ellipse rx="600" ry="190" transform="rotate(12)"/>
+      <ellipse rx="560" ry="230" transform="rotate(24)"/>
+      <ellipse rx="520" ry="270" transform="rotate(36)"/>
+      <ellipse rx="480" ry="310" transform="rotate(48)"/>
+    </g>
+    <g stroke="#e91e8c">
+      <ellipse rx="640" ry="150" transform="translate(14 10) rotate(-6)"/>
+      <ellipse rx="600" ry="190" transform="translate(14 10) rotate(-18)"/>
+      <ellipse rx="560" ry="230" transform="translate(14 10) rotate(-30)"/>
+      <ellipse rx="520" ry="270" transform="translate(14 10) rotate(-42)"/>
+      <ellipse rx="480" ry="310" transform="translate(14 10) rotate(-54)"/>
+    </g>
+    <g stroke="#ffd21f" stroke-width="3">
+      <ellipse rx="430" ry="90" transform="rotate(3)"/>
+      <ellipse rx="400" ry="120" transform="rotate(20)"/>
+      <ellipse rx="400" ry="120" transform="rotate(-20)"/>
+    </g>
+  </g>
+  <circle r="150" fill="#0b0b0f"/>
+  <circle r="150" fill="none" stroke="#ffffff" stroke-width="6"/>
+  <circle cx="-34" cy="0" r="58" fill="#19c3e6"/>
+  <circle cx="34" cy="0" r="58" fill="#e91e8c" fill-opacity="0.85"/>
+</svg>

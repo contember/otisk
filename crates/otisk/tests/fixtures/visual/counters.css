@@ -1,0 +1,25 @@
+/* Issue 48 — counters fixture. Exercises:
+ *   counter-reset + counter-increment in the cascade,
+ *   counter() with the implicit decimal style,
+ *   counter(..., upper-roman) for the explicit-style dispatch,
+ *   nested counter-reset scope (subsection restarts per h1).
+ */
+
+body { color: black; font-size: 12pt; counter-reset: chapter; }
+
+h1 {
+    font-size: 18pt;
+    margin: 12pt 0 6pt 0;
+    counter-increment: chapter;
+    counter-reset: subsection;
+}
+h1::before { content: "Chapter " counter(chapter, upper-roman) ": "; color: rgb(204, 0, 0); }
+
+h2 {
+    font-size: 14pt;
+    margin: 6pt 0 4pt 0;
+    counter-increment: subsection;
+}
+h2::before { content: counter(chapter, upper-roman) "." counter(subsection) " "; color: rgb(0, 102, 204); }
+
+p { margin: 0 0 6pt 0; }

@@ -1,0 +1,13 @@
+/* svg_gradient_cmyk: Issue 389 — an inline <svg> linear gradient whose
+   stops declare device-cmyk() colours. usvg drops the unparseable CMYK
+   stop-color to SVG-initial black, collapsing the gradient to a flat
+   black fill. The engine pre-processes the stop declarations
+   (otisk_svg::cmyk_recovery::approximate_gradient_stops) and substitutes
+   the sRGB approximation of each declared CMYK colour BEFORE usvg sees
+   the bytes, so the band renders as a real colour ramp. The golden pins
+   the not-black result. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+svg { display: block; margin-top: 4pt; margin-bottom: 8pt; }
+code { font-family: monospace; }

@@ -1,0 +1,17 @@
+/* border_radius_per_side: Issue 395 — per-side rounded borders. The box
+   declares a uniform 2pt solid red ring, then overrides the bottom edge
+   to 4pt solid blue, with an 8pt border-radius on every corner. The
+   rounded path must stroke each side independently: red 2pt on
+   top/left/right, blue 4pt on the bottom, with the corners transitioning
+   between the two colours at the 45° bisector (CSS Backgrounds 3 §6.2).
+   Exercises the per-side split path in
+   crates/otisk-pdf/src/pdf/content.rs::emit_rounded_border_per_side. */
+body { margin: 0; }
+.mixed {
+  width: 200pt;
+  height: 100pt;
+  margin: 24pt;
+  border: 2pt solid rgb(204, 0, 0);
+  border-bottom: 4pt solid rgb(0, 0, 204);
+  border-radius: 8pt;
+}

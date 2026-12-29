@@ -1,0 +1,15 @@
+/* box_sizing_border_box: with `box-sizing: border-box` the specified
+   `width` is the BORDER-box width (CSS Backgrounds & Box Sizing 3 §4.1):
+   200pt total, with the 10pt padding + 4pt border drawn INSIDE it, so
+   the content box is 172pt. The 200pt `.ruler` above is exactly as wide
+   as the box's outer edge — they line up. (Compare box_sizing_content_box,
+   whose border box is 200 + 28 = 228pt and overshoots the ruler.) */
+body { font-size: 12pt; }
+.ruler { width: 200pt; height: 6pt; background-color: #c0c0c0; margin-bottom: 6pt; }
+.box {
+  box-sizing: border-box;
+  width: 200pt;
+  padding: 10pt;
+  border: 4pt solid #4040c0;
+  background-color: #e0e0ff;
+}

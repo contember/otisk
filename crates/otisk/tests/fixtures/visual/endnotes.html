@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+<head><title>Endnotes (Issue 109)</title></head>
+<body>
+  <h1>Endnotes — flow-into + @endnotes (Issue 109)</h1>
+  <p>This fixture exercises two Phase 5 endnotes features. First, the
+    <code>flow-into: endnotes</code> CSS property reroutes an
+    <code>&lt;aside&gt;</code> out of normal flow into a document-end
+    endnotes section. Three asides on this page each carry a separate
+    endnote body. Second, the top-level <code>@endnotes</code> at-rule
+    styles the section — this fixture declares <code>border-top: 1pt
+    solid black; padding-top: 6pt; font-size: 9pt</code> so the
+    section opens with a thin separator rule + 6pt of padding above
+    the first body line and the bodies render in a smaller
+    auxiliary face.</p>
+  <p>Body content continues here. The aside elements scattered through
+    this paragraph do not interrupt the main flow — their content
+    only appears on the dedicated endnotes page at the end of the
+    document.<aside class="en">First endnote body. Discusses the
+    historical context of footnotes versus endnotes in print
+    typography.</aside> Notice that no inline call glyph is emitted at
+    the source position of the aside (unlike footnotes, which insert a
+    superscript call). Endnotes are typically referenced by author
+    content such as a numbered anchor.<aside class="en">Second
+    endnote body. The dedicated <code>endnote</code> counter is
+    document-scoped and independent of the <code>footnote</code>
+    counter — both start at 1 in the same document.</aside></p>
+  <p>The third endnote follows here.<aside class="en">Third endnote
+    body. Closes Phase 4 deviation 91.C: previously no CSS keyword
+    flipped <code>float: footnote</code> into endnote mode and there
+    was no <code>@endnotes</code> at-rule for declaring a
+    document-end section.</aside> Body resumes after the routing.</p>
+</body>
+</html>

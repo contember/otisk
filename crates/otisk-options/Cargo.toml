@@ -1,0 +1,24 @@
+[package]
+name = "otisk-options"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Engine configuration + error surface for otisk: RenderOptions, ColorProfile, ResourceLimits, PreflightLevel, and the RenderError type. A low-tier crate so the pdf emitter and pipeline can depend on the config types downward."
+
+[dependencies]
+thiserror = "2.0"
+
+otisk-diag = { path = "../otisk-diag" }
+otisk-geom = { path = "../otisk-geom" }
+
+[features]
+# Gates the `RenderOptions::compress_objstm` field + builder. The actual
+# lopdf-backed post-process lives in the pdf emitter; here the feature only
+# toggles the config field. The engine's `compressed-objstm` forwards to it.
+compressed-objstm = []
+
+[lints]
+workspace = true

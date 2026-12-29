@@ -1,0 +1,14 @@
+/* overflow_visible: the initial `overflow: visible` does NOT clip — the
+   child taller than the 80pt host paints in full, spilling past the
+   host's bottom border (CSS Overflow 3 §3). The host's own background
+   stops at 80pt, but the overflowing text lines remain visible below
+   it. Paired with overflow_hidden to pin the clip-vs-spill contrast. */
+body { font-size: 12pt; }
+.host {
+  overflow: visible;
+  height: 80pt;
+  width: 260pt;
+  border: 1pt solid #4040c0;
+  background-color: #f0f0ff;
+}
+.tall {}

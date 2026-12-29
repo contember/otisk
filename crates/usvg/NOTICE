@@ -1,0 +1,9 @@
+Vendored from the usvg 0.47.0 release on crates.io, built from
+github.com/linebender/resvg, directory crates/usvg, at commit
+3a0fdba53ccf2d346b54cc53ba7adf0ee60d0707.
+SHA-256 of the published usvg-0.47.0.crate:
+d46cf96c5f498d36b7a9693bc6a7075c0bb9303189d61b2249b0dc3d309c07de
+Original copyright by the Resvg Authors.
+See LICENSE-APACHE / LICENSE-MIT.
+Local modifications tracked in CHANGELOG-LOCAL.md.
+`scripts/vendored-diff.sh usvg` shows them against the published crate.

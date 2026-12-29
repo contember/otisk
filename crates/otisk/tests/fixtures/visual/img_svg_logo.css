@@ -1,0 +1,11 @@
+/* img_svg_logo: Issue 253 — `<img src="*.svg">` end-to-end. The SVG
+   payload is a small vector logo (paths + solid fills + a circle).
+   svg2pdf::to_chunk produces a Form XObject; the engine splices it via
+   `pdf-writer`'s Chunk::renumber and references it from the page's
+   `/Resources /XObject /IM<idx>` dict — the same surface raster
+   `<img>` uses. Two `<img src="logo.svg">` entries verify URL-keyed
+   dedup (one Form XObject shared by both). */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+img { margin-top: 4pt; margin-bottom: 8pt; }

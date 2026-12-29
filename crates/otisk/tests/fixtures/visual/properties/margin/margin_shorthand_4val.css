@@ -1,0 +1,8 @@
+/* margin_shorthand_4val: T R B L 4-value shorthand. Asymmetric
+   values catch swap bugs (left/right or top/bottom transposed). */
+body { font-size: 12pt; }
+.box {
+  margin: 4pt 16pt 24pt 32pt; /* top right bottom left */
+  background-color: #ffe0e0;
+  border: 1pt solid #c04040;
+}

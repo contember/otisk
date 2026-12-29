@@ -1,0 +1,7 @@
+/* empty-cells: show (the initial value) under border-collapse: separate
+   — empty cells still paint their border + background, so the two empty
+   diagonal cells render full bordered boxes. Contrast with
+   `table_empty_cells_hide`. */
+body { font-size: 12pt; }
+table { border-collapse: separate; border-spacing: 6pt; empty-cells: show; }
+td { border: 1pt solid #333; padding: 6pt; background: #eef; height: 18pt; }

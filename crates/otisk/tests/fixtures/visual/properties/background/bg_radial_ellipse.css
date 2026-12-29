@@ -1,0 +1,7 @@
+/* Issue 440 — radial-gradient with the default `ellipse` ending shape
+   on a non-square box: the gradient stretches to an ellipse matching the
+   box aspect ratio (farthest-corner). The engine emits a circular PDF
+   Type 3 shading scaled on the y axis by ry/rx via the pattern matrix. */
+.box { width: 280pt; height: 140pt;
+  background-image: radial-gradient(ellipse, #f0c020, #1f8f3a);
+  color: #08311c; font: 14pt sans-serif; }

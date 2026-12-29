@@ -1,0 +1,69 @@
+<!-- visual-regression: text-extraction-oracle: skip — `<thead>` / `<tfoot>` cells drop from pdf-extract output (same as table_basic). -->
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+  <head><title>table_thead_tfoot</title></head>
+  <body>
+    <h1>Tables: thead + tfoot repetition</h1>
+    <table>
+      <thead>
+        <tr><th>Row</th><th>Label</th><th>Value</th></tr>
+      </thead>
+      <tfoot>
+        <tr><td>End</td><td>Totals</td><td>—</td></tr>
+      </tfoot>
+      <tbody>
+        <tr><td>1</td><td>row one</td><td>10</td></tr>
+        <tr><td>2</td><td>row two</td><td>20</td></tr>
+        <tr><td>3</td><td>row three</td><td>30</td></tr>
+        <tr><td>4</td><td>row four</td><td>40</td></tr>
+        <tr><td>5</td><td>row five</td><td>50</td></tr>
+        <tr><td>6</td><td>row six</td><td>60</td></tr>
+        <tr><td>7</td><td>row seven</td><td>70</td></tr>
+        <tr><td>8</td><td>row eight</td><td>80</td></tr>
+        <tr><td>9</td><td>row nine</td><td>90</td></tr>
+        <tr><td>10</td><td>row ten</td><td>100</td></tr>
+        <tr><td>11</td><td>row eleven</td><td>110</td></tr>
+        <tr><td>12</td><td>row twelve</td><td>120</td></tr>
+        <tr><td>13</td><td>row thirteen</td><td>130</td></tr>
+        <tr><td>14</td><td>row fourteen</td><td>140</td></tr>
+        <tr><td>15</td><td>row fifteen</td><td>150</td></tr>
+        <tr><td>16</td><td>row sixteen</td><td>160</td></tr>
+        <tr><td>17</td><td>row seventeen</td><td>170</td></tr>
+        <tr><td>18</td><td>row eighteen</td><td>180</td></tr>
+        <tr><td>19</td><td>row nineteen</td><td>190</td></tr>
+        <tr><td>20</td><td>row twenty</td><td>200</td></tr>
+        <tr><td>21</td><td>row twenty-one</td><td>210</td></tr>
+        <tr><td>22</td><td>row twenty-two</td><td>220</td></tr>
+        <tr><td>23</td><td>row twenty-three</td><td>230</td></tr>
+        <tr><td>24</td><td>row twenty-four</td><td>240</td></tr>
+        <tr><td>25</td><td>row twenty-five</td><td>250</td></tr>
+        <tr><td>26</td><td>row twenty-six</td><td>260</td></tr>
+        <tr><td>27</td><td>row twenty-seven</td><td>270</td></tr>
+        <tr><td>28</td><td>row twenty-eight</td><td>280</td></tr>
+        <tr><td>29</td><td>row twenty-nine</td><td>290</td></tr>
+        <tr><td>30</td><td>row thirty</td><td>300</td></tr>
+        <tr><td>31</td><td>row thirty-one</td><td>310</td></tr>
+        <tr><td>32</td><td>row thirty-two</td><td>320</td></tr>
+        <tr><td>33</td><td>row thirty-three</td><td>330</td></tr>
+        <tr><td>34</td><td>row thirty-four</td><td>340</td></tr>
+        <tr><td>35</td><td>row thirty-five</td><td>350</td></tr>
+        <tr><td>36</td><td>row thirty-six</td><td>360</td></tr>
+        <tr><td>37</td><td>row thirty-seven</td><td>370</td></tr>
+        <tr><td>38</td><td>row thirty-eight</td><td>380</td></tr>
+        <tr><td>39</td><td>row thirty-nine</td><td>390</td></tr>
+        <tr><td>40</td><td>row forty</td><td>400</td></tr>
+        <tr><td>41</td><td>row forty-one</td><td>410</td></tr>
+        <tr><td>42</td><td>row forty-two</td><td>420</td></tr>
+        <tr><td>43</td><td>row forty-three</td><td>430</td></tr>
+        <tr><td>44</td><td>row forty-four</td><td>440</td></tr>
+        <tr><td>45</td><td>row forty-five</td><td>450</td></tr>
+        <tr><td>46</td><td>row forty-six</td><td>460</td></tr>
+        <tr><td>47</td><td>row forty-seven</td><td>470</td></tr>
+        <tr><td>48</td><td>row forty-eight</td><td>480</td></tr>
+        <tr><td>49</td><td>row forty-nine</td><td>490</td></tr>
+        <tr><td>50</td><td>row fifty</td><td>500</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>

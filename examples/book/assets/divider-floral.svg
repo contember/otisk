@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Chapter-opener divider: a centred lozenge flanked by tapering rules.
+     Original hand-authored ornament (not derived from any source work).
+     Solid #222 fills only, no transparency — PDF/X-4 safe. Exercises the
+     engine's Phase 8 SVG <img> path (svg2pdf Form XObject) with paths +
+     primitive shapes, mirroring the supported subset in the
+     img_svg_logo fixture (path / rect / circle / solid fill). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 24" width="240" height="24">
+  <!-- left rule, tapering toward the centre lozenge -->
+  <path d="M 8 12 L 96 12 L 96 11.4 L 8 11.4 Z" fill="#222222"/>
+  <path d="M 96 8 L 104 12 L 96 16 Z" fill="#222222"/>
+  <!-- centre lozenge -->
+  <path d="M 120 4 L 132 12 L 120 20 L 108 12 Z" fill="#222222"/>
+  <circle cx="120" cy="12" r="2.4" fill="#ffffff"/>
+  <!-- right rule, mirrored -->
+  <path d="M 144 8 L 136 12 L 144 16 Z" fill="#222222"/>
+  <path d="M 144 12 L 232 12 L 232 11.4 L 144 11.4 Z" fill="#222222"/>
+</svg>

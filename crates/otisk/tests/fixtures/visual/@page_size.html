@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+  <head><title>@page_size</title></head>
+  <body>
+    <h1>A3 landscape via @page</h1>
+    <p>This fixture exercises the Issue 34 `@page { size: A3 landscape;
+    margin: 15mm 20mm; }` rule. The MediaBox of the produced PDF must be
+    1190.55 by 841.89 pt and the content area is inset by 15 mm top /
+    bottom and 20 mm left / right.</p>
+    <p>A second paragraph confirms vertical stacking inside the larger
+    landscape page; greedy + Knuth-Plass line breaking continues to work
+    over the wider measure.</p>
+  </body>
+</html>

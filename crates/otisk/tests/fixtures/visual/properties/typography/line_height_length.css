@@ -1,0 +1,8 @@
+/* line_height_length: an absolute length (`line-height: 20pt`) fixes
+   the line-box height directly. Pins the computed-length leading path
+   on a 12pt paragraph (20pt line boxes). */
+body { font-size: 12pt; }
+p {
+  width: 300pt;
+  line-height: 20pt;
+}

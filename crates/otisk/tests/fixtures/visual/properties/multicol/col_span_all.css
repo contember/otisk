@@ -1,0 +1,12 @@
+/* column-span: all (Issue 191) — a spanner splits the column run: text
+ * above flows in tracks, the heading spans full width, text below
+ * resumes a new column batch. */
+.cols { column-count: 2; column-gap: 16pt; }
+.cols p { font-size: 10pt; margin: 0 0 5pt 0; }
+.span {
+  column-span: all;
+  font-size: 14pt;
+  color: #aa1133;
+  margin: 6pt 0;
+  background-color: #f3e0e6;
+}

@@ -1,0 +1,11 @@
+/* Issue 441 — a two-layer comma-list `background-image` stack. The
+   first-listed layer (logo.png, 32x32, no-repeat, centred) paints ON TOP
+   of the second-listed layer (photo.jpg, sized to cover). Per CSS
+   Backgrounds 3 §3.10 the layer list paints last-listed first, so the
+   photo fills the box and the logo sits over it; the per-layer
+   `background-size` / `-repeat` / `-position` lists pair up by index. */
+.box { width: 240pt; height: 120pt; color: #fff; font: 14pt sans-serif;
+  background-image: url("assets/logo.png"), url("assets/photo.jpg");
+  background-repeat: no-repeat, no-repeat;
+  background-size: auto, cover;
+  background-position: center, center; }

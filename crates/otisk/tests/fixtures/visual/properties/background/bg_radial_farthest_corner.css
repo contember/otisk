@@ -1,0 +1,9 @@
+/* Issue 440 — the explicit `farthest-corner` sizing keyword on an
+   off-centre circle. With the centre at the top-left (`at left top`) the
+   ending shape reaches the opposite (bottom-right) corner, so the ramp
+   spans the full box diagonal. Tests the farthest-corner radius math
+   against an off-centre origin. */
+.box { width: 240pt; height: 160pt;
+  background-image: radial-gradient(circle farthest-corner at left top,
+                                    #d8202e, #f0c020, #1f8f3a);
+  color: #fff; font: 14pt sans-serif; }

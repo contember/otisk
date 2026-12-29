@@ -1,0 +1,8 @@
+/* list_style_type_decimal_leading_zero: engine-golden-only. The engine
+   parses the keyword but falls back to plain decimal in
+   list_marker_text() (no LowerGreek/leading-zero CounterStyle variant),
+   so the golden shows 1. 2. 3., NOT Chrome's 01. 02. 03. Pins the
+   documented MVP fallback so a future real implementation flips it
+   visibly. See 161-E Discoveries. */
+body { font-size: 14pt; }
+ol { list-style-type: decimal-leading-zero; margin: 0; padding-left: 28pt; }

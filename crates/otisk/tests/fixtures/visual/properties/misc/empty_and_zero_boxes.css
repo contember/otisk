@@ -1,0 +1,10 @@
+/* Empty and zero-size boxes. `.empty` has no content but an explicit
+ * 30pt height + background, so it paints a visible band and reserves
+ * vertical space (CSS 2.1 §10.6.3 — height is honoured even with no
+ * in-flow content). `.zero` has width:0 height:0 and a border, so it
+ * collapses to nothing paintable and reserves no space. The `after`
+ * block must sit directly below the empty band with no gap from the
+ * zero box. Pins the degenerate-box layout + paint disposition. */
+.before, .after { font-size: 14pt; background-color: #dfe7f0; padding: 4pt; }
+.empty { height: 30pt; background-color: #f0c987; }
+.zero { width: 0; height: 0; border: 4pt solid #c00; }

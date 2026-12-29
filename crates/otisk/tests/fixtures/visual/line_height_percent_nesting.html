@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Issue 403 — nested font sizes under a percent line-height
+     (CSS 2.1 §10.8.1). The body declares font-size: 10pt and
+     line-height: 150%, which computes to a 15pt LENGTH at the body;
+     that length (not the symbolic 150%) inherits. So the 20pt
+     paragraph, the heading, and the small print all lead at the same
+     15pt — pre-403 the engine re-resolved the inherited 150% against
+     each element's own font-size (30pt leading on the 20pt paragraph),
+     visibly loosening every nested font-size change. The 1.5-number
+     control paragraph at the bottom MUST lead at 20 × 1.5 = 30pt
+     (a bare number inherits as a factor — unchanged). -->
+<html>
+  <head><title>line_height_percent_nesting</title></head>
+  <body>
+    <h2>Heading leads at the inherited 15pt</h2>
+    <p class="big">This twenty point paragraph wraps over several lines
+    and must keep the fifteen point leading computed at the body, not
+    thirty points recomputed from its own font size. Tight leading on a
+    large face is the visible signature of the computed-length rule.</p>
+    <p class="big">Mixed sizes inline: normal then <span class="small">a
+    small eight point run that keeps the same fifteen point leading
+    inside the line box</span> and back to twenty point text continuing
+    long enough to wrap onto the following line again.</p>
+    <p class="control">This control paragraph uses a bare-number
+    line-height of one point five, so its twenty point text must lead at
+    thirty points — the factor inherits and re-multiplies the element's
+    own font size, visibly looser than the percent paragraphs above.</p>
+  </body>
+</html>

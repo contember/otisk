@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><title>Vertical writing mode — Japanese-style document</title><link rel="stylesheet" href="vertical-jp.css"></head>
+<body>
+  <article>
+    <h1>Vertical-RL writing mode</h1>
+
+    <p>This document is laid out with <code>writing-mode: vertical-rl</code>:
+       lines stack from right to left, and each line flows top to bottom —
+       the canonical Japanese book direction.</p>
+
+    <p>Latin letters rotate 90&deg; together with the body axis, so a
+       word like &quot;letter&quot; reads sideways. The four common CJK
+       punctuation glyphs — corner-bracket pair 「 」, ideographic comma
+       、, and ideographic full-stop 。 — are painted <em>upright</em>
+       via a per-glyph counter-rotation envelope. Compare with English:
+       &quot;Hello&quot;, &quot;World&quot;.</p>
+
+    <p>Engine 「features」 covered: vertical-rl axis swap (Issue 152),
+       per-glyph upright punctuation in vertical mode (Issue 131), and
+       the bundled Noto Sans CJK JP subset (Issue 154) — exactly the
+       four punctuation glyphs above 「」、。</p>
+
+    <p>For documents containing real CJK ideographs (kanji /
+       hiragana / katakana), the engine expects a full CJK face wired
+       via <code>@font-face</code> + the asset resolver. The bundled
+       subset only covers the upright-punctuation set; missing glyphs
+       fall back to .notdef boxes. See the example README for the
+       recipe.</p>
+  </article>
+</body>
+</html>

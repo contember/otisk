@@ -1,0 +1,7 @@
+/* display_list_item_non_li: engine-golden-only. Marker synthesis is
+   hard-wired to <li> (apply_list_marker), and DisplayValue has no
+   ListItem variant, so these <div>s get no bullet (Chrome would show
+   one). Pins the documented non-<li> marker gap. See 161-E
+   Discoveries. */
+body { font-size: 14pt; }
+.item { display: list-item; list-style-type: disc; margin-left: 24pt; }

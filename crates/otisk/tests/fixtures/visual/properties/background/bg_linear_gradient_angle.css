@@ -1,0 +1,6 @@
+/* Issue 439 — linear-gradient with an explicit <angle>. A 45deg ramp
+   from red (top-left family) to blue, painted as a PDF Type 2 axial
+   shading clipped to the box. */
+.box { width: 240pt; height: 120pt;
+  background-image: linear-gradient(45deg, #e23b3b, #2e5bd8);
+  color: #fff; font: 14pt sans-serif; }

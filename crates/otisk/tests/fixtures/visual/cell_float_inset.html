@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>cell_float_inset</title></head>
+  <body>
+    <h1>Cell float reclaim keeps border/padding insets (Issue 335)</h1>
+    <table>
+      <tr>
+        <td class="cell">
+          <div class="pad">
+            <div class="fl">L30</div>
+            <div class="fr">R30</div>
+            <p class="clr">Probe: the floats start exactly 25pt (5pt
+               border + 20pt padding) below the yellow box top; the box
+               is border-box tall (insets + content).</p>
+          </div>
+        </td>
+        <td class="cell">
+          <div class="bare">
+            <div class="fl">L30</div>
+            <div class="fr">R30</div>
+            <p class="clr">Control: no padding/border — floats flush at
+               the yellow box top, byte-identical to the pre-335
+               render.</p>
+          </div>
+        </td>
+      </tr>
+    </table>
+    <p class="last">Closing paragraph below the table.</p>
+  </body>
+</html>

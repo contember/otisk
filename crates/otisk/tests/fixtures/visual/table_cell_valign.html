@@ -1,0 +1,33 @@
+<!-- visual-regression: text-extraction-oracle: skip — single-letter cell labels round-trip fine, but the deliberate vertical offsets make a stable text-order oracle brittle; the pHash raster is the contract here. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>table_cell_valign</title></head>
+  <body>
+    <h1>Tables: cell vertical-align</h1>
+    <table class="va">
+      <colgroup><col><col><col><col><col></colgroup>
+      <tr>
+        <td class="tall"><div class="box">tall</div></td>
+        <td class="top">top</td>
+        <td class="middle">middle</td>
+        <td class="bottom">bottom</td>
+        <td class="base">base</td>
+      </tr>
+      <tr>
+        <td class="big">Big</td>
+        <td class="small">small baseline</td>
+        <td>x</td>
+        <td>y</td>
+        <td>z</td>
+      </tr>
+    </table>
+    <p>
+      Row 1: the first cell's 120pt block sets the row height; the four
+      short siblings land at the cell top, centre, floor, and (default
+      baseline) the row's first text baseline. Row 2: a 32pt cell and a
+      12pt cell both default to baseline, so the small text drops to meet
+      the large first baseline.
+    </p>
+  </body>
+</html>

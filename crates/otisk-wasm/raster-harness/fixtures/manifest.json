@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "issue": "297",
+  "fixtures": [
+    {
+      "name": "paper",
+      "html": "paper/paper.html",
+      "css": "paper/paper.css",
+      "color_profile": null,
+      "assets": [
+        { "url": "assets/NotoSans-Regular.ttf", "payload": "paper/assets/NotoSans-Regular.ttf" },
+        { "url": "assets/NotoSans-Bold.ttf", "payload": "paper/assets/NotoSans-Bold.ttf" },
+        { "url": "assets/NotoSans-VariableFont_wdth_wght.ttf", "payload": "paper/assets/NotoSans-VariableFont_wdth_wght.ttf" },
+        { "url": "assets/NotoSansArabic-Regular.ttf", "payload": "paper/assets/NotoSansArabic-Regular.ttf" },
+        { "url": "assets/NotoSansCJKjp-Regular-subset.ttf", "payload": "paper/assets/NotoSansCJKjp-Regular-subset.ttf" },
+        { "url": "assets/NotoSansHebrew-Regular.ttf", "payload": "paper/assets/NotoSansHebrew-Regular.ttf" }
+      ]
+    }
+  ]
+}

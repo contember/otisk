@@ -1,0 +1,5 @@
+/* letter_spacing_em: an em-relative `letter-spacing` (0.2em) resolves
+   against the element font-size (18pt -> 3.6pt tracking). Pins the
+   em-unit resolution path for tracking. */
+body { font-size: 18pt; }
+p { letter-spacing: 0.2em; }

@@ -1,0 +1,82 @@
+/* Issue 369 — CSS 2.1 §9.9 stacking within the positioned partition.
+   The .stage is a relative containing block (z-index: auto, so not a
+   stacking-context root itself); its positioned children layer by
+   z-index regardless of DOM order, and the positioned table layers as
+   a single unit (cells included) against the overlay. */
+
+.stage {
+  position: relative;
+  width: 5in;
+  height: 3.5in;
+  background: rgb(230, 230, 230);
+  font-family: sans-serif;
+  font-size: 14px;
+}
+
+.box {
+  position: absolute;
+  width: 2in;
+  height: 1.4in;
+  color: rgb(255, 255, 255);
+  padding: 6px;
+}
+
+/* z 5 — painted on top of z 1 despite coming FIRST in the DOM. */
+.high {
+  left: 0.3in;
+  top: 0.3in;
+  z-index: 5;
+  background: rgb(204, 0, 0);
+}
+
+/* z 1 — below .high even though it is later in the DOM. */
+.low {
+  left: 1.1in;
+  top: 1.0in;
+  z-index: 1;
+  background: rgb(0, 0, 204);
+}
+
+/* z -1 — painted BELOW the in-flow .photo but above the stage bg. */
+.behind {
+  left: 0.6in;
+  top: 1.6in;
+  z-index: -1;
+  background: rgb(0, 153, 0);
+}
+
+/* In-flow non-positioned content: paints above the negative-z box. */
+.photo {
+  width: 100%;
+  height: 1.0in;
+  background: rgba(255, 200, 0, 0.85);
+  color: rgb(0, 0, 0);
+  padding: 6px;
+}
+
+/* A positioned table at z 3 — its cell content moves with the wrapper
+   in the z order: above the z-2 overlay, below nothing higher. */
+.tbl {
+  position: absolute;
+  left: 2.4in;
+  top: 0.4in;
+  z-index: 3;
+  border-collapse: collapse;
+}
+
+.cell {
+  width: 2in;
+  height: 1.5in;
+  background: rgb(120, 0, 160);
+  color: rgb(255, 255, 255);
+  border: 3px solid rgb(40, 0, 60);
+  padding: 6px;
+}
+
+/* z 2 — below the z-3 table, above z-1 and z-(-1). */
+.overlay {
+  left: 1.8in;
+  top: 1.2in;
+  z-index: 2;
+  background: rgba(0, 160, 160, 0.9);
+}

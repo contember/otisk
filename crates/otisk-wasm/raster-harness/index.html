@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>otisk raster preview harness (Issue 297)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* Issue 297 — framework-free, zero-build harness (mirrors the
+       Issue 139 perf-harness). Runs from any static file server. */
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    body { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+    h2 { font-size: 1.05rem; margin-top: 1.5rem; }
+    .row { display: flex; gap: 0.6rem; align-items: center; margin: 0.5rem 0; flex-wrap: wrap; }
+    button { padding: 0.4rem 0.9rem; font: inherit; cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.6; }
+    select, input { font: inherit; padding: 0.2rem 0.4rem; }
+    #status {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+    }
+    #canvas {
+      border: 1px solid rgba(127, 127, 127, 0.4);
+      max-width: 100%;
+      height: auto;
+      background:
+        repeating-conic-gradient(#e8e8e8 0% 25%, #fff 0% 50%) 0 / 16px 16px;
+    }
+    table { border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem; }
+    th, td { text-align: right; padding: 0.25rem 0.7rem; border-bottom: 1px solid rgba(127,127,127,0.2); }
+    th:first-child, td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>otisk — raster preview harness</h1>
+  <p>
+    Issue 297 browser demo. Loads the <code>render_page_rgba</code>
+    wasm-bindgen export (built with the <code>raster-preview</code>
+    feature), rasterises one page of an example to RGBA, draws it on a
+    <code>&lt;canvas&gt;</code> via <code>ImageData</code>, and reports
+    <strong>cold</strong> (first render, includes wasm warm-up) +
+    <strong>warm</strong> (median of N repeats) wall-clock ms/page.
+  </p>
+  <p>
+    Expects a wasm-pack <code>--target web</code> build at
+    <code>./pkg/</code> and the example corpus under
+    <code>./fixtures/</code> (see <code>README.md</code>).
+  </p>
+
+  <div class="row">
+    <label for="fixture">Example:</label>
+    <select id="fixture"></select>
+    <label for="page">Page:</label>
+    <input id="page" type="number" min="0" value="0" style="width: 4rem" />
+    <label for="dpi">DPI:</label>
+    <input id="dpi" type="number" min="24" max="600" value="96" style="width: 5rem" />
+    <label for="iters">Warm iters:</label>
+    <input id="iters" type="number" min="1" max="200" value="20" style="width: 4.5rem" />
+    <button id="run" disabled>Render + time</button>
+  </div>
+
+  <p id="status">Loading WASM bundle…</p>
+
+  <h2>Timing</h2>
+  <table id="timing">
+    <thead><tr><th>metric</th><th>ms</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h2>Preview</h2>
+  <canvas id="canvas" width="1" height="1"></canvas>
+
+  <script type="module" src="./harness.js"></script>
+</body>
+</html>

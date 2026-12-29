@@ -1,0 +1,4 @@
+/* content balancing — short content across 3 tracks ends at roughly
+ * equal heights (balanced fill, the default). */
+.cols { column-count: 3; column-gap: 14pt; }
+p { font-size: 10pt; margin: 0 0 5pt 0; }

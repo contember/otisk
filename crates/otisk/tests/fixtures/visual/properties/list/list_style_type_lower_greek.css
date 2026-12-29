@@ -1,0 +1,6 @@
+/* list_style_type_lower_greek: engine-golden-only. No LowerGreek
+   CounterStyle variant exists, so list_marker_text() falls back to
+   decimal; the golden shows 1. 2. 3. instead of Chrome's alpha, beta,
+   gamma. Pins the documented MVP fallback. See 161-E Discoveries. */
+body { font-size: 14pt; }
+ol { list-style-type: lower-greek; margin: 0; padding-left: 28pt; }

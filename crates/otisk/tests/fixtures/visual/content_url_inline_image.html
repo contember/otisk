@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>content_url_inline_image</title></head>
+  <body>
+    <h1>content: url() (Issue 134)</h1>
+    <p>The paragraph below carries a <code>::before</code> rule whose
+       <code>content</code> resolves to an inline image rather than a
+       text marker:</p>
+    <p class="marker">Body copy that follows the inline image marker.</p>
+    <p>A second paragraph re-uses the same URL to exercise the shared
+       image cache (one PDF XObject across all references):</p>
+    <p class="marker">Cache-share check: the second marker references
+       the same image bytes.</p>
+  </body>
+</html>

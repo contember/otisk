@@ -1,0 +1,5 @@
+/* vertical_align_length: `vertical-align: 6pt` raises an inline run by
+   an explicit length above the baseline. Pins the length-valued
+   baseline shift, distinct from the sub/super keyword fixture. */
+body { font-size: 16pt; }
+.up { vertical-align: 6pt; }

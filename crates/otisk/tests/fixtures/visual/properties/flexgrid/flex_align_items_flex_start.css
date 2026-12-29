@@ -1,0 +1,7 @@
+/* align-items: flex-start — items of differing heights aligned to the
+ * flex-start edge of the cross axis within a tall row. */
+.row { display: flex; align-items: flex-start; gap: 12pt; height: 100pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 70pt; background-color: #b6d0ef; color: #102540; font-size: 16pt; }
+.a { height: 40pt; }
+.b { height: 70pt; }
+.c { height: 55pt; }

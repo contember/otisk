@@ -1,0 +1,12 @@
+# Per-example knobs read by `cargo example brand-brochure`.
+# See `crates/otisk/examples/render.rs::ExampleConfig` for the schema.
+#
+# The brochure declares a FOGRA39 PDF/X-4 output intent and references
+# the bundled ICC profile by its canonical URL `CoatedFOGRA39.icc` from
+# the `@color-profile --press` rule in `brand-brochure.css`. The
+# profile is not physically present in this directory — the runner
+# pre-loads `otisk::color::IccProfile::fogra39()` under that URL via
+# the layered in-memory + filesystem resolver.
+
+color_profile = "fogra39"
+bundled_icc = ["fogra39"]

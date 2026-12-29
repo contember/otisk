@@ -1,0 +1,8 @@
+/* margin_collapse_adjacent: vertical margins of two adjacent siblings
+   collapse to the LARGER of the two (CSS 2.1 §8.3.1), not their sum.
+   `.a` margin-bottom 40pt meets `.b` margin-top 20pt → the gap is
+   40pt, not 60pt. Backgrounds make each box's edges visible so the
+   inter-box gap is directly measurable. */
+body { font-size: 12pt; margin: 0; }
+.a { margin-bottom: 40pt; background-color: #d0e0ff; }
+.b { margin-top: 20pt; background-color: #ffe0d0; }

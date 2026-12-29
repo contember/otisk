@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<html>
+  <head>
+    <title>break_after_page</title>
+    <link rel="stylesheet" href="break_after_page.css">
+  </head>
+  <body>
+    <section class="brk"><h1>Chapter open</h1>
+      <p>This section declares `break-after: page`, so the page is closed
+      AFTER it regardless of remaining room and the next content starts
+      on page two.</p></section>
+    <section><h1>After the break</h1>
+      <p>This block lands on page two because the previous section forced
+      a break after itself.</p></section>
+  </body>
+</html>

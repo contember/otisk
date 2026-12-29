@@ -1,0 +1,17 @@
+<!-- visual-regression: text-extraction-oracle: skip — abs-pos overlay confuses pdftotext reading order; this fixture exercises layout, not glyph rendering. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>position_absolute_in_td</title></head>
+  <body>
+    <table>
+      <tr>
+        <td class="cell">
+          Cell content.
+          <div class="pinned">Pinned</div>
+        </td>
+        <td>Another cell.</td>
+      </tr>
+    </table>
+  </body>
+</html>

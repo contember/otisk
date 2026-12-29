@@ -1,0 +1,22 @@
+/* Issue 159 — pin AAT `morx` glyph substitution.
+ *
+ * `Morx Test` is the synthetic test font built by
+ * `crates/otisk/assets/synth/morx_test_font.py`, declared here with
+ * @font-face because release builds do not bundle it. It has four glyphs
+ * (.notdef, A, B, C) and a single `morx` chain with a Noncontextual
+ * subtable mapping gid 1 (A) -> gid 3 (C). There is no GSUB.
+ *
+ * A shaper that applies `morx` renders the input "ABC" as the glyph
+ * stream `[C, B, C]` — the first `A` is substituted to `C`. A shaper
+ * that ignores `morx` renders it as `[A, B, C]`. Rustybuzz 0.20.1
+ * applies `morx` automatically, so this fixture's golden PNG pins the
+ * substituted output. If the engine ever loses AAT-morx support, the
+ * golden diff will surface the regression.
+ */
+@font-face {
+  font-family: "Morx Test";
+  src: url("assets/MorxTest-Regular.ttf");
+}
+@page { size: A4; margin: 1cm; }
+body { font-size: 48pt; }
+.morx { font-family: "Morx Test"; }

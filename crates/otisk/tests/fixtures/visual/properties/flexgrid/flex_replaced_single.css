@@ -1,0 +1,8 @@
+/* Issue 365 — a replaced element (<img>) as a flex item. The square image
+ * (assets/ar_square.png, AR 1:1) sits between two text items with a fixed
+ * 60pt main size; align-items:center vertically centers it and the text
+ * boxes within the tall row. The image keeps its 1:1 aspect (circle stays
+ * circular, not an ellipse). Reuses the Issue 365 binary asset. */
+.row { display: flex; align-items: center; gap: 14pt; height: 90pt; background-color: #eef2f7; padding: 10pt; }
+.cell { background-color: #b6d0ef; color: #102540; font-size: 16pt; padding: 4pt; }
+.pic { width: 60pt; height: 60pt; }

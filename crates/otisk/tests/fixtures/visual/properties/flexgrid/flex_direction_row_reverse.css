@@ -1,0 +1,5 @@
+/* flex-direction: row-reverse. Main axis runs right to left, so the
+ * document order 1-2-3 paints as 3-2-1 with item 1 anchored at the
+ * container's right edge. */
+.row { display: flex; flex-direction: row-reverse; gap: 12pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 90pt; height: 50pt; background-color: #b6d0ef; color: #102540; font-size: 18pt; }

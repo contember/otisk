@@ -1,0 +1,9 @@
+/* Issue 446 — a basic conic-gradient: a four-colour sweep around the
+   box centre (default `from 0deg at center`). Painted as a PDF
+   /ShadingType 1 function-based shading whose colour function is a
+   /FunctionType 4 PostScript calculator (atan2 → turn → colour),
+   clipped to the box. The closing stop repeats the opening colour so
+   the 0deg seam is continuous. */
+.box { width: 200pt; height: 200pt;
+  background-image: conic-gradient(#e23b3b, #2e5bd8, #2eaa5b, #e23b3b);
+  color: #fff; font: 14pt sans-serif; }

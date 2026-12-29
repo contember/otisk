@@ -1,0 +1,9 @@
+/* thead / tbody / tfoot single-page row-group ordering — head row, two
+   body rows, then a foot row, all on one page (the multi-page repeat
+   path is covered by the top-level `table_thead_tfoot`). Distinct
+   backgrounds per group pin the box-tree grouping + visual order. */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+th, td { border: 1pt solid #333; padding: 4pt; text-align: left; }
+thead th { background: #d8def0; }
+tfoot td { background: #efe6d8; font-weight: bold; }

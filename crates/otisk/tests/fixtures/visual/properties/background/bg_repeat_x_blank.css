@@ -1,0 +1,12 @@
+/* background-repeat × block — single-axis `repeat-x`. ENGINE-REFERENCE
+   (reference-renderer: none): single-axis tiling (repeat-x / repeat-y)
+   renders BLANK under pdfium chromium/7763 — the same known quirk the
+   top-level `bg_svg_repeated` fixture documents, and reproduced here
+   with a raster PNG source (the `bg_repeat_axes` `repeat no-repeat`
+   box, which folds to RepeatX, is likewise blank). The committed golden
+   therefore shows only the #eee backdrop + label, NOT a tiled row; it
+   pins that the engine emits a structurally valid (if pdfium-invisible)
+   RepeatX tiling pattern. Chrome WOULD tile one row across the top, so
+   no Chrome baseline is committed (it would diverge by construction). */
+.box { width: 200pt; height: 80pt; background-color: #eee; color: #999; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-size: 28pt 28pt; background-repeat: repeat-x; }

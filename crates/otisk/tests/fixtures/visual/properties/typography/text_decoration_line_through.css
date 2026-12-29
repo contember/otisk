@@ -1,0 +1,4 @@
+/* text_decoration_line_through: `text-decoration: line-through` on an
+   inline span. Pins the strike stroke at the mid-x-height position. */
+body { font-size: 14pt; }
+.s { text-decoration: line-through; }

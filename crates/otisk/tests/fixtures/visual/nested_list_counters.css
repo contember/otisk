@@ -1,0 +1,45 @@
+/* Issue 85 — counters() multi-level form fixture.
+ *
+ * Three-level nested <ol> lists. The cascade explicitly resets the
+ * `list-item` counter at every <ol> (so each nesting introduces a
+ * fresh scope) and increments it on every <li>. The `li::before`
+ * pseudo-element then materialises every active level joined by ".",
+ * producing the canonical nested-list numbering:
+ *
+ *   1. One
+ *     1.1. One-one
+ *       1.1.1. One-one-one
+ *       1.1.2. One-one-two
+ *     1.2. One-two
+ *   2. Two
+ *     2.1. Two-one
+ *
+ * The engine does not auto-apply `counter-reset: list-item` on <ol>
+ * via a UA stylesheet, so the rules below declare the increment /
+ * reset pair explicitly. This is also what CSS Lists 3 §3.3 examples
+ * demonstrate verbatim.
+ */
+
+body { color: black; font-size: 12pt; }
+
+ol {
+    counter-reset: list-item;
+    margin: 0 0 0 24pt;
+    padding: 0;
+    /* Issue 291 — suppress the automatic ordered-list marker; this
+     * fixture renders its own numbering via `li::before { content:
+     * counters(...) }`. Without this the UA `ol { list-style-type:
+     * decimal }` auto-marker would double up with the ::before
+     * counter. */
+    list-style-type: none;
+}
+
+li {
+    counter-increment: list-item;
+    margin: 0 0 4pt 0;
+}
+
+li::before {
+    content: counters(list-item, ".") ". ";
+    color: rgb(0, 102, 204);
+}

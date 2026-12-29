@@ -1,0 +1,33 @@
+[package]
+name = "otisk-asset"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Asset resolution for the otisk workspace: the AssetResolver trait + filesystem / in-memory / caching / (optional) HTTP resolvers and their FetchError. A leaf crate: it depends on no other otisk crate."
+
+[dependencies]
+# `FetchError` derives `std::error::Error` via thiserror.
+thiserror = "2.0"
+
+# Synchronous pure-Rust HTTP client for the opt-in `HttpResolver`. Gated
+# behind this crate's `http` feature; the engine forwards its own `http`
+# feature to `otisk-asset/http`, so default builds stay network-free per
+# SPECIFICATION.md §3.7.
+#
+# Host-only: `ureq` opens TCP sockets, which a browser does not
+# have, and its TLS stack does not even compile for `wasm32-unknown-unknown`.
+# Keeping it off that target lets `src/http_wasm.rs` fail with a message naming
+# this crate's constraint instead of an error from inside `getrandom`. The
+# target condition must match the `cfg_attr` on `mod http` in `src/lib.rs`.
+[target.'cfg(not(all(target_arch = "wasm32", any(target_os = "unknown", target_os = "none"))))'.dependencies]
+ureq = { version = "2", optional = true }
+
+[features]
+# Opt-in HTTP(S) resolver (`HttpResolver`). Pulls in `ureq`.
+http = ["dep:ureq"]
+
+[lints]
+workspace = true

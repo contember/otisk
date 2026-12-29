@@ -1,0 +1,17 @@
+/* content: leader('.') — a table-of-contents row with a dot leader
+   filling the gap between the entry title and its page number
+   (Issue 377 / css-content-3 §6.2). Engine-reference only: Chrome does
+   NOT render `content: leader('.')` inside a flex item (it collapses
+   the row to "Introduction1" with no dots), so the engine is the
+   intended reference here. Cross-checked against Chrome at SSIM ~0.98
+   (high only because both pages are mostly whitespace + matching text;
+   the leader dots themselves are present in the engine, absent in
+   Chrome). Single A4 page. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 13pt; }
+h1 { font-size: 20pt; color: #00496b; margin: 0 0 12pt 0; }
+.toc { list-style: none; padding: 0; margin: 0; width: 420pt; }
+.toc li { display: flex; margin: 0 0 6pt 0; }
+.toc .t { white-space: nowrap; }
+.toc .t::after { content: leader('.'); flex: 1; }
+.toc .pg { white-space: nowrap; }

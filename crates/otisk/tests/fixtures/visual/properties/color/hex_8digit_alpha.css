@@ -1,0 +1,5 @@
+/* hex_8digit_alpha: 8-digit hex `#11223380` — the trailing `80` byte
+   is alpha (~0.50). Lowered to an ExtGState `/ca` (Issue 275); the
+   panel renders semi-transparent over the yellow backdrop. */
+.backdrop { background-color: gold; width: 240pt; padding: 12pt; }
+.panel { width: 200pt; height: 48pt; background-color: #11223380; color: white; font: 13pt sans-serif; padding: 8pt; }

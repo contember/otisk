@@ -1,0 +1,5 @@
+/* @page_size — Issue 34. */
+@page { size: A3 landscape; margin: 15mm 20mm; }
+body { font-size: 12pt; }
+h1 { font-size: 24pt; color: #000080; }
+p { margin-top: 0.5em; margin-bottom: 0.5em; }

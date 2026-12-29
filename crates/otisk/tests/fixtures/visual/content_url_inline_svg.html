@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>content_url_inline_svg</title></head>
+  <body>
+    <h1>content: url(*.svg) (Issue 255)</h1>
+    <p>The paragraph below carries a <code>::before</code> rule whose
+       <code>content</code> resolves to an inline SVG icon (Form XObject)
+       rather than a raster image or text marker:</p>
+    <p class="marker">Body copy that follows the inline SVG marker.</p>
+    <p>A second paragraph re-uses the same URL to exercise the shared
+       SVG cache (one PDF Form XObject across all references):</p>
+    <p class="marker">Cache-share check: the second marker references
+       the same SVG bytes.</p>
+  </body>
+</html>

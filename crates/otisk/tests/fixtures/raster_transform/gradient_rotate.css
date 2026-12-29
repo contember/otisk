@@ -1,0 +1,11 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+/* The red end and the blue end are separate envelopes, so the gradient's
+   direction is measured, not just its box. (Plain stops: the PDF does
+   not honour hard stop positions such as `#f00 50%, #00f 50%`, which is
+   independent of transforms.) */
+.g {
+  position: absolute; left: 100pt; top: 100pt; width: 200pt; height: 80pt;
+  background-image: linear-gradient(to right, #ff0000, #0000ff);
+  transform: rotate(-35deg);
+}

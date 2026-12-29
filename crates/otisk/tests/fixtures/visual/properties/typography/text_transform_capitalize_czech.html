@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: capitalize rewrites the first letter of each word
+     (incl. the diacritic Czech word), so rendered words diverge from
+     the HTML source. Visual golden + Chrome cross-check are the gate. -->
+<html>
+  <head>
+    <title>text_transform_capitalize_czech</title>
+    <link rel="stylesheet" href="text_transform_capitalize_czech.css">
+  </head>
+  <body>
+    <p>černý čaj řeší šťastné štěně velmi rychle dnes</p>
+  </body>
+</html>

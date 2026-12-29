@@ -1,0 +1,21 @@
+/* float_wrap: Issue 57 — `float: left` + `clear: left`.
+   A coloured square is floated against the left margin; the
+   subsequent paragraph's lines narrow on the left to wrap around
+   the float's exclusion zone, then resume at the full content
+   width once the float's bottom edge is passed. The third
+   paragraph declares `clear: left` and therefore starts strictly
+   below the float regardless of how much of the float's vertical
+   extent the wrapping paragraph consumed. */
+body { font-size: 11pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+.lead { font-style: italic; }
+.logo {
+  float: left;
+  width: 80pt;
+  height: 80pt;
+  background-color: #c8e0ff;
+  margin-right: 10pt;
+  margin-bottom: 6pt;
+}
+.cleared { clear: left; background-color: #ffe8c8; padding: 4pt; }

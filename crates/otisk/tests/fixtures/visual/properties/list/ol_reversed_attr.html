@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- DISCOVERY (161-E): the <ol reversed> attribute is not honoured;
+     li_ordinal() always counts up, so this list renders 1. 2. 3.
+     instead of Chrome's 3. 2. 1. No Chrome ref; engine-golden-only. -->
+<html>
+  <head>
+    <title>ol_reversed_attr</title>
+    <link rel="stylesheet" href="ol_reversed_attr.css">
+  </head>
+  <body>
+    <ol reversed>
+      <li>Should be three</li>
+      <li>Should be two</li>
+      <li>Should be one</li>
+    </ol>
+  </body>
+</html>

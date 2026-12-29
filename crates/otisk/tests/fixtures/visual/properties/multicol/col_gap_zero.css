@@ -1,0 +1,4 @@
+/* column-gap: 0 — flush tracks, no trough; each column is exactly half
+ * the content width. */
+.cols { column-count: 2; column-gap: 0; }
+p { font-size: 11pt; margin: 0 0 6pt 0; }

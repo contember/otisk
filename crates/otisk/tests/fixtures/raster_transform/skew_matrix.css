@@ -1,0 +1,13 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+.skew {
+  position: absolute; left: 40pt; top: 40pt; width: 120pt; height: 80pt;
+  background-color: #ff0000;
+  border: 6pt solid #0000ff;
+  transform: skewX(20deg);
+}
+.mat {
+  position: absolute; left: 220pt; top: 140pt; width: 120pt; height: 90pt;
+  background-color: #00a000;
+  transform: matrix(0.9, 0.3, -0.2, 1.1, 10, -15);
+}

@@ -1,0 +1,7 @@
+/* vertical_align_super_sub: `vertical-align: sub` and `super` raise /
+   lower an inline run relative to the baseline. Smaller font-size on
+   the shifted runs mimics real sub/superscript. Pins the baseline-
+   shift path for both keywords on one line. */
+body { font-size: 16pt; }
+.sub { vertical-align: sub; font-size: 11pt; }
+.super { vertical-align: super; font-size: 11pt; }

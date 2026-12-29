@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- DISCOVERY (161-E): the engine parses `lower-greek` but renders it
+     as plain `decimal` (block.rs list_marker_text MVP fallback). This
+     golden pins the *engine* output (1. 2. 3.), which DIVERGES from
+     Chrome's greek letters; no Chrome ref. Engine-golden-only. -->
+<html>
+  <head>
+    <title>list_style_type_lower_greek</title>
+    <link rel="stylesheet" href="list_style_type_lower_greek.css">
+  </head>
+  <body>
+    <ol>
+      <li>Greek item one</li>
+      <li>Greek item two</li>
+      <li>Greek item three</li>
+    </ol>
+  </body>
+</html>

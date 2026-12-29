@@ -1,0 +1,18 @@
+/* ENGINE-REFERENCE: clip-path: circle() is UNIMPLEMENTED.
+ *
+ * Only inset() and polygon() are wired into a clip envelope
+ * (crates/otisk-style/src/computed/style.rs:1595 — "`circle()`,
+ * ellipse(), url() parsed but unimplemented"); circle() parses but no
+ * ClipBegin* fragment is produced, so the box paints UNCLIPPED as a full
+ * rectangle. This golden pins that current behaviour — there is no Chrome
+ * twin because Chrome would render a circular clip. See Discoveries. */
+.box {
+  width: 140pt;
+  height: 140pt;
+  background-color: #4a86d8;
+  color: #fff;
+  font-size: 16pt;
+  text-align: center;
+  line-height: 140pt;
+  clip-path: circle(50% at 50% 50%);
+}

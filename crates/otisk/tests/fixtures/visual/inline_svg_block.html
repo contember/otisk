@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>inline_svg_block</title></head>
+  <body>
+    <h1>Inline &lt;svg&gt; element (Issue 256)</h1>
+    <p>Below: a standalone block-level inline SVG. The SVG payload (a vector logo)
+       is parsed from the HTML DOM directly via the engine's <code>register_inline_svg</code>
+       path and emitted as a PDF Form XObject through svg2pdf — same path as
+       <code>&lt;img src="*.svg"&gt;</code>.</p>
+    <svg width="120" height="120" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="100" height="100" fill="#1e3a8a"/>
+      <path d="M 20 50 L 50 20 L 80 50 L 50 80 Z" fill="#fbbf24"/>
+      <circle cx="50" cy="50" r="10" fill="#dc2626"/>
+    </svg>
+    <p>The SVG above declared <code>width="120" height="120"</code> attributes; the
+       intrinsic-size resolver picks those over the <code>viewBox</code> dimensions.</p>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+/* list_style_type_lower_alpha: `lower-alpha` markers (a. b. c.). Pins
+   the LowerAlpha bijective-base-26 CounterStyle in list_marker_text(). */
+body { font-size: 14pt; }
+ol { list-style-type: lower-alpha; margin: 0; padding-left: 28pt; }

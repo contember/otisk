@@ -1,0 +1,13 @@
+/* width_fit_content: `width: fit-content` = min(max-content,
+   max(min-content, available)) (CSS Sizing 3 §5.1). The content's
+   max-content exceeds the 250pt cap, so the box clamps to 250pt and the
+   sentence wraps — unlike max-content (no cap) and unlike a default
+   block (which would fill the full ~470pt content width). The explicit
+   250pt `max-width` pins the available measure deterministically. */
+body { font-size: 12pt; }
+.box {
+  width: fit-content;
+  max-width: 250pt;
+  background-color: #fff0d0;
+  border: 1pt solid #c0a040;
+}

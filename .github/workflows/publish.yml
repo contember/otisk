@@ -1,0 +1,511 @@
+name: publish
+
+# Coordinated release workflow for the otisk engine.
+#
+# Two artifacts, one trigger. A `v*` git tag (`git tag vX.Y.Z && git push
+# origin vX.Y.Z`) publishes BOTH:
+#   * the versioned `otisk` Docker image to ghcr.io (`docker` job), and
+#   * the `@otisk/preview` raster-preview WASM package to npm (`wasm` job),
+# so the two always go out together at the same version.
+#
+# Pushes to `main` (and `workflow_dispatch`) still rebuild + push the Docker
+# image (`latest` / `sha-` tags) as a dev convenience — but the `wasm` job is
+# tag-gated only, because npm versions are immutable and must not be republished
+# on every main push.
+#
+# npm auth for the `wasm` job uses **OIDC trusted publishing** — no `NPM_TOKEN`
+# secret. The `wasm` job requests an OIDC token (`id-token: write`) which npm
+# exchanges for a short-lived, single-publish credential and attaches provenance.
+# This requires a one-time setup on npmjs.com: the `@otisk/preview` package →
+# Settings → Trusted Publisher → GitHub Actions, naming this repo
+# (`contember/otisk`) and workflow (`publish.yml`), with NO environment.
+# (`GITHUB_TOKEN` for the Docker push is built in.) The repository needs no
+# secret of its own.
+#
+# Image visibility: a new ghcr.io package can start private even when the
+# repository is public. After the first run check it in the package's settings
+# (Packages → otisk → Package settings); this workflow never changes it. The
+# `org.opencontainers.image.source` label in the Dockerfile links the package
+# to the repo.
+#
+# Every job is limited to `contember/otisk`, so a push in a fork publishes
+# nothing. Actions are pinned by commit: these jobs hold publishing rights.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+# Least-privilege defaults for the Docker jobs: read the source, write the ghcr
+# package (`packages: write` authorises the push for the built-in GITHUB_TOKEN).
+# The `wasm` job overrides these with its own `id-token: write` for OIDC npm
+# publishing (see that job's `permissions:`).
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE_NAME: ghcr.io/contember/otisk
+  # The long-running HTTP service image, published alongside the `otisk` CLI
+  # image on the same trigger.
+  SERVER_IMAGE_NAME: ghcr.io/contember/otisk-server
+
+jobs:
+  docker:
+    # Runs on main push + `v*` tags + dispatch. Versioned tags on a `v*` tag,
+    # `latest` on the default branch, `sha-<short>` always.
+    if: github.repository == 'contember/otisk'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Derive image tags and OCI labels
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      - name: Build and push
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Issue 486 — stamp the release version + commit into the binary, the
+          # same way `docker-server` has since Issue 467. Without these the
+          # image's `otisk --version` reports `<cargo-version>+dev` whatever tag
+          # built it; every CLI image up to and including v2.0.0 did exactly
+          # that. On a non-tag build `steps.meta.outputs.version` is not a
+          # release number, so only pass it on a `v*` tag.
+          build-args: |
+            OTISK_RELEASE_VERSION=${{ startsWith(github.ref, 'refs/tags/v') && steps.meta.outputs.version || '' }}
+            OTISK_BUILD_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
+
+      # Issue 486 — RUN the image and read back what it reports, on a tag.
+      # The `binaries` job learned this in Issue 471: build args that never
+      # reach the compiler produce a green pipeline next to an unstamped
+      # artifact, and nothing upstream of the artifact can see it. Executing
+      # is the only check with no gap — a grep would pass on bytes that live
+      # in a dependency path rather than in the constant.
+      - name: Verify the pushed image reports the release version
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          reported=$(docker run --rm "${IMAGE_NAME}:${VERSION}" --version)
+          echo "otisk: ${reported}"
+          if ! grep -qE -- "(^| )${VERSION}( |$|\()" <<<"$reported"; then
+            echo "::error::the pushed image reports '${reported}', which does not carry the" \
+                 "release version ${VERSION}; the OTISK_RELEASE_VERSION build-arg did not reach the compiler"
+            exit 1
+          fi
+          echo "the image reports the ${VERSION} stamp"
+
+  docker-server:
+    # Issue 434 — the long-running HTTP service image. Same trigger + tagging
+    # as the `docker` (otisk CLI) job so the two always go out together: versioned
+    # tags on a `v*` tag, `latest` on the default branch, `sha-<short>` always.
+    # Built from `Dockerfile.server` with the `otisk-release` profile; a separate
+    # GHA cache scope keeps its layers from colliding with the otisk image's.
+    if: github.repository == 'contember/otisk'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Derive image tags and OCI labels
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: ${{ env.SERVER_IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      - name: Build and push
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: Dockerfile.server
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Issue 467 — stamp the engine version + commit into the binary so
+          # `/healthz` reports what a consumer asserts parity against. On a
+          # non-tag build `steps.meta.outputs.version` is not a release
+          # number, so only pass it on a `v*` tag; otherwise the engine
+          # reports `<cargo-version>+dev`.
+          build-args: |
+            OTISK_RELEASE_VERSION=${{ startsWith(github.ref, 'refs/tags/v') && steps.meta.outputs.version || '' }}
+            OTISK_BUILD_SHA=${{ github.sha }}
+          # Distinct cache scope so the server image's layers don't evict the
+          # otisk image's (and vice versa) in the shared GHA cache.
+          cache-from: type=gha,scope=otisk-server
+          cache-to: type=gha,mode=max,scope=otisk-server
+          provenance: false
+
+      # Issue 486 — the same read-back as the `docker` job. This image was
+      # already stamped correctly; the guard exists so it cannot stop being
+      # stamped without the release failing.
+      - name: Verify the pushed image reports the release version
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          reported=$(docker run --rm "${SERVER_IMAGE_NAME}:${VERSION}" --version)
+          echo "otisk-server: ${reported}"
+          if ! grep -qE -- "(^| )${VERSION}( |$|\()" <<<"$reported"; then
+            echo "::error::the pushed image reports '${reported}', which does not carry the" \
+                 "release version ${VERSION}; the OTISK_RELEASE_VERSION build-arg did not reach the compiler"
+            exit 1
+          fi
+          echo "the image reports the ${VERSION} stamp"
+
+  wasm:
+    # Tag-gated: publish `@otisk/preview` to npm ONLY on a `v*` tag. npm versions
+    # are immutable, so this must never run on a plain `main` push or dispatch.
+    if: github.repository == 'contember/otisk' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # OIDC trusted publishing to npm (no long-lived NPM_TOKEN). `id-token: write`
+    # lets npm exchange the GitHub OIDC token for a short-lived publish
+    # credential; the package's trusted-publisher config on npmjs.com must name
+    # this repo + this workflow file. Job-level perms REPLACE the workflow
+    # default, so re-declare `contents: read` for checkout (and drop the
+    # `packages: write` the Docker jobs need but this one doesn't).
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install Rust stable + wasm target
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        uses: jetli/wasm-pack-action@0d096b08b4e5a7de8c28de67e11e945404e9eefa # v0.4.0
+        with:
+          version: latest
+
+      - name: Set up Node + npm registry
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          # `registry-url` writes the .npmrc registry line `npm publish` needs.
+          # Auth is OIDC (below), not a token — no NODE_AUTH_TOKEN is wired.
+          registry-url: https://registry.npmjs.org
+
+      - name: Upgrade npm to an OIDC-capable version
+        # Trusted publishing (OIDC) requires npm >= 11.5.1. Node 24 ships npm 11.x,
+        # but pin-forward explicitly so a runner image change can't regress it.
+        run: npm install -g npm@latest
+
+      - name: Build raster-preview + document-PDF WASM bundle
+        # NOTE: `--out-dir` is a wasm-pack flag and MUST come before the `--`;
+        # everything after `--` is forwarded to `cargo build`, so the cargo
+        # feature flags go there. `--out-dir pkg` is relative to the crate
+        # dir, i.e. crates/otisk-wasm/pkg.
+        #
+        # Issue 483 — `--no-default-features` is load-bearing, not tidiness.
+        # Without it the default feature set comes along, `pdf-export` turns
+        # on, and the published bundle hands JS a `render_pdf` that takes a
+        # CMYK output intent and claims PDF/X-4: a browser-made print master.
+        # Print masters come from `otisk-server` / the `otisk` CLI.
+        #
+        # Issue 489: `document-pdf` is the bundle's PDF export instead: the
+        # free sRGB PDF/A-2b document (`render_document_pdf` /
+        # `renderDocumentPdf`), which cannot be asked for CMYK or PDF/X-4.
+        # `crates/otisk/tests/issue_483_preview_bundle_surface.rs` gates this
+        # exact command string, so dropping either flag fails a test rather
+        # than silently changing the npm surface at the next tag.
+        # Issue 467 — the WASM half must report the SAME version the server
+        # does, since asserting the two match is the whole point. This job
+        # is tag-gated, so the tag is always the release version here.
+        env:
+          OTISK_RELEASE_VERSION: ${{ github.ref_name }}
+          OTISK_BUILD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          export OTISK_RELEASE_VERSION="${OTISK_RELEASE_VERSION#v}"
+          wasm-pack build crates/otisk-wasm --target web --release --out-dir pkg -- --no-default-features --features raster-preview,document-pdf
+
+      - name: Overlay @otisk/preview manifest and stamp version from tag
+        # Static strings + trusted GitHub contexts only; no untrusted event
+        # input reaches the shell. github.ref_name on a tag push is the tag
+        # name (e.g. v1.2.3); strip the leading `v` for the npm version.
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          cp crates/otisk-wasm/npm/package.json crates/otisk-wasm/pkg/package.json
+          # Apache-2.0 §4 asks for the license text and the NOTICE.
+          # THIRD-PARTY-NOTICES.md comes along because the bundle contains
+          # MPL-2.0 components whose source pointer must travel with any
+          # binary distribution.
+          cp crates/otisk-wasm/npm/LICENSE crates/otisk-wasm/pkg/LICENSE
+          cp crates/otisk-wasm/npm/NOTICE crates/otisk-wasm/pkg/NOTICE
+          cp THIRD-PARTY-NOTICES.md crates/otisk-wasm/pkg/
+          # The package ships its own README for JS users (the
+          # crate's README.md, which wasm-pack copies in, is the internal
+          # one) and a runnable example.
+          cp crates/otisk-wasm/npm/README.md crates/otisk-wasm/pkg/README.md
+          mkdir -p crates/otisk-wasm/pkg/examples
+          cp crates/otisk-wasm/npm/examples/node.mjs crates/otisk-wasm/pkg/examples/
+          npm --prefix crates/otisk-wasm/pkg version --no-git-tag-version --allow-same-version "$version"
+
+      - name: Publish @otisk/preview to npm (OIDC trusted publishing)
+        working-directory: crates/otisk-wasm/pkg
+        # No NODE_AUTH_TOKEN: with `id-token: write` + a configured trusted
+        # publisher, npm mints a short-lived credential from the OIDC token and
+        # attaches build provenance automatically.
+        run: npm publish --access public
+
+  binaries:
+    # Linux release binaries for `otisk` and `otisk-server`, attached as assets
+    # to the GitHub Release for the tag. Static musl builds so the tarballs
+    # run on any distro without a glibc floor: `otisk` is pure Rust (verified in
+    # the Dockerfile rationale) and the server's TLS is rustls/ring, which
+    # compiles against musl with musl-tools.
+    #
+    # Issue 471 — BOTH x86_64 and aarch64 (the Docker images are still amd64
+    # only; see docs/docker.md for why that half is harder). aarch64 was
+    # previously declined as needing "a paid larger runner or a cross
+    # toolchain": this takes the cross toolchain, which costs build time
+    # rather than money. `cross` compiles NATIVELY for the target inside a
+    # toolchain container — it does not emulate — so an aarch64 leg costs
+    # roughly what the x86_64 one does, unlike a QEMU-emulated build.
+    #
+    # The x86_64 leg deliberately keeps its original plain-cargo + musl-tools
+    # path rather than moving to `cross` for uniformity: that artifact is
+    # already shipping, and changing how it is built is a risk with no
+    # benefit.
+    #
+    # Gated to `v*` tags + manual dispatch (NOT plain `main` pushes): the
+    # docker jobs already smoke the same `--profile otisk-release --locked`
+    # build on every push, so a per-push binary build would mostly duplicate
+    # that signal at real Actions cost. A dispatch run uploads a
+    # workflow artifact instead of touching any release.
+    if: github.repository == 'contember/otisk' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    # `contents: write` so the release step can create the GitHub Release for
+    # the tag (first job to reach it creates it; re-runs just re-attach).
+    # Job-level perms REPLACE the workflow default, same note as `wasm`.
+    permissions:
+      contents: write
+    strategy:
+      # Don't let one arch failing cancel the other: a release that ships
+      # x86_64 and not aarch64 is worse than one that ships neither silently,
+      # so both legs run to completion and the failure is visible per arch.
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            arch: x86_64
+            cross: false
+          - target: aarch64-unknown-linux-musl
+            arch: aarch64
+            cross: true
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install Rust stable + musl target
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+
+      - name: Install musl toolchain (native leg)
+        if: ${{ !matrix.cross }}
+        # musl-gcc is needed as the C compiler/linker driver for `ring`'s
+        # C/asm objects; everything else in the graph is pure Rust.
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
+
+      - name: Install cross (aarch64 leg)
+        if: ${{ matrix.cross }}
+        # `cross` supplies the aarch64-musl C toolchain `ring` needs, in a
+        # container, so the runner needs no hand-assembled cross compiler.
+        uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2
+        with:
+          tool: cross
+
+      - name: Build otisk + otisk-server (otisk-release profile)
+        # Mirrors the two Dockerfiles exactly (same profile, `--locked`, and
+        # the same feature set): `otisk` builds with default features, and
+        # `otisk-server` adds `s3` so the tarball can serve
+        # `OTISK_STORE_BACKEND=s3` just like the published image can. With
+        # several `-p` flags the feature must be package-qualified, hence
+        # `otisk-server/s3` rather than a bare `s3`.
+        #
+        # musl note: the `s3` graph reaches the network through
+        # reqwest/hyper-rustls — rustls + ring, NO OpenSSL — so it stays
+        # statically linkable against musl with just musl-tools, exactly like
+        # the pre-s3 build. `rustls-native-certs` reads the trust store at
+        # RUNTIME, so the host needs ca-certificates (the Docker image installs
+        # it; a bare tarball deploy must provide it).
+        # `strip = true` on the profile keeps the tarballs lean.
+        #
+        # Issue 467 — stamp the release version + commit, exactly as the
+        # Docker builds do. Without this the static binary reports
+        # `<cargo-version>+dev` / `unknown`, which defeats the parity
+        # assertion for the artifact a binary (non-image) deploy actually
+        # runs. This job is tag-gated, so `github.ref_name` is the tag;
+        # strip the leading `v` to match the version the images and the npm
+        # package report.
+        env:
+          TAG: ${{ github.ref_name }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          OTISK_BUILD_SHA: ${{ github.sha }}
+          CROSS: ${{ matrix.cross }}
+        run: |
+          set -euo pipefail
+          # Only a TAG names a release. On workflow_dispatch `github.ref_name`
+          # is the branch (`main`), and exporting it unguarded stamped the
+          # artifact `engine_version: "main"` — a plausible-looking answer that
+          # is not a version. Leaving it unset lets `option_env!` fall back to
+          # `<cargo-version>+dev`, which is the honest label for a dispatch
+          # build.
+          if [ "$IS_TAG" = "true" ]; then
+            export OTISK_RELEASE_VERSION="${TAG#v}"
+          fi
+          if [ "$CROSS" = "true" ]; then builder=cross; else builder=cargo; fi
+          "$builder" build -p otisk-cli -p otisk-server --features otisk-server/s3 --profile otisk-release --locked --target "$TARGET"
+
+      - name: Install qemu-user-static (aarch64 leg)
+        if: ${{ matrix.cross }}
+        # So the version assertion below can EXECUTE the cross-built binary on
+        # this x86_64 runner. Both binaries are static musl, so `qemu-aarch64`
+        # runs them with no sysroot or interpreter setup.
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-user-static
+
+      - name: Assert the version stamp actually landed in the binaries
+        # Issue 471. v1.6.1 shipped tarballs reporting `1.1.0+dev` because the
+        # build args never reached this job — a GREEN pipeline next to an
+        # unstamped artifact. That is not a mistake to make twice, and the
+        # aarch64 leg adds a fresh way to make it: `cross` runs the compiler
+        # inside a container and passes through only a whitelist of env vars,
+        # so `OTISK_RELEASE_VERSION` is silently empty without the
+        # `Cross.toml` passthrough at the repo root. `option_env!` treats an
+        # empty value as absent, so the failure is invisible at build time.
+        #
+        # This RUNS each binary and compares what it reports, rather than
+        # grepping the file for the version string. Grepping cannot express
+        # the thing that matters: a match proves the bytes exist somewhere,
+        # not that the constant carries them. rustc embeds dependency paths
+        # (`.../clap_lex-1.1.0/src/lib.rs`), so tagging a version that any
+        # dependency also carries would pass a grep on a completely unstamped
+        # binary — a false pass on exactly the bug this step exists to catch.
+        # Executing has no such gap in either direction.
+        #
+        # aarch64 runs under qemu-user (installed above); both binaries are
+        # static musl, so that needs no sysroot.
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+          CROSS: ${{ matrix.cross }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          if [ "$CROSS" = "true" ]; then runner=qemu-aarch64-static; else runner=; fi
+          for bin in otisk otisk-server; do
+            path="target/${TARGET}/otisk-release/${bin}"
+            reported=$(${runner:+$runner }"$path" --version)
+            echo "${bin}: ${reported}"
+            # Word-boundary match so `1.6.2` does not satisfy a check for
+            # `1.6.20` (and vice versa).
+            if ! grep -qE -- "(^| )${version}( |$|\()" <<<"$reported"; then
+              echo "::error::${bin} (${TARGET}) reports '${reported}', which does not carry the" \
+                   "release version ${version}; the OTISK_RELEASE_VERSION stamp did not reach the compiler"
+              exit 1
+            fi
+          done
+          echo "both binaries report the ${version} stamp"
+
+      - name: Package tarballs + checksums
+        # Static strings + trusted GitHub contexts only. On a tag the asset
+        # names carry the tag (otisk-v1.3.0-x86_64-linux-musl.tar.gz); on a
+        # dispatch run they carry the short SHA so artifacts are unambiguous.
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          SHA: ${{ github.sha }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          if [ "$IS_TAG" = "true" ]; then label="$REF_NAME"; else label="${SHA:0:12}"; fi
+          mkdir -p dist
+          # Stage the binary next to the licence and the notices so the tarball
+          # is a complete distribution: a recipient can read the terms and find
+          # the MPL-2.0 source pointer without going back to the repository.
+          for bin in otisk otisk-server; do
+            name="${bin}-${label}-${ARCH}-linux-musl"
+            # Stage OUTSIDE dist/: `dist/` is globbed by upload-artifact and by
+            # the release step, so a staging dir under it would publish the raw
+            # uncompressed binaries alongside the tarballs.
+            stage="${RUNNER_TEMP}/stage/${name}"
+            mkdir -p "$stage"
+            cp "target/${TARGET}/otisk-release/${bin}" "$stage/"
+            cp LICENSE NOTICE THIRD-PARTY-NOTICES.md "$stage/"
+            # FLAT, not a directory: the binary stays at the archive root so
+            # `tar xzf … && ./otisk` works. The text files land beside it.
+            tar -C "$stage" -czf "dist/${name}.tar.gz" "$bin" LICENSE NOTICE THIRD-PARTY-NOTICES.md
+            (cd dist && sha256sum "${name}.tar.gz" > "${name}.tar.gz.sha256")
+          done
+          ls -la dist/
+
+      - name: Upload workflow artifact (all runs)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          # Per-arch: artifact names must be unique across matrix legs.
+          name: linux-binaries-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Attach to GitHub Release (tags only)
+        # Both legs attach to the SAME release for the tag; whichever arrives
+        # first creates it, the other appends its assets.
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          files: dist/*

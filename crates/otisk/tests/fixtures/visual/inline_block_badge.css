@@ -1,0 +1,27 @@
+/* inline_block_badge: Issue 339 — an explicit-width inline-block with
+   padding + border + background must (a) reserve its border-box
+   advance on the line (60 + 2x(12+3) = 90pt, content-box default),
+   (b) inset its interior text by border-left + padding-left (15pt),
+   and (c) paint its background-color and border at the placed line
+   position. Row 2 composes Issue 338: `vertical-align: middle` shifts
+   the decorated box as ONE unit (decoration + interior together).
+   Row 3 is the zero-padding / zero-border control pinning the pre-339
+   geometry (background still paints at the bare 60pt box). */
+body { font-size: 12pt; }
+.badge {
+  display: inline-block;
+  width: 60pt;
+  padding: 12pt;
+  border: 3pt solid #40c040;
+  background-color: #e0ffe0;
+}
+.mid {
+  vertical-align: middle;
+  border-color: #406080;
+  background-color: #f0f4f8;
+}
+.plain {
+  display: inline-block;
+  width: 60pt;
+  background-color: #ffe0e0;
+}

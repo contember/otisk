@@ -1,0 +1,39 @@
+# Keep the Docker build context small + fast — only what `otisk` needs to build
+# should reach the daemon. Everything below is irrelevant to the build.
+
+# Build output (huge; rebuilt inside the image).
+target/
+**/target/
+
+# VCS + agent / scratch dirs.
+.git/
+.jj/
+.mine/
+.claude/
+.github/
+
+# CI / Docker meta (not needed to build the binary).
+Dockerfile
+.dockerignore
+docs/
+
+# Test fixtures, golden images, and example outputs (TEST-only, large).
+**/*.golden.png
+crates/otisk/tests/fixtures/
+examples/*/output.pdf
+examples/*/chrome.pdf
+**/_docker_test.pdf
+
+# `fuzz/` is excluded from the cargo workspace (`exclude = ["fuzz"]`), so it is
+# safe to drop from the build context.
+fuzz/
+
+# NOTE: `crates/otisk-wasm/` is NOT excluded even though `otisk` doesn't need
+# it. It is a workspace member (`members = ["crates/*"]`) referenced by the
+# committed `Cargo.lock`; dropping it would make cargo want to rewrite the lock
+# file, breaking the `--locked` build. It adds negligible size (source only:
+# its `target/` is already excluded).
+
+# Editor / OS noise.
+.DS_Store
+*.swp

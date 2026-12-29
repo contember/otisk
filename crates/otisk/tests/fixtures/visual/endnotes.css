@@ -1,0 +1,45 @@
+/* Issue 109 — endnotes via `flow-into: endnotes` + `@endnotes`.
+ *
+ * Three `<aside class="en">` elements are removed from normal flow at
+ * their source position and collected into a document-end endnotes
+ * section. Unlike footnotes (Issue 56 / Issue 91), endnotes emit no
+ * inline call glyph at the source position; the dedicated endnote
+ * counter (independent of the footnote counter) drives a synthetic
+ * `"<n>. "` marker prepended to each body in the endnotes section.
+ *
+ * The `@endnotes` top-level at-rule styles the section: a 1pt black
+ * border-top + 6pt padding-top above the first body line, plus a
+ * 9pt font size for the auxiliary text style.
+ */
+
+body { font-size: 12pt; color: black; margin: 0; }
+
+h1 {
+    font-size: 20pt;
+    margin: 0 0 12pt 0;
+    color: rgb(0, 51, 102);
+}
+
+p {
+    font-size: 12pt;
+    margin: 0 0 8pt 0;
+}
+
+code {
+    font-family: monospace;
+    font-size: 10pt;
+}
+
+/* The `.en` aside is removed from normal flow at its source position.
+ * Its content (prefixed by an auto `"<n>. "` marker) is rendered as a
+ * block in the document-end endnotes section. */
+.en { flow-into: endnotes; }
+
+/* Issue 109 acceptance bullet — `@endnotes { ... }` styles the
+ * section. The section sits on its own page after all body content
+ * + footnotes have settled. */
+@endnotes {
+    border-top: 1pt solid black;
+    padding-top: 6pt;
+    font-size: 9pt;
+}

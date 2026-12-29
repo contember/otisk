@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- DISCOVERY (161-E): the engine emits U+25CB (WHITE CIRCLE) for the
+     `circle` marker, but the bundled Noto Sans subset
+     (crates/otisk-text/assets/font.ttf) has NO glyph for U+25CB, so it
+     renders as a .notdef tofu box. Chrome (full font stack) draws a
+     proper hollow circle, so this DIVERGES from Chrome; no Chrome ref.
+     Engine-golden-only — pins the current tofu output so a font-subset
+     fix (adding U+25CB) flips it visibly. -->
+<html>
+  <head>
+    <title>list_style_type_circle</title>
+    <link rel="stylesheet" href="list_style_type_circle.css">
+  </head>
+  <body>
+    <ul>
+      <li>Hollow circle one</li>
+      <li>Hollow circle two</li>
+      <li>Hollow circle three</li>
+    </ul>
+  </body>
+</html>

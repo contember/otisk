@@ -1,0 +1,11 @@
+/* break-inside: avoid inside columns — the card must move whole to the
+ * next track rather than tear across the column boundary (Issue 37/356). */
+.cols { column-count: 2; column-gap: 16pt; }
+.cols p { font-size: 10pt; margin: 0 0 5pt 0; }
+.card {
+  break-inside: avoid;
+  background-color: #e7f0e0;
+  border: 1pt solid #4a7a2a;
+  padding: 4pt;
+  font-size: 10pt;
+}

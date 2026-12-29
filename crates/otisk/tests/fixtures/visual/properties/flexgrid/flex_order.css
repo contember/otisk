@@ -1,0 +1,8 @@
+/* order: visual reordering. Document order A,B,C carries order:3,1,2 so
+ * the painted sequence is B (1), C (2), A (3) left to right. Paint colour
+ * tracks the DOM element, so the leftmost box is B's blue. */
+.row { display: flex; gap: 12pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 80pt; height: 50pt; background-color: #b6d0ef; color: #102540; font-size: 18pt; }
+.o1 { order: 1; }
+.o2 { order: 2; }
+.o3 { order: 3; }

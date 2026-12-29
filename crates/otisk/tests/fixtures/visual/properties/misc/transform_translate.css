@@ -1,0 +1,11 @@
+/* transform: translate — px and percentage offsets (CSS Transforms 1 §3).
+ * The engine lowers a non-identity transform into a Fragment::TransformBegin
+ * CTM envelope (crates/otisk-page/src/assemble.rs compose_transform_matrix),
+ * so the painted box moves while its in-flow slot (the .ghost marker) stays.
+ * translate(40px,20px) shifts right+down; translate(50%,0) is resolved
+ * against the box's own border-box width (CSS Transforms %-basis). */
+.stage { position: relative; height: 70pt; margin-bottom: 16pt; background-color: #f0f0f0; }
+.ghost { position: absolute; left: 0; top: 0; width: 120pt; height: 50pt; background-color: #d8d8d8; color: #888; font-size: 12pt; }
+.box { position: absolute; left: 0; top: 0; width: 120pt; height: 50pt; background-color: #6aa9e0; color: #08233f; font-size: 14pt; }
+.px { transform: translate(40px, 20px); }
+.pct { transform: translate(50%, 0); }

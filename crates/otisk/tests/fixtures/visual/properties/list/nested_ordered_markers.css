@@ -1,0 +1,8 @@
+/* nested_ordered_markers: deeply nested <ol> using the engine's own
+   auto markers (per-level li_ordinal numbering, decimal at every
+   level: 1, 1./2./... restart per nested <ol>). Pins the nested-list
+   marker path WITHOUT manual ::before counters. Each level restarts
+   at 1 because li_ordinal counts siblings within the parent <ol>. */
+body { font-size: 13pt; }
+ol { margin: 0 0 0 24pt; padding: 0; }
+li { margin: 0 0 2pt 0; }

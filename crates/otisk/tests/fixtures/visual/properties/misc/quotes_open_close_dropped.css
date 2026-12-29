@@ -1,0 +1,13 @@
+/* ENGINE-REFERENCE: CSS `quotes` + auto <q> quotation marks DROPPED.
+ *
+ * The `quotes` property parses and the depth stack is carried in the
+ * cascade (Issue 243), but the `content: open-quote` / `close-quote`
+ * substitution that the UA `<q>` rule relies on is deferred
+ * (crates/otisk-box-tree/src/build.rs:1178-1183 — ContentItem::Other,
+ * incl. open-quote/close-quote, is "silently dropped"). So the `<q>`
+ * elements render their text WITHOUT the surrounding Czech low-high
+ * quotation marks („…“) this `quotes` value requests. This golden pins
+ * the current quote-less render; no Chrome twin (Chrome would wrap each
+ * <q> in „ … “). See Discoveries. */
+p { font-size: 15pt; }
+q { quotes: "\201E" "\201C" "\2018" "\2019"; }

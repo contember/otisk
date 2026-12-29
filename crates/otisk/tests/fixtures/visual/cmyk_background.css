@@ -1,0 +1,28 @@
+/* cmyk_background — Issue 97 (closes DEVIATIONS 73.B).
+ *
+ * Exercises the typed-`Color` end-to-end path for the
+ * `background-color:` property:
+ *
+ *   * `background-color: cmyk(...)` — Managed CMYK. Under
+ *     `OutputIntent::Fogra39` the four components must land in the
+ *     content stream as a literal `c m y k k` operator (lowercase
+ *     for fill) with no sRGB round-trip.
+ *   * `background-color: device-cmyk(...)` — Device CMYK. The four
+ *     components pass through verbatim regardless of which CMYK
+ *     profile is registered (the author opted out of profile
+ *     management).
+ *   * `background-color: rgb(...)` — Plain sRGB. Under a CMYK intent
+ *     the engine still ICC-converts to CMYK at emit time (the
+ *     pre-Issue-97 behaviour for sRGB authors is preserved).
+ *
+ * The matching integration assertion in `tests/cmyk_background.rs`
+ * byte-greps the rendered PDF (rendered with `ColorProfile::Fogra39`)
+ * for the literal CMYK operands above.
+ */
+
+body { font-size: 12pt; }
+div { width: 60pt; height: 12pt; margin-bottom: 6pt; color: white; }
+
+.managed { background-color: cmyk(0.0, 1.0, 1.0, 0.0); }
+.device  { background-color: device-cmyk(0.7, 0.2, 0.1, 0.0); }
+.srgb    { background-color: rgb(0, 255, 0); }

@@ -1,0 +1,13 @@
+/* Issue 441 — a gradient layer stacked over a solid `background-color`,
+   written through the `background` SHORTHAND comma list (the colour is
+   legal only on the final layer). The first-listed opaque linear
+   gradient paints on top and fills the box; the `#f4c430` colour is
+   emitted UNDER the stack per CSS Backgrounds 3 §3.10 (the engine emits
+   the colour rect first, then the gradient over it). Gradient stops are
+   OPAQUE — alpha in gradient stops is a deferred 439/440 limitation, so
+   the fixture avoids it. Exercises the shorthand's gradient image slot +
+   final-layer colour + correct color-under-layer paint order. */
+.box { width: 240pt; height: 120pt; color: #fff; font: 14pt sans-serif;
+  background:
+    linear-gradient(to right, #e23b3b, #2e5bd8),
+    #f4c430; }

@@ -1,0 +1,30 @@
+/* inline_span_highlight: Issue 382 — a styled inline <span> paints its
+   background / border / padding box PER LINE FRAGMENT (CSS 2.1
+   §10.6.1), not as one rectangle and not only via the padding gap.
+
+   Row 1 is a single-line yellow highlight mark (background only): one
+   filled rect spanning the phrase's glyphs, painted under the text.
+
+   Row 2 is a bordered + padded inline badge: the background rect plus a
+   four-edge border, with the horizontal padding folded into the painted
+   box (the glyphs already sit inside the padding gap) and the vertical
+   padding extending the box up/down WITHOUT growing the line box.
+
+   Row 3 forces the highlight to WRAP: under `box-decoration-break:
+   slice` (the initial value) the background paints one rect per line
+   fragment and — if a border were present — the left rail would paint
+   only on the first fragment, the right only on the last. Here the
+   background-only highlight makes the per-line-fragment slicing visible
+   as one continuous mark that breaks at each line. */
+body { font-size: 12pt; }
+.hl {
+  background-color: #ffff00;
+}
+.badge {
+  background-color: #e8f0ff;
+  border: 1pt solid #3060c0;
+  padding: 1pt 4pt;
+}
+.narrow {
+  width: 180pt;
+}

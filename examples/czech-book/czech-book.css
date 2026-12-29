@@ -1,0 +1,404 @@
+/* Bundled font faces — engine + Chrome both load the same bytes via this
+ * @font-face, so the side-by-side comparison (xtask/regen-example-chrome.sh)
+ * isn't muddied by system-font drift.
+ *
+ * Text face: this example sets its body in EB Garamond, an open-licensed
+ * (SIL OFL 1.1) serif text face with full Czech coverage, shipped as a
+ * single VARIABLE font (one `wght` axis, 400–800). It exercises the
+ * engine's variable-font pipeline (Issue 155): body 400,
+ * bold headings 700 and the title are all served from the one file, each
+ * embedded as a separately-instanced static subset. Noto Sans (which has
+ * verified Czech diacritic coverage + real `smcp`/`onum`/`kern`/`liga`,
+ * pinned by Issue 310) stays in the family list as a glyph fallback. */
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSans-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 700;
+  src: url("assets/NotoSans-Bold.ttf") format("truetype");
+}
+/* EB Garamond: one VARIABLE font (one `wght` axis, 400–800). Both weights
+ * below, body 400 and bold headings 700, are served from this one file:
+ * the engine maps `font-weight` onto the `wght` axis (CSS Fonts 4
+ * §3.1) and embeds a separately-instanced static subset per weight used
+ * (Issue 155). Noto Sans stays in the family list as a glyph fallback. */
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  src: url("assets/EBGaramond-VariableFont_wght.ttf") format("truetype");
+}
+
+/* Czech book — facing-pages literary edition.
+ *
+ * A medium-length Czech book interior: title page → table of contents →
+ * the opening chapters of a genuinely public-domain work (Karel Čapek,
+ * *Válka s mloky*, 1936 — PD since 2009, source: Czech Wikisource).
+ *
+ * This is the gallery's Czech-typography conformance artifact. Where the
+ * English `examples/book/` exercises the three illustration treatments,
+ * this one is text-forward and exercises the engine's ČSN 01 6910 + house-
+ * style book machinery end to end:
+ *
+ *   - lang="cs" on <html> → the engine's Czech single-letter preposition
+ *     keep-rule (Issue 306): the one-letter prepositions/conjunctions
+ *     `k s v z o u a i` are bound to the following word with non-breaking
+ *     glue so they never strand at a line end. The body text is dense with
+ *     them (`v celých`, `s odpuštěním`, `o čem`, `z Cejlonu`, `u svých`).
+ *   - Czech hyphenation patterns (Issues 44/45) via `hyphens: auto` —
+ *     long words (`národohospodářských`, `kinematografického`,
+ *     `místopředseda`) break on Czech syllable boundaries.
+ *   - Knuth-Plass justification (Issues 6/165) at a book measure, with
+ *     `hanging-punctuation: first last force-end` (Issue 308) optically
+ *     straightening the right edge and hanging the opening „ into the
+ *     left margin.
+ *   - Generalized non-breaking glue (Issue 309): name initials
+ *     (`J. van Toch`, `G. H. Bondy`), the `roku 1885` number, and the
+ *     `atd. atd.` abbreviation are kept from breaking across lines.
+ *   - widows / orphans = 3 (Issue 305) — the publisher-grade setting the
+ *     typography roadmap recommends over the CSS default 2/2.
+ *   - Czech display typography: „české uvozovky“ (U+201E … U+201C) on
+ *     every line of dialogue, the pomlčka (en-dash – with spaces) for
+ *     parenthetical breaks, `font-variant: small-caps` chapter labels and
+ *     lead-ins (real `smcp`, incl. accented small caps), and a multi-line
+ *     `::first-letter` drop cap (Issue 296) per chapter.
+ *   - @page :left / :right (Issue 50) with MIRRORED binding margins, a
+ *     verso book-title header, a recto running chapter-title header via
+ *     `string-set` / `string()` (Issue 52), folios, and @page :first
+ *     suppressing the chrome on the title page.
+ *
+ * Known cross-renderer caveat: Chrome has no ČSN single-letter-preposition
+ * rule, so its line breaks differ where a one-letter word would otherwise
+ * fall at a line end; that divergence is expected and is exactly the
+ * behaviour this example demonstrates the engine adds.
+ */
+
+/* ---- Facing-pages geometry ---- */
+
+@page {
+  size: 130mm 200mm;            /* common Czech novel trim */
+  margin: 20mm 16mm 22mm 22mm;  /* top right bottom left (left = inner/binding) */
+}
+
+/* Verso (left-hand) page: binding on the RIGHT; book-title header + folio
+ * anchor to the OUTER (left) edge. */
+@page :left {
+  margin: 20mm 22mm 22mm 16mm;  /* larger margin on the right (binding) */
+  @top-left {
+    content: "Karel Čapek";
+    font-family: "EB Garamond", "Noto Sans", serif;
+    font-size: 8pt;
+    font-style: italic;
+    color: #555;
+  }
+  @bottom-left {
+    content: counter(page);
+    font-family: "EB Garamond", "Noto Sans", serif;
+    font-size: 9pt;
+    color: #444;
+  }
+}
+
+/* Recto (right-hand) page: binding on the LEFT; running header reprints the
+ * current chapter title and the folio anchors to the OUTER (right) edge. */
+@page :right {
+  margin: 20mm 16mm 22mm 22mm;  /* larger margin on the left (binding) */
+  @top-right {
+    content: string(chaptertitle);
+    font-family: "EB Garamond", "Noto Sans", serif;
+    font-size: 8pt;
+    font-style: italic;
+    color: #555;
+  }
+  @bottom-right {
+    content: counter(page);
+    font-family: "EB Garamond", "Noto Sans", serif;
+    font-size: 9pt;
+    color: #444;
+  }
+}
+
+/* Title page (page 1): suppress the running header + folio. */
+@page :first {
+  @top-left { content: ""; }
+  @top-right { content: ""; }
+  @bottom-left { content: ""; }
+  @bottom-right { content: ""; }
+}
+
+/* ---- Body type ---- */
+
+body {
+  font-family: "EB Garamond", "Noto Sans", serif;
+  font-size: 10pt;
+  line-height: 1.5;
+  color: #1a1a1a;
+  margin: 0;
+  hyphens: auto;
+  /* Publisher-grade widow/orphan minimums (roadmap recommendation over the
+   * CSS default 2/2): never leave fewer than three lines of a paragraph
+   * alone at a column top or bottom. */
+  widows: 3;
+  orphans: 3;
+}
+
+/* ---- Title page ---- */
+
+.title-page {
+  text-align: center;
+  padding-top: 28mm;
+}
+
+.title-page .book-author-top {
+  font-size: 12pt;
+  font-variant: small-caps;
+  letter-spacing: 1.5pt;
+  color: #333;
+  margin: 0 0 18pt 0;
+}
+
+.title-page .book-title {
+  font-size: 30pt;
+  font-weight: bold;
+  letter-spacing: -0.5pt;
+  line-height: 1.12;
+  margin: 0 0 6pt 0;
+  color: #111;
+}
+
+.title-page .book-subtitle {
+  font-size: 12pt;
+  font-style: italic;
+  color: #555;
+  margin: 0;
+}
+
+.title-page .book-rule {
+  width: 26mm;
+  border-top: 0.75pt solid #999;
+  margin: 16pt auto 16pt auto;
+}
+
+.title-page .book-imprint {
+  font-size: 9pt;
+  font-variant: small-caps;
+  letter-spacing: 1.5pt;
+  color: #777;
+  margin-top: 44mm;
+}
+
+/* ---- Table of contents ---- */
+
+/* The TOC is auto-generated from `otisk-toc` headings (see the HTML).
+   The engine appends one `.otisk-toc-entry` link per chapter; we only
+   style the generated classes here. A counter numbers the entries
+   (I, II, III) so even the chapter numeral isn't hand-typed. */
+.toc {
+  break-before: page;
+  counter-reset: tocchap;
+}
+
+.toc h2 {
+  font-size: 15pt;
+  font-weight: bold;
+  font-variant: small-caps;
+  letter-spacing: 1pt;
+  text-align: center;
+  margin: 0 0 22pt 0;
+  color: #111;
+}
+
+.toc-part {
+  font-size: 9pt;
+  font-variant: small-caps;
+  letter-spacing: 1.5pt;
+  text-align: center;
+  color: #888;
+  margin: 0 0 14pt 0;
+}
+
+.otisk-toc-entry {
+  /* Issue 377 — the classic book obsah: title flush left, folio flush
+     right, a row of vertically-aligned dot leaders between them. We
+     override the UA sheet's `display: flex` back to `block` so the
+     entry is an ordinary inline line and the `leader('.')` on the
+     title's `::after` (below) fills the slack — giving ALL of it to the
+     leader so the dots reach the folio and the folio lands flush right.
+     (The UA flex rule still ships for back-compat; the example just
+     prefers leaders, the book-correct rendering.) */
+  display: block;
+  counter-increment: tocchap;
+  font-size: 10.5pt;
+  margin: 0 0 10pt 0;
+  padding-bottom: 2pt;
+  border-bottom: 0.25pt dotted #bbb;
+}
+
+.otisk-toc-title {
+  font-variant: small-caps;
+  letter-spacing: 0.5pt;
+  color: #222;
+}
+
+/* Auto chapter numeral — "I · ", "II · ", … — drawn from the entry
+   counter, so the numeral is never duplicated in the source. */
+.otisk-toc-title::before {
+  content: counter(tocchap, upper-roman) " · ";
+}
+
+/* Issue 377 — dot leader between the chapter title and the folio. The
+   leader expands to consume the line's leftover space; the dots align
+   to a grid measured from the right edge, so they line up vertically
+   across every entry (the classic typesetting rule). */
+.otisk-toc-title::after {
+  content: leader('. ');
+  color: #999;
+}
+
+.otisk-toc-folio {
+  font-size: 10pt;
+  color: #555;
+}
+
+/* ---- Chapters ---- */
+
+.chapter {
+  break-before: page;
+}
+
+.chapter h1 {
+  /* string-set feeds the recto running header (Issue 52). */
+  string-set: chaptertitle content();
+  font-size: 17pt;
+  font-weight: bold;
+  text-align: center;
+  letter-spacing: 0.3pt;
+  margin: 6mm 0 2pt 0;
+  color: #111;
+  /* A chapter title must never hyphenate; let it wrap whole-word. */
+  hyphens: none;
+}
+
+.chapter .chapter-label {
+  font-size: 8.5pt;
+  font-variant: small-caps;
+  letter-spacing: 2.5pt;
+  text-align: center;
+  color: #888;
+  margin: 0 0 8pt 0;
+}
+
+.chapter p {
+  margin: 0;
+  text-align: justify;
+  /* NOTE: body paragraphs MUST be allowed to split across pages (a long
+     paragraph that can't fit the remaining space would otherwise bounce
+     whole and leave a near-empty page / strand a drop cap). orphans/widows:3
+     controls break quality. `break-inside: avoid` is reserved for genuine
+     keep-together blocks (.card etc.), NOT body prose. */
+  text-indent: 1.4em;
+  /* Issue 308 — optical margin alignment (CSS Text 4 §9.2): opening „ hangs
+   * into the left margin; line-end stops / commas / hyphens hang past the
+   * right edge, optically straightening the justified column. */
+  hanging-punctuation: first last force-end;
+}
+
+/* The opening paragraph: no indent (the drop cap stands in for it) and a
+ * small-caps lead-in on its first words. */
+.chapter p.opening {
+  text-indent: 0;
+  margin-bottom: 2pt;
+}
+
+.chapter p.opening .lead-in {
+  font-variant: small-caps;
+  letter-spacing: 0.5pt;
+}
+
+/* Drop cap — float: left at multi-line cap height via the real
+ * `::first-letter` pseudo (Issue 296). The float narrows the following
+ * inline lines so they wrap around the cap. */
+.chapter p.opening::first-letter {
+  float: left;
+  font-size: 40pt;
+  line-height: 0.8;
+  font-weight: bold;
+  padding: 2pt 6pt 0 0;
+  /* Issue 304 — the engine folds a floated `::first-letter`'s bottom margin
+   * into its exclusion band; this pushes the first full-width line that
+   * resumes below the cap clear of its descender. */
+  margin-bottom: 12pt;
+  color: #111;
+}
+
+/* The shop-sign display line in chapter III ("BONDY"). */
+.sign {
+  text-align: center;
+  font-size: 17pt;
+  font-weight: bold;
+  letter-spacing: 6pt;
+  color: #111;
+  margin: 12pt 0 12pt 0;
+}
+
+/* Captain van Toch's engraved business card (chapter III) — a centred
+ * display block: small-caps name over two finer address lines. */
+.card {
+  text-align: center;
+  break-inside: avoid;
+  margin: 14pt 0 14pt 0;
+}
+
+.card .card-name {
+  font-variant: small-caps;
+  letter-spacing: 2pt;
+  font-size: 11pt;
+  font-weight: bold;
+  color: #111;
+  margin-bottom: 3pt;
+}
+
+.card .card-line {
+  font-size: 9pt;
+  letter-spacing: 0.3pt;
+  color: #555;
+}
+
+/* The paragraph after the centred sign resumes flush (no first-line indent,
+ * matching the convention that a paragraph following display matter is the
+ * continuation of the preceding thought). */
+.chapter p.after-sign {
+  text-indent: 0;
+}
+
+/* ---- SVG ornaments (hand-authored; exercise the svg2pdf Form-XObject
+ * path, Issue 253). Painted as a centred background-image on a sized
+ * in-flow block so the block cursor advances (an in-flow <img> does not —
+ * DEVIATIONS, Issue 42). `background-image: url(*.svg)` shares the decode +
+ * embed surface with `<img src="*.svg">`. ---- */
+
+/* Chapter-opener divider — a centred salamander (newt) flanked by rules, below the chapter label (themed for Válka s mloky). */
+.chapter .divider-row {
+  width: 100%;
+  height: 5mm;
+  margin: 2pt 0 16pt 0;
+  background-image: url("assets/divider-salamander.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 48mm 4.8mm;
+}
+
+/* End-of-chapter dingbat. */
+.chapter .dingbat-row {
+  width: 100%;
+  height: 8mm;
+  margin: 16pt 0 0 0;
+  background-image: url("assets/dingbat-salamander.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14mm 8mm;
+}

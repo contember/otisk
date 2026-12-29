@@ -1,0 +1,4 @@
+/* rgb_modern_space: modern whitespace-separated `rgb(R G B)` (CSS
+   Color 4 §4.1 modern grammar — no commas). Same colour as the legacy
+   comma fixture; pins the modern grammar branch in parse_color_function. */
+.panel { width: 220pt; height: 48pt; background-color: rgb(34 68 102); color: white; font: 14pt sans-serif; padding: 8pt; }

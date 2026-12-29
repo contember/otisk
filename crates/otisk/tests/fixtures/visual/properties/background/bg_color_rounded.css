@@ -1,0 +1,6 @@
+/* background-color × rounded corners — a solid fill on a box with a
+   large `border-radius` and no border. The fill itself must be clipped
+   to the rounded contour (background-clip defaults to border-box), so
+   the painted colour has curved corners against the page white. */
+.box { width: 220pt; height: 80pt; border-radius: 28pt; background-color: #c0392b;
+  color: #fff; font: 14pt sans-serif; padding: 14pt; box-sizing: border-box; }

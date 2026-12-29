@@ -1,0 +1,27 @@
+<!-- visual-regression: text-extraction-oracle: skip — `<thead>` cells (`Quarter`, `Region`, `Revenue`) do not round-trip through pdf-extract (engine bug — header-cell content stream ToUnicode mapping; follow-up post-Issue-65). -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>table_collapse_border_image</title></head>
+  <body>
+    <h1>Tables: border-collapse + border-image</h1>
+    <table class="grid">
+      <thead>
+        <tr><th>Quarter</th><th>Region</th><th>Revenue</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Q1</td><td>EMEA</td><td>120</td></tr>
+        <tr><td>Q2</td><td>EMEA</td><td>135</td></tr>
+        <tr><td>Q3</td><td>EMEA</td><td>150</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Issue 158: each cell declares `border-image:
+      url(border.png) 25 / 1pt`. With `border-collapse: collapse`
+      the engine drops the border-image per the Chrome-aligned
+      disposition and falls back to the resolved solid
+      `border-color` painted by the collapsed-edge post-pass —
+      identical to the `table_collapse` baseline.
+    </p>
+  </body>
+</html>

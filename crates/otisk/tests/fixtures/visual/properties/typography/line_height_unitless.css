@@ -1,0 +1,8 @@
+/* line_height_unitless: a bare number (`line-height: 2`) inherits as a
+   factor and multiplies the element's own font-size. Pins wide leading
+   on a wrapped paragraph (12pt × 2 = 24pt line box). */
+body { font-size: 12pt; }
+p {
+  width: 300pt;
+  line-height: 2;
+}

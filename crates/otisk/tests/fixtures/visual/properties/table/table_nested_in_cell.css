@@ -1,0 +1,9 @@
+/* nested table inside a cell — a 2×2 inner table lives in the second
+   cell of a single outer row. The inner table runs its own auto layout
+   + paints its own cells inside the host cell's content box, and the
+   host cell/row grow to contain it. Distinct colours separate the two
+   levels. */
+body { font-size: 11pt; }
+table { border-collapse: collapse; }
+.outer > tr > td, .outer td { border: 1pt solid #333; padding: 6pt; vertical-align: top; }
+.inner td { border: 1pt solid #1437a6; padding: 3pt; background: #eef; }

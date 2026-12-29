@@ -1,0 +1,8 @@
+/* vertical-align: middle on a table cell — the probe cell's single text
+   line must be centred vertically in the 100pt row. Isolated keyword
+   test. */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+td { border: 1pt solid #333; padding: 2pt; }
+td.tall .box { height: 100pt; width: 40pt; background: #eef; }
+td.probe { vertical-align: middle; }

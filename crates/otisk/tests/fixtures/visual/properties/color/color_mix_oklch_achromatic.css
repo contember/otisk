@@ -1,0 +1,5 @@
+/* color_mix_oklch_achromatic: mixing two achromatic colours
+   (white, black) in OKLCH — both have a powerless (undefined) hue, so
+   the result is a neutral grey with no hue artefact (CSS Color 4 §12.4
+   powerless components). Pins the achromatic / powerless-hue case. */
+.panel { width: 240pt; height: 48pt; background-color: color-mix(in oklch, white, black); color: white; font: 14pt sans-serif; padding: 8pt; }

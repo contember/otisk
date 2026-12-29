@@ -1,0 +1,8 @@
+Vendored from github.com/typst/svg2pdf at commit 6e59bef (2026-01-24).
+Original copyright by Typst contributors.
+See LICENSE-MIT / LICENSE-APACHE.
+Local modifications tracked in CHANGELOG-LOCAL.md.
+
+Upstream's own NOTICE file (CC0 statement for the ICC profiles bundled
+under `src/icc/*`) is preserved verbatim in NOTICE-UPSTREAM in this
+directory.

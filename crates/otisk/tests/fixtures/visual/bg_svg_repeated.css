@@ -1,0 +1,36 @@
+/* bg_svg_repeated: Issue 254 — three repeating CSS background-image
+   dispositions on the bundled `assets/logo.svg`. Exercises the PDF
+   tiling-pattern dispatch (`/PatternType 1`) wrapping the Issue 253
+   Form XObject splice. Repeat / RepeatX / RepeatY cover the
+   `BackgroundTile` enum surface (the NoRepeat path is covered by
+   `bg_svg_single`). */
+
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 2pt; color: #444; }
+
+.tile, .tile-x, .tile-y {
+  width: 200pt;
+  height: 60pt;
+  background-color: #f0f0f0;
+  margin-bottom: 8pt;
+  color: #999;
+}
+
+.tile {
+  background-image: url("assets/logo.svg");
+  background-size: 24pt 24pt;
+  background-repeat: repeat;
+}
+
+.tile-x {
+  background-image: url("assets/logo.svg");
+  background-size: 30pt 30pt;
+  background-repeat: repeat-x;
+}
+
+.tile-y {
+  background-image: url("assets/logo.svg");
+  background-size: 30pt 30pt;
+  background-repeat: repeat-y;
+}

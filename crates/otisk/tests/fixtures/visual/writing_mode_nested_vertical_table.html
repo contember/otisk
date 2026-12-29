@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Issue 129 — per-subtree writing-mode rotation (closes 111.B).
+     The body is in the initial `horizontal-tb` writing mode; the
+     middle `<table>` overrides to `vertical-rl` so the table rotates
+     while the surrounding paragraphs stay horizontal. The pHash
+     comparator pins the rasterised pixels; the text-extraction
+     oracle is skipped per Issue 128's precedent (CTM rotations
+     reorder glyph PDF positions in ways that confuse pdftotext
+     word reconstruction). -->
+<html>
+<body>
+<p>Surrounding paragraph above the rotated table.</p>
+<table>
+<tr><td>R1C1</td><td>R1C2</td></tr>
+<tr><td>R2C1</td><td>R2C2</td></tr>
+</table>
+<p>Surrounding paragraph below the rotated table.</p>
+</body>
+</html>

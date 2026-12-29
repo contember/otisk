@@ -1,0 +1,238 @@
+[package]
+name = "otisk"
+# `otisk` and `otisk-wasm` share one version line. Releases are cut from `v*`
+# git tags and report the tag, not this number (`docs/versioning.md` §1.4).
+version = "1.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "The otisk HTML/CSS to PDF/X-4 engine: the public `Engine` API and the render pipeline, re-exporting the `otisk-*` crates it is built from."
+
+[dependencies]
+# The workspace crates the engine is built from. Each is re-exported under the
+# matching `otisk::*` module (see `src/lib.rs`).
+#
+# Colour engine. Re-exported as `otisk::color`; the stylesheet-to-registry
+# bridge is `otisk::color_bridge`.
+otisk-color = { path = "../otisk-color" }
+
+# CSS engine: value/property AST, selector adapter, cascade, computed style.
+# Re-exported as `otisk::style`.
+otisk-style = { path = "../otisk-style" }
+
+# Text engine: fonts, FontProvider/FontCache, hyphenation, smart punctuation.
+# Re-exported as `otisk::text`.
+otisk-text = { path = "../otisk-text" }
+
+# SVG decode core. Re-exported as `otisk::svg`; the SVG-to-PDF emit tier is
+# `otisk::svg_emit`, from otisk-pdf.
+otisk-svg = { path = "../otisk-svg" }
+
+# Image decode tier. Re-exported as `otisk::image`.
+otisk-image = { path = "../otisk-image" }
+
+# Box-tree builder (Document + StyleMap to BoxArena). Re-exported as
+# `otisk::box_tree`.
+otisk-box-tree = { path = "../otisk-box-tree" }
+
+# Layout engine (BoxArena to positioned fragments). Re-exported as
+# `otisk::layout`.
+otisk-layout = { path = "../otisk-layout" }
+
+# Pagination and page assembly. Re-exported as `otisk::page`. The
+# `raster-preview` feature forwards to `otisk-page/raster-preview`.
+otisk-page = { path = "../otisk-page" }
+
+# Engine configuration and error surface. Re-exported as
+# `otisk::{options, error}`. `compressed-objstm` forwards here.
+otisk-options = { path = "../otisk-options" }
+
+# PDF/X-4 emitter and the SVG Form-XObject splice. Re-exported as
+# `otisk::{pdf, svg_emit}`. `compressed-objstm` forwards here.
+otisk-pdf = { path = "../otisk-pdf" }
+
+# HTML5 DOM arena. Re-exported as `otisk::dom`.
+otisk-dom = { path = "../otisk-dom" }
+
+# Asset resolution. Re-exported as `otisk::asset`. The `http` feature forwards
+# to `otisk-asset/http` (the optional `HttpResolver`).
+otisk-asset = { path = "../otisk-asset" }
+
+# Diagnostics and localisation. Re-exported as `otisk::diag`.
+otisk-diag = { path = "../otisk-diag" }
+
+# The crates below are named directly by this crate. Only `pdf-writer`,
+# `subsetter`, `ttf-parser` and `fontdb` are used by the pipeline itself; the
+# rest are reached only from tests, or not from this crate's code at all
+# (their users are the `otisk-*` crates, which declare them too). Removing or
+# demoting one is a dependency change, not a comment change: the feature lists
+# below take part in Cargo's feature unification for the whole build.
+thiserror = "2.0"
+
+# Servo's HTML5 parser and its companion crates (SPECIFICATION.md §3.1, §6.1).
+# The DOM itself is in otisk-dom.
+html5ever = "0.39"
+markup5ever = "0.39"
+tendril = "0.4"
+string_cache = "0.8"
+
+# Servo `selectors` and the `cssparser` major it re-exports types from; the
+# two must move together or the selector API sees two different `ParseError`
+# types. `precomputed-hash` is the trait `SelectorImpl` atoms implement. The
+# selector adapter is in otisk-style.
+selectors = "0.38"
+cssparser = "0.37"
+precomputed-hash = "0.1"
+
+# Flex and table track sizing; used by otisk-layout.
+taffy = "0.10"
+
+# Shaping (`rustybuzz`) and font tables (`ttf-parser`); spec §6.1 rows "Text
+# shaping" and "Font parsing". The pipeline reads font names with ttf-parser.
+rustybuzz = "0.20"
+ttf-parser = "0.25"
+
+# PDF writer and TrueType subsetter, used by the pipeline's font emit.
+# Subsetting is ahead of spec §7 Fáze 1's "no subsetting yet"; see
+# DEVIATIONS.md.
+pdf-writer = "0.14"
+subsetter = "0.2"
+
+# Raster codecs. `default-features = false` keeps only PNG and JPEG here;
+# otisk-image adds WebP for decoding, and Cargo unifies the two lists. Pure
+# Rust, so it builds for wasm32.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+# SVG: the vendored `svg2pdf` (`crates/svg2pdf/`), `usvg` with SVG `<text>`
+# support, and `fontdb`, which carries the document's faces into usvg so SVG
+# text resolves to the same fonts as HTML text. Versions come from the
+# workspace pins in the root Cargo.toml.
+svg2pdf = { path = "../svg2pdf" }
+usvg = { workspace = true, features = ["text"] }
+fontdb = { workspace = true }
+
+# Read-only XML DOM; the SVG CMYK / spot-colour pre-pass in otisk-svg uses it.
+# 0.20 matches the copy usvg already pulls.
+roxmltree = "0.20"
+
+# FxHash, for hot internal maps with integer keys that are never iterated
+# for output, so it cannot affect determinism.
+rustc-hash = "2"
+
+# Pure-Rust zlib inflate, already linked through `image`.
+miniz_oxide = "0.8"
+
+# The Unicode Bidirectional Algorithm (UAX #9). A pure function of the text,
+# so it is deterministic across native and wasm.
+unicode-bidi = "0.3"
+
+# Knuth-Liang hyphenation. Defaults are off: the dictionaries otisk-text
+# supports are vendored as `.bincode` files instead of the crate's 2.8 MiB
+# `embed_all` set.
+hyphenation = { version = "0.8", default-features = false }
+
+# `visual_regression` feature only (see `[features]`). Spec §9.2 names
+# pdfium-render as the rasteriser; `pdfium-render` binds libpdfium at run time
+# (`PDFIUM_DYNAMIC_LIB_PATH` or the system search path). `image_hasher`
+# provides the pHash used by the engine-vs-engine and WeasyPrint comparisons,
+# `image-compare` the SSIM used by the Chrome-reference comparison.
+pdfium-render = { version = "0.9", optional = true }
+image_hasher = { version = "3.1", optional = true }
+image-compare = { version = "0.5", optional = true }
+
+# `wasm_parity` feature only. It is in `[dependencies]` because Cargo does not
+# allow optional dev-dependencies; only `tests/wasm_parity.rs` uses it.
+wasmtime = { version = "44.0", optional = true }
+# SHA-256 digests of rendered PDFs, used by the integration tests.
+sha2 = "0.10"
+
+# `compressed-objstm` feature only: the `/ObjStm` post-process (PDF 1.5+,
+# ISO 32000-1 §7.5.7) in otisk-pdf. Off by default, so the default build does
+# not link it. See the workspace `lopdf` entry and otisk-pdf's feature note
+# for wasm32.
+lopdf = { workspace = true, optional = true }
+
+[dev-dependencies]
+# Round-trips rendered PDFs through a real text extractor to check the
+# ToUnicode CMaps. 0.12 reads PDFs with the same lopdf (0.42) as the
+# `compressed-objstm` pass, so the test build compiles one lopdf.
+pdf-extract = "0.12"
+
+# Micro-benchmarks under `benches/`. Defaults are off to drop the HTML report
+# generator; `cargo_bench_support` is what makes `criterion_main!` build under
+# `cargo bench`.
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+
+# The public-API snapshot test (`tests/public_api.rs`): `syn` parses the
+# `otisk` and `otisk-wasm` sources (`full` for every item kind, `visit` for
+# the walker) and `walkdir` finds the files.
+syn = { version = "2.0", features = ["full", "visit"] }
+walkdir = "2.5"
+
+# `tests/pdf_spec_rules.rs` reads the output of `qpdf --json`.
+serde_json = "1.0"
+
+# Test support for the integration tests, reached through the `otisk::text`
+# and `otisk::layout` re-exports: the in-memory TTC / WOFF / WOFF2 builders,
+# the synthetic "Morx Test" / "CFF Test" faces and `BundledFontProvider`.
+# Dev-dependency features are not unified into a normal build, so the CLI,
+# the server and the wasm bundle never carry them.
+otisk-text = { path = "../otisk-text", features = ["test-support"] }
+otisk-layout = { path = "../otisk-layout", features = ["test-support"] }
+
+[features]
+# Opt-in visual regression harness (`tests/visual_regression.rs`). Needs a
+# pdfium library at run time; see that file for the comparator policy and the
+# `UPDATE_GOLDEN=1` workflow.
+visual_regression = ["dep:pdfium-render", "dep:image_hasher", "dep:image-compare"]
+
+# Raster preview backend: rasterises each page's fragment list to an RGBA8
+# bitmap (`otisk::page::raster`). Off by default, so the PDF build and the
+# `wasm_parity` baselines do not depend on it. `otisk-wasm` and `otisk-server`
+# turn it on. See `docs/raster-preview.md`.
+raster-preview = ["otisk-page/raster-preview"]
+
+# WASM parity harness (`tests/wasm_parity.rs`). The test builds `otisk-wasm`
+# for `wasm32-unknown-unknown` with its `parity_export` feature, runs every
+# fixture natively and under wasmtime, and asserts byte-identical PDFs.
+wasm_parity = ["dep:wasmtime"]
+
+# veraPDF preflight gate (`tests/verapdf_preflight.rs`). Adds no dependencies:
+# the test runs a `verapdf` binary from PATH and skips with a warning when
+# there is none (CI's `verapdf-preflight` job has one). It validates against
+# PDF/A-4, because veraPDF ships no PDF/X-4 profile (DEVIATIONS.md 55.4), and
+# fails on any failed rule outside the documented PDF/A-4 vs PDF/X-4
+# ALLOW_LIST.
+verapdf = []
+
+# Compressed object streams: `otisk::pdf::objstm_post::rebuild_with_objstm`
+# and `RenderOptions::compress_objstm`. Off by default; CI tests it through
+# `--all-features`.
+compressed-objstm = ["dep:lopdf", "otisk-pdf/compressed-objstm", "otisk-options/compressed-objstm"]
+
+# Opt-in HTTP(S) asset resolver (`otisk::HttpResolver`). Spec §3.7: the engine
+# never fetches on its own; this only makes a resolver available for callers
+# to pass in. Default builds are network-free.
+http = ["otisk-asset/http", "otisk-style/http"]
+
+[lints]
+workspace = true
+
+# Criterion drives the benchmark, so the default libtest harness is off.
+[[bench]]
+name = "render"
+harness = false
+
+# One runner for every example under `<repo-root>/examples/<slug>/`:
+#
+#   cargo run --example render -- <slug>   # render one example
+#   cargo run --example render -- --all    # render every example
+#
+# Per-example settings (CMYK output intent, bundled ICC profiles) live in an
+# optional `examples/<slug>/example.toml`; see the runner's module docs. The
+# `web-ui` example is a static browser bundle, not a document, and is skipped.
+[[example]]
+name = "render"
+path = "examples/render.rs"

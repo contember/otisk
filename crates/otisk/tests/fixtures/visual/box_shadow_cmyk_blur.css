@@ -1,0 +1,25 @@
+/* box_shadow_cmyk_blur — Issue 120 (CMYK widening of blurred `box-shadow`).
+ *
+ * Phase 5 Issue 98 closed Phase 4 DEVIATIONS 73.D for the sharp
+ * `box-shadow` path — `box-shadow: 0 0 0 cmyk(...)` lands verbatim in
+ * the fill operator under FOGRA39. The blurred path still collapsed to
+ * `/DeviceRGB` at the bitmap-encode seam because the image XObject
+ * was 3-channel. Issue 120 widens the blurred path to emit a
+ * `/DeviceCMYK` image XObject (Path A from the brief: single-colour
+ * 4-channel bitmap + alpha SMask) when the resolved shadow `Color` is
+ * CMYK AND the output intent is CMYK.
+ *
+ * The fixture renders under `ColorProfile::Fogra39`; the matching
+ * integration assertion in `tests/issue_120_box_shadow_cmyk_blur.rs`
+ * byte-greps the rendered PDF for `/DeviceCMYK` inside the shadow
+ * image XObject dict.
+ */
+
+body { font-size: 12pt; }
+.shadow {
+  width: 60pt;
+  height: 12pt;
+  margin: 12pt;
+  background-color: white;
+  box-shadow: 0 4pt 8pt cmyk(0, 0, 0, 0.5);
+}

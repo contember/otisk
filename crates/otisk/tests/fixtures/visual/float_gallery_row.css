@@ -1,0 +1,24 @@
+/* float_gallery_row: Issue 334 — band-based same-side float placement
+   (CSS 2.1 §9.5.1). Four `float: left` tiles, 130pt wide each, in the
+   ~454pt A4 content strip: A + B + C share one band (390pt fits), D
+   (the fourth) does not fit and drops below the band's SHORTEST tile
+   (rule 3 drop-down), sliding left past the still-active taller
+   tiles. The body paragraph anchors beside the FIRST tile (per-BFC
+   float anchor — pre-334 it snapped to the LAST float's top) and its
+   lines narrow past the COMBINED band exclusion, re-expanding in
+   steps as each tile's bottom is passed. The final `clear: both`
+   paragraph starts strictly below the wrapped fourth tile. */
+body { font-size: 11pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+.lead { font-style: italic; }
+.tile {
+  float: left;
+  width: 130pt;
+  color: #ffffff;
+}
+.a { height: 90pt; background-color: #c83232; }
+.b { height: 75pt; background-color: #3264c8; }
+.c { height: 60pt; background-color: #32a050; }
+.d { height: 45pt; background-color: #c89632; }
+.cleared { clear: both; background-color: #ffe8c8; padding: 4pt; }

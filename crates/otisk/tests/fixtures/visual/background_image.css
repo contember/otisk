@@ -1,0 +1,36 @@
+/* background_image: Issue 43 — three CSS background-image dispositions
+   on the bundled `assets/logo.png` (the same image the image_embed
+   fixture uses, so the cache-share invariant is also visible in the
+   PDF: every `<img>`-or-bg reference to `assets/logo.png` lives in one
+   image XObject). */
+
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 2pt; color: #444; }
+
+.cover, .contain, .tile {
+  width: 200pt;
+  height: 80pt;
+  background-color: #f0f0f0;
+  margin-bottom: 8pt;
+  color: #999;
+}
+
+.cover {
+  background-image: url("assets/logo.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.contain {
+  background-image: url("assets/logo.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.tile {
+  background-image: url("assets/logo.png");
+  background-size: 30pt 30pt;
+  background-repeat: repeat;
+}

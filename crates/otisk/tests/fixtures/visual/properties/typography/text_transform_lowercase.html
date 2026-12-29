@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: text-transform rewrites the rendered glyphs
+     (uppercase source -> lowercase render) so rendered words diverge
+     from the HTML source. Visual golden + Chrome cross-check gate it. -->
+<html>
+  <head>
+    <title>text_transform_lowercase</title>
+    <link rel="stylesheet" href="text_transform_lowercase.css">
+  </head>
+  <body>
+    <p>LOWERCASE FOLDS EVERY LETTER TO ITS SMALL FORM.</p>
+  </body>
+</html>

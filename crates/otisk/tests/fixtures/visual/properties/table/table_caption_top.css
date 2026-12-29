@@ -1,0 +1,8 @@
+/* caption-side: top (the initial value) — the caption box stacks ABOVE
+   the row grid and the table wrapper reserves height for both. Explicit
+   `caption-side: top` pins the keyword parse even though it matches the
+   default. */
+body { font-size: 12pt; }
+table { border-collapse: collapse; caption-side: top; }
+caption { font-weight: bold; padding: 4pt; }
+td { border: 1pt solid #333; padding: 4pt; }

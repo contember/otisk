@@ -1,0 +1,14 @@
+/* outline_offset: `outline-offset` pushes the outline ring outward from
+   the border edge by the given length, leaving a visible gap (CSS UI 3
+   §4.3). An 8pt offset puts a clear band of page background between the
+   box's blue border and the orange outline ring. Still no layout shift.
+   The `.pad` wrapper gives the offset ring room to paint. */
+body { font-size: 12pt; }
+.pad { padding: 20pt; }
+.box {
+  outline: 3pt solid #e08020;
+  outline-offset: 8pt;
+  border: 2pt solid #4040c0;
+  padding: 6pt;
+  background-color: #e0e0ff;
+}

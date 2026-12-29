@@ -1,0 +1,9 @@
+/* text_indent_hanging: a negative `text-indent` against a left padding
+   produces a hanging indent — the first line pulls left of the
+   continuation lines. Pins the negative-indent path. */
+body { font-size: 12pt; }
+p {
+  width: 300pt;
+  padding-left: 24pt;
+  text-indent: -24pt;
+}

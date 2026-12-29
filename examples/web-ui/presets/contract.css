@@ -1,0 +1,248 @@
+/* Contract — Phase C example #3.
+ *
+ * Multi-page legal-style agreement with numbered clauses, a parties
+ * block, a preamble, and signature + witness blocks. Designed to flow
+ * across multiple A4 pages with conservative margins, justified
+ * paragraphs, and a serif body face.
+ *
+ * Exercises:
+ *   - Multi-page document flow under default block layout.
+ *   - @page margin boxes: document title in @top-right and page
+ *     numbering in @bottom-center.
+ *   - text-align: justify on body paragraphs (Issues 43-46).
+ *   - Flexbox parties-band laying out supplier vs. customer.
+ *   - break-inside: avoid on the signature block so the witness
+ *     lines do not split across the last two pages.
+ *   - Hanging indent on numbered clauses via flex (clause-num /
+ *     clause-body two-column layout).
+ *   - <em> + <strong> mixed weight + italic via the bundled Noto Sans
+ *     Regular + Bold + Italic.
+ *
+ * Differentiation from `paper` (Phase B): both are multi-page text
+ * documents, but `paper` is academic/scientific (footnotes,
+ * endnotes, citation-style references, prose). `contract` is legal
+ * (numbered clauses, no footnotes, signature + witness blocks at
+ * the end, parties-band header). Different visual aesthetic,
+ * different content shape.
+ *
+ * Cross-ref: docs/tutorial.md §8 (multi-page + @page).
+ */
+
+@page {
+  size: A4;
+  margin: 28mm 22mm 26mm 22mm;
+  @top-right {
+    content: "Framework supply agreement · FW-2026-014";
+    font-size: 8pt;
+    color: #666;
+  }
+  @bottom-center {
+    content: "Page " counter(page) " of " counter(pages);
+    font-size: 9pt;
+    color: #666;
+  }
+}
+
+body {
+  font-family: serif;
+  font-size: 11pt;
+  line-height: 1.5;
+  color: #111;
+  margin: 0;
+}
+
+/* ---- Header block ---- */
+
+.contract-head {
+  text-align: center;
+  margin-bottom: 18pt;
+}
+
+.doc-type {
+  font-family: sans-serif;
+  font-size: 18pt;
+  font-weight: bold;
+  color: rgb(0, 51, 102);
+  letter-spacing: 1pt;
+  text-transform: uppercase;
+  margin-bottom: 4pt;
+}
+
+.doc-ref {
+  font-size: 10pt;
+  color: #666;
+  margin-bottom: 14pt;
+  letter-spacing: 0.5pt;
+}
+
+/* ---- Parties band ---- */
+
+.parties-band {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  margin-bottom: 14pt;
+  padding: 10pt 0;
+  border-top: 0.5pt solid #999;
+  border-bottom: 0.5pt solid #999;
+  gap: 12pt;
+}
+
+.party-block {
+  flex: 1 1 0;
+  font-size: 10pt;
+  line-height: 1.4;
+}
+
+.party-role {
+  font-family: sans-serif;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 1.5pt;
+  color: #666;
+  margin-bottom: 3pt;
+}
+
+.party-name {
+  font-weight: bold;
+  font-size: 11pt;
+  color: rgb(0, 51, 102);
+  margin-bottom: 2pt;
+}
+
+.party-line {
+  color: #222;
+}
+
+/* ---- Preamble ---- */
+
+.preamble {
+  font-size: 11pt;
+  line-height: 1.55;
+  text-align: justify;
+  margin-bottom: 14pt;
+  padding-top: 8pt;
+}
+
+.preamble em {
+  font-style: italic;
+}
+
+/* ---- Numbered clauses ---- */
+
+.clause {
+  display: flex;
+  margin-bottom: 14pt;
+  break-inside: auto;
+  gap: 10pt;
+}
+
+.clause-num {
+  flex: 0 0 24pt;
+  font-family: sans-serif;
+  font-size: 12pt;
+  font-weight: bold;
+  color: rgb(0, 51, 102);
+  text-align: right;
+  padding-top: 1pt;
+}
+
+.clause-body {
+  flex: 1 1 0;
+}
+
+.clause-body h3 {
+  font-family: sans-serif;
+  font-size: 11pt;
+  font-weight: bold;
+  color: rgb(0, 51, 102);
+  margin: 0 0 4pt 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+}
+
+.clause-body p {
+  margin: 0 0 6pt 0;
+  text-align: justify;
+}
+
+.clause-body strong {
+  font-weight: bold;
+}
+
+/* ---- Signature block ---- */
+
+.signature-block {
+  margin-top: 20pt;
+  padding-top: 12pt;
+  border-top: 1pt solid rgb(0, 51, 102);
+  break-inside: avoid;
+}
+
+.signature-intro {
+  font-size: 10pt;
+  font-style: italic;
+  text-align: justify;
+  color: #333;
+  margin-bottom: 18pt;
+}
+
+.sig-columns {
+  display: flex;
+  justify-content: space-between;
+  gap: 24pt;
+}
+
+.sig-col {
+  flex: 1 1 0;
+}
+
+.sig-party {
+  font-family: sans-serif;
+  font-size: 9pt;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+  color: #666;
+  margin-bottom: 24pt;
+}
+
+.sig-line {
+  border-bottom: 0.75pt solid #111;
+  margin-bottom: 6pt;
+  width: 100%;
+}
+
+.sig-name {
+  font-size: 10pt;
+  font-weight: bold;
+  margin-bottom: 1pt;
+}
+
+.sig-role {
+  font-size: 9pt;
+  color: #444;
+  margin-bottom: 4pt;
+}
+
+.sig-date {
+  font-size: 9pt;
+  color: #555;
+  margin-top: 6pt;
+}
+
+/* ---- Witness block ---- */
+
+.witness-block {
+  margin-top: 20pt;
+  padding-top: 8pt;
+  border-top: 0.5pt dashed #999;
+}
+
+.witness-label {
+  font-family: sans-serif;
+  font-size: 9pt;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+  color: #666;
+  margin-bottom: 18pt;
+}

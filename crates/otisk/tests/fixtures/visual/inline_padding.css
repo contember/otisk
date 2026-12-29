@@ -1,0 +1,12 @@
+/* inline_padding: CSS 2.1 §8.4 — `padding-left` / `padding-right` on
+ * inline elements shifts subsequent glyphs horizontally without changing
+ * the line height. The fixture exercises three single-level cases plus
+ * one nested case where padding stacks across two inlines. */
+
+body { font-size: 14pt; line-height: 1.4; }
+p { margin: 0 0 3mm 0; }
+.left  { padding-left: 12mm; }
+.right { padding-right: 12mm; }
+.both  { padding-left: 8mm; padding-right: 8mm; }
+.outer { padding-left: 6mm; padding-right: 6mm; }
+.inner { padding-left: 4mm; padding-right: 4mm; }

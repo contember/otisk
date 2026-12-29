@@ -1,0 +1,5 @@
+/* background-position × block — single `center` keyword (implies the
+   second axis center too). The no-repeat tile lands dead-centre of the
+   box (50%/50% of the slack). */
+.box { width: 200pt; height: 100pt; background-color: #eee; color: #999; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-repeat: no-repeat; background-size: 28pt 28pt; background-position: center; }

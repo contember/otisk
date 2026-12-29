@@ -1,0 +1,20 @@
+/* at_color_profile — Issue 72.
+ *
+ * Registers a FOGRA39 CMYK profile under the name `press` and uses it
+ * via the `color(--press …)` function. The asset resolver feeds the
+ * bundled CoatedFOGRA39.icc bytes through `IccProfile::load` at
+ * registry-build time; the `color(--press 0.5 0.3 0.7 0)` reference
+ * resolves to `Color::Cmyk { mode: Managed, … }` which the temporary
+ * CMYK→sRGB fallback in `to_rgb_fallback` collapses for the visual
+ * pass (Issues 73 / 74 will land the ICC-aware emit path).
+ */
+@color-profile --press {
+  src: url("CoatedFOGRA39.icc");
+  rendering-intent: relative-colorimetric;
+}
+
+body { font-size: 12pt; }
+h1   { font-size: 18pt; color: #000080; }
+p    { margin-top: 0.5em; margin-bottom: 0.5em; }
+.press    { color: color(--press 0.5 0.3 0.7 0 / #cc3333); }
+.fallback { color: color(--missing-profile 0 0 0 1 / #336699); }

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>otisk Web Console</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">otisk</p>
+          <h1>HTML + CSS to print PDF</h1>
+        </div>
+        <div class="engine-state" id="engine-state">
+          <span class="state-dot" aria-hidden="true"></span>
+          <span id="engine-state-label">Checking browser engine</span>
+        </div>
+      </header>
+
+      <main class="workbench">
+        <section class="source-pane" aria-label="Document source">
+          <div class="pane-head">
+            <div>
+              <p class="eyebrow">Source</p>
+              <h2>Author document</h2>
+            </div>
+            <select id="sample-select" aria-label="Sample document">
+              <optgroup label="Console demos">
+                <option value="poster">Poster template</option>
+                <option value="production-sheet">Production sheet</option>
+                <option value="brand-card">Brand card</option>
+                <option value="diagnostics">Diagnostics case</option>
+              </optgroup>
+              <optgroup id="preset-optgroup" label="Gallery presets">
+                <!-- Populated at boot by app.js from presets/manifest.json
+                     — every example under examples/<slug>/ that ships an
+                     HTML + CSS source appears here as a preset the
+                     editor can load. Phase C (Issue 160) wiring. -->
+              </optgroup>
+            </select>
+          </div>
+
+          <form class="template-form" id="template-form" aria-label="Template fields">
+            <label>
+              <span>Kicker</span>
+              <input type="text" data-template-field="kicker" autocomplete="off">
+            </label>
+            <label>
+              <span>Title</span>
+              <input type="text" data-template-field="title" autocomplete="off">
+            </label>
+            <label>
+              <span>Subtitle</span>
+              <textarea data-template-field="subtitle" rows="2"></textarea>
+            </label>
+            <label>
+              <span>Image URL</span>
+              <input type="url" data-template-field="imageUrl" autocomplete="off">
+            </label>
+            <label>
+              <span>Caption</span>
+              <input type="text" data-template-field="caption" autocomplete="off">
+            </label>
+            <label>
+              <span>CTA</span>
+              <input type="text" data-template-field="cta" autocomplete="off">
+            </label>
+            <label>
+              <span>Accent</span>
+              <select data-template-field="accent">
+                <option value="#174c8f">Registration blue</option>
+                <option value="#a33a32">Plate red</option>
+                <option value="#28735c">Proof green</option>
+              </select>
+            </label>
+          </form>
+
+          <div class="tabs" role="tablist" aria-label="Source editors">
+            <button class="tab is-active" type="button" data-editor-tab="html">HTML</button>
+            <button class="tab" type="button" data-editor-tab="css">CSS</button>
+          </div>
+
+          <textarea id="html-editor" class="code-editor" spellcheck="false" aria-label="HTML editor"></textarea>
+          <textarea id="css-editor" class="code-editor is-hidden" spellcheck="false" aria-label="CSS editor"></textarea>
+
+          <div class="control-strip">
+            <label>
+              <span>Margin</span>
+              <input id="margin-control" type="range" min="8" max="35" step="1" value="18">
+            </label>
+            <output id="margin-output" for="margin-control">18 mm</output>
+          </div>
+
+          <div class="button-row">
+            <button id="render-browser" class="primary-action" type="button">Render in browser</button>
+            <button id="render-server" class="secondary-action" type="button">Compare server result</button>
+          </div>
+        </section>
+
+        <section class="preview-pane" aria-label="Print preview">
+          <div class="pane-head">
+            <div>
+              <p class="eyebrow">A4 preview</p>
+              <h2>Browser output</h2>
+            </div>
+            <div class="hash-pill" id="browser-hash">No render</div>
+          </div>
+
+          <div class="paper-rail">
+            <iframe id="preview-frame" title="Rendered document preview"></iframe>
+          </div>
+        </section>
+
+        <aside class="report-pane" aria-label="Engine report">
+          <div class="pane-head">
+            <div>
+              <p class="eyebrow">Parity</p>
+              <h2>Render report</h2>
+            </div>
+          </div>
+
+          <dl class="metrics">
+            <div>
+              <dt>Browser</dt>
+              <dd id="browser-status">Waiting</dd>
+            </div>
+            <div>
+              <dt>Server</dt>
+              <dd id="server-status">Not run</dd>
+            </div>
+            <div>
+              <dt>Delta</dt>
+              <dd id="delta-status">-</dd>
+            </div>
+          </dl>
+
+          <div class="report-block">
+            <h3>PDF/X-4 path</h3>
+            <ol class="pipeline-list">
+              <li class="is-done">Parse HTML</li>
+              <li class="is-done">Parse CSS</li>
+              <li class="is-done">Cascade styles</li>
+              <li class="is-done">Build box tree</li>
+              <li class="is-done">Shape text</li>
+              <li class="is-done">Assemble A4 page</li>
+              <li class="is-done">Emit PDF bytes</li>
+            </ol>
+          </div>
+
+          <div class="report-block">
+            <h3>Diagnostics</h3>
+            <ul id="diagnostic-list" class="diagnostic-list"></ul>
+          </div>
+
+          <div class="report-block">
+            <h3>Artifacts</h3>
+            <div class="artifact-list">
+              <a id="html-artifact" href="#" download="otisk-preview.html">Preview HTML</a>
+              <a id="pdf-artifact" href="#" download="otisk-browser.pdf" aria-disabled="true">Browser PDF</a>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

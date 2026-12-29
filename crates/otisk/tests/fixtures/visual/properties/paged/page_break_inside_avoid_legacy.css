@@ -1,0 +1,10 @@
+/* page-break-inside: avoid — legacy CSS 2.1 alias of
+   break-inside: avoid. Same geometry as break_inside_avoid; pins that
+   the legacy spelling also keeps the card whole. Engine-reference only.
+   2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 13pt; }
+.spacer { height: 560pt; background: #eef2f7; padding: 6pt; box-sizing: border-box; }
+.card { border: 1.5pt solid #335; padding: 8pt; }
+.card p { margin: 0 0 4pt 0; }
+.card { page-break-inside: avoid; }

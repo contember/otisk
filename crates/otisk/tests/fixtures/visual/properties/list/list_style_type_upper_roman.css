@@ -1,0 +1,4 @@
+/* list_style_type_upper_roman: `upper-roman` markers (I. II. III. IV.).
+   Pins the UpperRoman CounterStyle dispatch in list_marker_text(). */
+body { font-size: 14pt; }
+ol { list-style-type: upper-roman; margin: 0; padding-left: 32pt; }

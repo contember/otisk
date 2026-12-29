@@ -1,0 +1,110 @@
+{
+  "$schema": "./manifest.schema.notes",
+  "comment": "Phase C (Issue 160) — preset manifest the web-ui console reads at startup to populate the preset switcher. Each entry maps a slug to the same files committed under examples/<slug>/ so the browser bundle and the Rust runner are byte-identical on the HTML / CSS source.",
+  "presets": [
+    {
+      "slug": "book",
+      "label": "Book (facing pages)",
+      "html": "presets/book.html",
+      "css": "presets/book.css",
+      "description": "Facing-pages literary interior — title page, TOC, chapters; @page :left/:right mirrored binding margins, string-set running headers, float drop caps.",
+      "tutorial_section": "8-multi-page-layout--page-rules"
+    },
+    {
+      "slug": "czech-book",
+      "label": "Czech book (ČSN typography)",
+      "html": "presets/czech-book.html",
+      "css": "presets/czech-book.css",
+      "description": "Czech facing-pages literary interior (Čapek, Válka s mloky) — ČSN 01 6910 single-letter preposition keep-rule, Czech hyphenation, „české uvozovky“, pomlčka, small-caps + drop caps.",
+      "tutorial_section": "8-multi-page-layout--page-rules"
+    },
+    {
+      "slug": "invoice",
+      "label": "Invoice",
+      "html": "presets/invoice.html",
+      "css": "presets/invoice.css",
+      "description": "Single-page invoice — letterhead band, parties block, line-item table with totals, footer band.",
+      "tutorial_section": "8-multi-page-layout--page-rules"
+    },
+    {
+      "slug": "brand-brochure",
+      "label": "Brand brochure (CMYK)",
+      "html": "presets/brand-brochure.html",
+      "css": "presets/brand-brochure.css",
+      "description": "Two-page brochure exercising every Phase 4 CMYK + output-intent surface (FOGRA39, cmyk(), spot-color(), overprint, bleed + marks).",
+      "tutorial_section": "5-cmyk-output--output-intent"
+    },
+    {
+      "slug": "paper",
+      "label": "Scientific paper",
+      "html": "presets/paper.html",
+      "css": "presets/paper.css",
+      "description": "Academic paper with float: footnote + flow-into: endnotes; abstract, numbered sections, citation-style asides.",
+      "tutorial_section": "8-multi-page-layout--page-rules"
+    },
+    {
+      "slug": "letterhead",
+      "label": "Letterhead (bleed)",
+      "html": "presets/letterhead.html",
+      "css": "presets/letterhead.css",
+      "description": "Print-grade A4 letterhead with 3 mm bleed + crop marks; header band into the bleed area, three-column footer.",
+      "tutorial_section": "3-reading-renderoptions-field-by-field"
+    },
+    {
+      "slug": "vertical-jp",
+      "label": "Vertical Japanese",
+      "html": "presets/vertical-jp.html",
+      "css": "presets/vertical-jp.css",
+      "description": "writing-mode: vertical-rl with CJK glyphs (Issues 152 + 154); page-level rotation prefix in the content stream.",
+      "tutorial_section": "8-multi-page-layout--page-rules"
+    },
+    {
+      "slug": "business-card",
+      "label": "Business card",
+      "html": "presets/business-card.html",
+      "css": "presets/business-card.css",
+      "description": "Double-sided 3.5in x 2in card (front + back) with 3 mm bleed + crop marks — smallest page in the gallery.",
+      "tutorial_section": "3-reading-renderoptions-field-by-field"
+    },
+    {
+      "slug": "data-table",
+      "label": "Data table (CMYK accents)",
+      "html": "presets/data-table.html",
+      "css": "presets/data-table.css",
+      "description": "Quarterly revenue datasheet with cmyk()-syntax direction-of-change accents and monospace numeric column alignment.",
+      "tutorial_section": "5-cmyk-output--output-intent"
+    },
+    {
+      "slug": "contract",
+      "label": "Contract",
+      "html": "presets/contract.html",
+      "css": "presets/contract.css",
+      "description": "Multi-page legal framework agreement with 10 numbered clauses, justified body, and signature + witness blocks.",
+      "tutorial_section": "8-multi-page-layout--page-rules"
+    },
+    {
+      "slug": "poster",
+      "label": "Poster (A2)",
+      "html": "presets/poster.html",
+      "css": "presets/poster.css",
+      "description": "Wall-mount A2 poster with 5 mm bleed + crop marks, 96 pt headline, geometric CSS-art panel, two CMYK bands.",
+      "tutorial_section": "3-reading-renderoptions-field-by-field"
+    },
+    {
+      "slug": "report-with-notes",
+      "label": "Report with notes",
+      "html": "presets/report-with-notes.html",
+      "css": "presets/report-with-notes.css",
+      "description": "Quarterly business / financial report — cover band, exec summary, region + margin-bridge tables, footnotes + endnotes.",
+      "tutorial_section": "8-multi-page-layout--page-rules"
+    },
+    {
+      "slug": "visacka",
+      "label": "Name-tag badge (visačka)",
+      "html": "presets/visacka.html",
+      "css": "presets/visacka.css",
+      "description": "Conference name-tag badge: 100×80 mm custom trim with 3 mm bleed + crop marks, position:absolute layered layout (graphic + vector logo under centred name + company), Source Sans 3 faces.",
+      "tutorial_section": "3-reading-renderoptions-field-by-field"
+    }
+  ]
+}

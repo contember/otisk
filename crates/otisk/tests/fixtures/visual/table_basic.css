@@ -1,0 +1,7 @@
+/* table_basic: Issue 39 basic table layout — three columns, four
+   body rows + one header row, top caption, 6pt border-spacing. */
+body { font-size: 12pt; }
+h1 { margin-top: 0; margin-bottom: 12pt; }
+table { border-spacing: 6pt; }
+caption { font-weight: bold; }
+th { font-weight: bold; }

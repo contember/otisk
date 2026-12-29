@@ -1,0 +1,9 @@
+/* vertical-align: baseline (the cell default) — three cells with mixed
+   font sizes (32pt / 12pt / 32pt) must align their first text baselines
+   to the row's shared baseline, so the small-font cell's text drops to
+   meet the large-font cells. Isolated baseline-default test. */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+td { border: 1pt solid #333; padding: 4pt; vertical-align: baseline; }
+td.big { font-size: 32pt; }
+td.small { font-size: 12pt; }

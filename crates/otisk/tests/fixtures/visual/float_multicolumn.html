@@ -1,0 +1,15 @@
+<!-- visual-regression: text-extraction-oracle: skip — body text has many fi/fl ligatures that mangle the ToUnicode roundtrip. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>float_multicolumn</title></head>
+  <body>
+    <h1>Float inside multi-column (Issue 110)</h1>
+    <div class="cols">
+      <div class="logo"></div>
+      <p>The first column wraps around the small left float before
+         continuing below. The second column proceeds independently
+         from the float at its natural column origin.</p>
+    </div>
+  </body>
+</html>

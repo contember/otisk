@@ -1,0 +1,6 @@
+/* background-size × block — `<percentage> <percentage>` resolves each
+   axis against the background painting area (CSS Backgrounds 3 §3.9).
+   `50% 50%` → a 100×50 tile in the 200×100 box; no-repeat + top-left
+   so exactly one quarter-area tile sits in the upper-left. */
+.box { width: 200pt; height: 100pt; background-color: #eee; color: #999; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-repeat: no-repeat; background-size: 50% 50%; }

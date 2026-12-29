@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+<head><title>Page counter fixture (Issue 49)</title></head>
+<body>
+  <h1>Page one</h1>
+  <p>This fixture spans three A4 pages via explicit forced breaks. Every
+  paragraph's <code>::before</code> rule contains <code>counter(page) " of " counter(pages)</code>;
+  after layout the substituted text reflects the page each line landed on.</p>
+  <p>Page one body. The first <code>p::before</code> should render "Page 1 of 3:". The
+  page-flow loop closed page one before the next section begins.</p>
+
+  <section class="break">
+    <h1>Page two</h1>
+    <p>This block has <code>break-before: page</code> so the section opens on a fresh
+    page two regardless of how much room the previous page had left.</p>
+    <p>Page two body. The <code>::before</code> here should render "Page 2 of 3:" — the
+    same source CSS, different resolved value because the page-flow loop placed this
+    paragraph on page two.</p>
+  </section>
+
+  <section class="break">
+    <h1>Page three</h1>
+    <p>Final forced break — this section opens page three. The substituted prefix on
+    each paragraph reads "Page 3 of 3:".</p>
+    <p>Page three body. The fixture ends here.</p>
+  </section>
+</body>
+</html>

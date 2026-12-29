@@ -1,0 +1,12 @@
+/* table_caption_bottom: Issue 340 — `caption-side: bottom` stacks the
+   caption AFTER the row grid (pre-340 the caption was silently
+   dropped: data loss). Mirrors `table_basic` (three columns, header
+   row, four body rows, 6pt border-spacing) so the only structural
+   delta vs that fixture is the caption's side; the trailing paragraph
+   pins that the wrapper height includes the caption (no overlap). */
+body { font-size: 12pt; }
+h1 { margin-top: 0; margin-bottom: 12pt; }
+table { border-spacing: 6pt; caption-side: bottom; }
+caption { font-weight: bold; }
+th { font-weight: bold; }
+p { margin-top: 10pt; }

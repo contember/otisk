@@ -1,0 +1,5 @@
+/* column-count: 2 — basic two-track multi-column flow. Locks the
+ * Issue 37 splitter at the simplest count (count keys the engine's
+ * column path; values < 2 stay single-column). */
+.cols { column-count: 2; }
+p { font-size: 11pt; margin: 0 0 6pt 0; }

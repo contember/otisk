@@ -1,0 +1,39 @@
+/* float_stacked: Issue 93 (57.2) — same-side float sequence +
+   simultaneous L+R. Issue 334 update (CSS 2.1 §9.5.1 rule 3): logoA +
+   logoB are both `float: left` and their margin boxes FIT side by
+   side in the A4 content strip, so logoB now shares logoA's band
+   (the pre-334 engine stacked it vertically; genuine stacking of
+   too-wide sequences stays pinned by
+   `issue_93_two_stacked_left_floats_stack_vertically`). rightf is
+   `float: right` and rises to the same y via the non-float baseline
+   lift. The body paragraph's lines narrow on BOTH sides while
+   opposite-side floats overlap in y, then progressively re-expand as
+   each float's bottom edge is passed. The final `clear: both`
+   paragraph starts strictly below the bottom of the tallest
+   preceding float. */
+body { font-size: 11pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+.lead { font-style: italic; }
+.logoA {
+  float: left;
+  width: 80pt;
+  height: 60pt;
+  background-color: #c8e0ff;
+  margin-right: 10pt;
+}
+.logoB {
+  float: left;
+  width: 80pt;
+  height: 40pt;
+  background-color: #dcffc8;
+  margin-right: 10pt;
+}
+.rightf {
+  float: right;
+  width: 60pt;
+  height: 80pt;
+  background-color: #ffe0c8;
+  margin-left: 10pt;
+}
+.cleared { clear: both; background-color: #ffe8c8; padding: 4pt; }

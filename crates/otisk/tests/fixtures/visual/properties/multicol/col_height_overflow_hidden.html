@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>col_height_overflow_hidden</title><link rel="stylesheet" href="col_height_overflow_hidden.css"></head>
+  <body>
+    <div class="cols">
+      <p>Same short definite height but with overflow hidden. The surplus
+      lines beyond the authored bottom edge are clipped at the box, so no
+      text paints below the border.</p>
+      <p>Second paragraph adds the material that gets clipped. The border
+      marks the clip boundary.</p>
+      <p>Third paragraph guarantees content past the cap to clip.</p>
+    </div>
+  </body>
+</html>

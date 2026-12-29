@@ -1,0 +1,39 @@
+/* Issue 91 — footnote continuation markers (56.1) + `@footnote` at-rule
+ * (56.4). A single `.long-fn { float: footnote }` whose body exceeds the
+ * per-page half-page max area produces a two-page render: the origin
+ * page closes with `continued on next page`, the destination page opens
+ * with `continued from previous`. The `@page { @footnote { ... } }`
+ * customises the area's border-top + padding-top so the visual hairline
+ * is a thick blue rule rather than the engine's 0.5pt black default.
+ */
+
+body { font-size: 12pt; color: black; margin: 0; }
+
+h1 {
+    font-size: 20pt;
+    margin: 0 0 14pt 0;
+    color: rgb(0, 68, 136);
+}
+
+p {
+    font-size: 12pt;
+    margin: 0 0 8pt 0;
+}
+
+code {
+    font-size: 11pt;
+}
+
+/* The long footnote span gets pulled into the page-bottom area. */
+.long-fn { float: footnote; }
+
+/* Issue 91 (56.4) — style the footnote area with a 2pt blue rule and
+ * 6pt of padding above the bodies. Verifies the at-rule is parsed and
+ * its declarations land in the area's paint pass.
+ */
+@page {
+    @footnote {
+        border-top: 2pt solid rgb(0, 68, 136);
+        padding-top: 6pt;
+    }
+}

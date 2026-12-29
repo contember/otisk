@@ -1,0 +1,23 @@
+/* ENGINE-REFERENCE: position: fixed collapses to absolute.
+ *
+ * The engine has no viewport distinct from the page box, so `fixed`
+ * computes to `Absolute` (crates/otisk-style/src/css/property.rs:4476-
+ * 4479) — the box is placed once at top:30pt right:20pt of the page box
+ * and is NOT repeated on later pages. (Chrome's print path DOES repeat a
+ * fixed box on every printed page, so this single-page golden has no
+ * Chrome twin; it pins the absolute-placement disposition the engine
+ * actually produces.) Single page by construction so the divergence in
+ * per-page repetition is out of frame. See Discoveries. */
+.flow { font-size: 14pt; margin: 8pt 0; }
+.fixed {
+  position: fixed;
+  top: 30pt;
+  right: 20pt;
+  width: 110pt;
+  height: 40pt;
+  background-color: #c2452f;
+  color: #fff;
+  font-size: 13pt;
+  text-align: center;
+  line-height: 40pt;
+}

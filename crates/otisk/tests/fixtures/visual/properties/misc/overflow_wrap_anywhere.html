@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip — overflow-wrap
+     breaks the oversized URL-like token across lines, so pdftotext
+     reconstructs fragments rather than the source token. The pHash +
+     pixel-diff golden + Chrome SSIM verify the emergency break. -->
+<html>
+  <head><title>overflow_wrap_anywhere</title><link rel="stylesheet" href="overflow_wrap_anywhere.css"></head>
+  <body>
+    <div class="col">
+      <p class="ow">A short lead then a giant token https://example.com/averylongpathsegmentthatcannotbebrokenatnormalopportunities/end follows.</p>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+/* A flex column with a min-height and a growing spacer: the footer sits at
+ * the bottom of the 300pt column, not right after the content. Below it, a
+ * flex container with max-height clips its 120pt child to 40pt. */
+.page { display: flex; flex-direction: column; min-height: 300pt; background-color: #eef2f7; padding: 10pt; }
+.head { background-color: #102540; color: #fff; padding: 6pt; font-size: 14pt; }
+.body { padding: 6pt; }
+.spacer { flex: 1 0 6pt; }
+.foot { border-top: 1pt solid #102540; padding-top: 4pt; font-size: 9pt; }
+.cap { display: flex; max-height: 40pt; margin-top: 12pt; background-color: #b6d0ef; overflow: hidden; }
+.tall { height: 120pt; width: 60pt; background-color: #f2c6b6; }
+.label { padding: 4pt 8pt; }

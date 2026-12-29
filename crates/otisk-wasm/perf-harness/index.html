@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>otisk WASM perf harness (Issue 139)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* Issue 139 — minimal stylesheet. We deliberately avoid frameworks /
+       transpilation: the harness must run from a static file server with
+       zero build steps so a developer with browser access can capture
+       numbers in any of Chrome / Firefox / Safari without a toolchain. */
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    body {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+    h2 { font-size: 1.05rem; margin-top: 1.5rem; }
+    .row { display: flex; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
+    button {
+      padding: 0.4rem 0.9rem;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:disabled { cursor: not-allowed; opacity: 0.6; }
+    #status {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+    }
+    #results {
+      width: 100%;
+      min-height: 18rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      white-space: pre;
+      overflow: auto;
+      padding: 0.5rem;
+      border: 1px solid rgba(127, 127, 127, 0.3);
+    }
+    table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+    th, td {
+      text-align: right;
+      padding: 0.25rem 0.5rem;
+      border-bottom: 1px solid rgba(127, 127, 127, 0.2);
+    }
+    th:first-child, td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>otisk — WASM perf harness</h1>
+  <p>
+    Phase 6 / Issue 139 browser-side wall-clock harness. Loads the
+    <code>render_pdf</code> wasm-bindgen export, drives it through 6
+    fixtures shared with the native criterion benches
+    (<code>crates/otisk/benches/render.rs</code>), and emits a JSON
+    document compatible with the schema documented in
+    <code>README.md</code>.
+  </p>
+  <p>
+    The page expects a wasm-pack <code>--target web</code> build at
+    <code>./pkg/</code> and the fixture corpus served from
+    <code>./fixtures/</code> (see <code>README.md</code> §Setup).
+  </p>
+
+  <div class="row">
+    <label for="iterations">Iterations / fixture:</label>
+    <input id="iterations" type="number" min="1" max="200" value="20" style="width: 4.5rem" />
+    <button id="run" disabled>Run benchmark</button>
+    <button id="download" disabled>Download JSON</button>
+  </div>
+
+  <p id="status">Loading WASM bundle…</p>
+
+  <h2>Summary</h2>
+  <table id="summary">
+    <thead>
+      <tr>
+        <th>Fixture</th>
+        <th>iter</th>
+        <th>median (ms)</th>
+        <th>min (ms)</th>
+        <th>max (ms)</th>
+        <th>bytes</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h2>JSON output</h2>
+  <textarea id="results" readonly spellcheck="false"></textarea>
+
+  <script type="module" src="./harness.js"></script>
+</body>
+</html>

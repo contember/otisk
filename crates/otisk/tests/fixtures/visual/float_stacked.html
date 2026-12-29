@@ -1,0 +1,25 @@
+<!-- visual-regression: text-extraction-oracle: skip — the lorem-ipsum body has fi/fl ligatures that the ToUnicode decomposition mangles below the threshold. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>float_stacked</title></head>
+  <body>
+    <h1>Float sequence (Issue 93 — 57.2; Issue 334)</h1>
+    <p class="lead">Two `float: left` blocks share one band side by
+       side (their margin boxes fit); a `float: right` block sits on
+       the opposite side at the same y, narrowing the body paragraph's
+       lines on both edges simultaneously.</p>
+    <div class="logoA">A</div>
+    <div class="logoB">B</div>
+    <div class="rightf">R</div>
+    <p class="body">Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+       Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
+       nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
+       reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+       pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
+       culpa qui officia deserunt mollit anim id est laborum.</p>
+    <p class="cleared">Cleared paragraph: `clear: both` advances past
+       the bottom of every preceding float on either side.</p>
+  </body>
+</html>

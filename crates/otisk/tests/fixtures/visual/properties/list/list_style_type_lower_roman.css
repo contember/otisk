@@ -1,0 +1,4 @@
+/* list_style_type_lower_roman: `lower-roman` markers (i. ii. iii. iv.).
+   Pins the LowerRoman CounterStyle dispatch in list_marker_text(). */
+body { font-size: 14pt; }
+ol { list-style-type: lower-roman; margin: 0; padding-left: 32pt; }

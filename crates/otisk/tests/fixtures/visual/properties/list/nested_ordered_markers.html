@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: ordered markers are synthetic generated content. -->
+<html>
+  <head>
+    <title>nested_ordered_markers</title>
+    <link rel="stylesheet" href="nested_ordered_markers.css">
+  </head>
+  <body>
+    <ol>
+      <li>Chapter one
+        <ol>
+          <li>Section a
+            <ol>
+              <li>Point i</li>
+              <li>Point ii</li>
+            </ol>
+          </li>
+          <li>Section b</li>
+        </ol>
+      </li>
+      <li>Chapter two</li>
+    </ol>
+  </body>
+</html>

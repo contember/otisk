@@ -1,0 +1,5 @@
+/* image inside a column — a block <img> sized to the narrow column
+ * measure participates in the column flow (reuses assets/logo.png). */
+.cols { column-count: 2; column-gap: 16pt; }
+.cols p { font-size: 10pt; margin: 0 0 5pt 0; }
+.cols img { display: block; width: 60pt; height: auto; margin: 4pt 0; }

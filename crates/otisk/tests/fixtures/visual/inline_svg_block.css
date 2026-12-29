@@ -1,0 +1,12 @@
+/* inline_svg_block: Issue 256 — standalone inline <svg> element. The
+   <svg> subtree is serialised from the html5ever DOM, parsed via
+   usvg::Tree::from_data, and emitted as a PDF Form XObject through
+   svg2pdf (reusing Issue 253's emit path). The element is treated as
+   block-level for the surrounding flow (display: block). Intrinsic
+   size resolution honours the width/height attributes first; viewBox
+   serves as a fallback aspect-ratio source per CSS 2.1 §10.3.2. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+svg { display: block; margin-top: 4pt; margin-bottom: 8pt; }
+code { font-family: monospace; }

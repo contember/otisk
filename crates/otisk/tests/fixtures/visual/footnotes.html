@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+<head><title>Footnotes fixture (Issue 56)</title></head>
+<body>
+  <h1>Footnotes</h1>
+  <p>This is the first paragraph<span class="fn">First footnote body.</span> with an
+    inline footnote call that should render as a small superscript number
+    next to the word "paragraph".</p>
+  <p>A second paragraph<span class="fn">Second footnote body.</span> introduces
+    another note. Both notes should appear at the bottom of this page above
+    the page margin.</p>
+  <p>A third paragraph<span class="fn">Third footnote body, slightly longer to exercise
+    inline wrapping inside the footnote area.</span> closes the first page.</p>
+  <section class="brk">
+    <h2>Second page</h2>
+    <p>Page two opens after the forced break<span class="fn">Fourth footnote body
+      lands at the bottom of page two.</span> demonstrating that footnote numbers
+      keep climbing across pages (the counter is document-scoped, not per-page).</p>
+    <p>One more paragraph<span class="fn">Fifth footnote body — also on page two.</span>
+      ends the fixture.</p>
+  </section>
+</body>
+</html>

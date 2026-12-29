@@ -1,0 +1,35 @@
+/* Issue 349 — auto table layout resolves against per-context available
+ * widths (floats, cells, inline-blocks) instead of the page content
+ * width. Three probes from `.mine/audit-prince15-tables`:
+ *   A. width:100% table in a 150pt float  → cells sum to 150pt.
+ *   B. auto-width float around a 60pt table → float shrinks to 60pt
+ *      (CSS 2.1 §10.3.5 shrink-to-fit now consults block/table
+ *      children).
+ *   C. auto outer table holding a tiny nested table → the host column
+ *      is content-sized (pre-349: `block_subtree_pref_width` reported
+ *      the full page width and the column ballooned to ~441pt).
+ *      Since Issue 350 the nested table's cell content also paints
+ *      (pre-350 the host cell rendered empty — the golden was
+ *      regenerated for that change alone; widths are untouched). */
+body { font-size: 10pt; margin: 0; padding: 0; }
+h1 { font-size: 14pt; margin: 0 0 8pt 0; }
+p { margin: 0 0 6pt 0; }
+.clr { clear: both; }
+
+/* A — fixed-width float. */
+.fl-fixed { float: left; width: 150pt; background-color: #eeeeee; }
+.t-percent { width: 100%; border-collapse: collapse; }
+.ca { background-color: #ff0000; }
+.cb { background-color: #00ff00; }
+
+/* B — auto-width float around a fixed 60pt table. */
+.fl-auto { float: left; background-color: #dddddd; }
+.t-fixed { width: 60pt; border-collapse: collapse; }
+.cc { background-color: #ffcc00; }
+
+/* C — host column with a nested table. */
+.t-host { border-collapse: collapse; }
+.oc { background-color: #ddeeff; padding: 0; }
+.od { background-color: #ffeedd; }
+.t-inner { border-collapse: collapse; }
+.last { margin-top: 8pt; }

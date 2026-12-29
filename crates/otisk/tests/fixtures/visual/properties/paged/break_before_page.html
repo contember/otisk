@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<html>
+  <head>
+    <title>break_before_page</title>
+    <link rel="stylesheet" href="break_before_page.css">
+  </head>
+  <body>
+    <section><h1>Section one</h1>
+      <p>This content sits on the first page. There is plenty of room
+      left below it, but the next section carries an explicit page break
+      so it starts fresh on page two.</p></section>
+    <section class="brk"><h1>Section two</h1>
+      <p>`break-before: page` forced this section onto a new page even
+      though page one was nearly empty.</p></section>
+  </body>
+</html>

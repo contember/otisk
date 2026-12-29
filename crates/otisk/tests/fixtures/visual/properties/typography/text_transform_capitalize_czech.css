@@ -1,0 +1,7 @@
+/* text_transform_capitalize_czech: `text-transform: capitalize`
+   uppercases the first letter of each word. The words carry Czech
+   diacritics (č, ř, š, ť, ě) so this pins correct Unicode title-casing
+   of the leading caron-bearing letters (Č, Ř, Š) — directly relevant
+   to the Czech-book typography goal. */
+body { font-size: 16pt; }
+p { text-transform: capitalize; }

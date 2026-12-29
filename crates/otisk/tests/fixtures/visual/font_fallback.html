@@ -1,0 +1,11 @@
+<!-- visual-regression: text-extraction-oracle: skip — the Hebrew and Arabic paragraphs route Latin tokens (`Hebrew`, `Arabic`) through the script-specific fallback face which has no Latin coverage; those tokens render as `.notdef` and do not round-trip through pdf-extract. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+<body>
+<p class="latin">English text with the bundled Noto Sans face.</p>
+<p class="hebrew">שלום עולם — Hebrew via fallback chain.</p>
+<p class="arabic">مرحبا بالعالم — Arabic via fallback chain.</p>
+<p class="mix">Mix: English, שלום, مرحبا on one line.</p>
+</body>
+</html>

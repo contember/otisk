@@ -1,0 +1,17 @@
+/* exif_orientation: Issue 367 — EXIF Orientation tag honoured as a
+   placement transform (the embedded JPEG bytes stay /DCTDecode
+   passthrough). The source asset is stored landscape (100x60) with an
+   EXIF Orientation of 6; the upright scene is portrait.
+
+   - `.def` uses the initial `image-orientation: from-image`, so the
+     box is auto-sized from the orientation-corrected intrinsic
+     dimensions (60x100) and the photo paints upright.
+   - `.none` sets `image-orientation: none`, the spec-correct opt-out:
+     the EXIF tag is ignored and the photo paints in its stored
+     landscape orientation (sideways). */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+img { margin-top: 4pt; margin-bottom: 8pt; }
+img.def { image-orientation: from-image; }
+img.none { image-orientation: none; }

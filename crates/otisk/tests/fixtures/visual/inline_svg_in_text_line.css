@@ -1,0 +1,10 @@
+/* inline_svg_in_text_line: Issue 265 — inline `<svg display: inline>`
+   participates in the Knuth-Plass line box. The SVG carrier flows on
+   the same line as the surrounding text, sharing baseline alignment
+   (the SVG's bottom edge touches the text baseline per CSS Inline 3
+   §3.2 / SVG 2 §8.5 MVP). The line-breaker treats the SVG as an
+   atomic inline — no break inside, opportunities before and after. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 14pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; line-height: 1.4; }
+code { font-family: monospace; }

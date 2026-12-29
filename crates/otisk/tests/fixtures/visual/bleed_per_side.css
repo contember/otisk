@@ -1,0 +1,17 @@
+/* bleed_per_side — Issue 90. Asymmetric per-side bleed + bleed-aware
+ * @page background. The 5 mm bleed on the right and left sides widens
+ * the MediaBox more than the 3 mm bleed on the top and bottom; the
+ * yellow background extends through the entire MediaBox so the bleed
+ * area is filled (rather than clipped to the TrimBox). */
+@page {
+  bleed-top: 3mm;
+  bleed-right: 5mm;
+  bleed-bottom: 3mm;
+  bleed-left: 5mm;
+  background-color: #ffe066;
+  margin: 25mm;
+  marks: crop;
+}
+body { font-size: 12pt; }
+h1 { font-size: 24pt; color: #800020; }
+p { margin-top: 0.5em; margin-bottom: 0.5em; }

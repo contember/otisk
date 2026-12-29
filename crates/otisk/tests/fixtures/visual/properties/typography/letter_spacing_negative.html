@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: negative tracking pulls letters together so the
+     gap heuristic in pdf-extract mis-groups words; the visual golden
+     and Chrome cross-check pin the rendering. -->
+<html>
+  <head>
+    <title>letter_spacing_negative</title>
+    <link rel="stylesheet" href="letter_spacing_negative.css">
+  </head>
+  <body>
+    <p>Negative tracking pulls every letter closer together.</p>
+  </body>
+</html>

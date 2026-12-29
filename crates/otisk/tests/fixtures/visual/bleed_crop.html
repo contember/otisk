@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+  <head><title>bleed_crop</title></head>
+  <body>
+    <h1>Print Production</h1>
+    <p>This fixture exercises the Issue 55 <code>@page { bleed: 3mm; marks: crop cross; }</code> rule. The rendered PDF's MediaBox is expanded by 3mm on each side relative to the TrimBox; crop ticks decorate the four trim corners and cross marks sit at the midpoint of each trim edge.</p>
+    <p>The body text continues to lay out at the original A4 trim extents — only the canvas around the content is wider.</p>
+  </body>
+</html>

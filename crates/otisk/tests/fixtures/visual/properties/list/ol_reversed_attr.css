@@ -1,0 +1,6 @@
+/* ol_reversed_attr: engine-golden-only. <ol reversed> is ignored
+   (li_ordinal always ascends), so the golden shows 1. 2. 3., not
+   Chrome's 3. 2. 1. Pins the documented reversed follow-up. See
+   161-E Discoveries. */
+body { font-size: 14pt; }
+ol { margin: 0; padding-left: 28pt; }

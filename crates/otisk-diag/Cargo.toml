@@ -1,0 +1,19 @@
+[package]
+name = "otisk-diag"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Diagnostics + localisation for the otisk workspace: the Diagnostic / DiagCode / Severity / SourceSpan types, the Locale enum, and the Fluent-backed message bundles (EN + CS, embedded via include_str!). A leaf crate: it depends on no other otisk crate."
+
+[dependencies]
+# Mozilla Fluent runtime (parse + format the embedded `.ftl` strings) and
+# the BCP-47 LanguageIdentifier the bundle keys on. The locale assets (locales/{en,cs}.ftl) live alongside
+# this crate and are embedded via `include_str!`.
+fluent-bundle = "0.16"
+unic-langid = "0.9"
+
+[lints]
+workspace = true

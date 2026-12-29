@@ -1,0 +1,4 @@
+/* flex-wrap: wrap — five 100pt items in a 230pt-wide row break onto a
+ * second flex line (two per line, then one). Single page. */
+.grid { display: flex; flex-wrap: wrap; gap: 10pt; width: 230pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 100pt; height: 45pt; background-color: #b6d0ef; color: #102540; font-size: 16pt; }

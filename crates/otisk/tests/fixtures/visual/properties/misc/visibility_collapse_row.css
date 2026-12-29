@@ -1,0 +1,14 @@
+/* ENGINE-REFERENCE: visibility: collapse on a table row.
+ *
+ * Per CSS 2.1 §17.5.5 `visibility: collapse` on a table-row should
+ * REMOVE the row and free its track height (rows 1 and 3 close up).
+ * The engine maps `collapse` to the same path as `hidden`
+ * (crates/otisk-page/src/assemble.rs:3042 — both VisibilityValue::Hidden
+ * and ::Collapse set visibility_hidden), so the collapsed row's cells
+ * are merely painted INVISIBLE while its row height is still reserved —
+ * an empty gap remains where row 2 was. This golden pins that CURRENT
+ * (non-conformant for tables) behaviour; there is no Chrome twin because
+ * Chrome would close the gap. See Discoveries. */
+table { border-collapse: collapse; font-size: 14pt; }
+td { border: 1px solid #333; padding: 6pt 10pt; background-color: #e8eef5; }
+.gone { visibility: collapse; }

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>img_svg_logo</title></head>
+  <body>
+    <h1>SVG &lt;img&gt; (Issue 253)</h1>
+    <p>Below: a vector logo emitted as a PDF Form XObject via svg2pdf.</p>
+    <img src="assets/logo.svg" width="120" height="120">
+    <p>Two copies of the same SVG share one Form XObject (dedup):</p>
+    <img src="assets/logo.svg" width="60" height="60">
+  </body>
+</html>

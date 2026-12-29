@@ -1,0 +1,8 @@
+/* background-origin × block — `padding-box` (the initial value, declared
+   explicitly). The top-left no-repeat tile anchors to the padding edge:
+   under the padding but inside the border. Sits between the border-box
+   and content-box siblings — a 3-point ladder across the origin keyword. */
+.box { width: 220pt; height: 90pt; padding: 20pt; border: 2pt solid #444; box-sizing: border-box;
+  background-color: #f0f0f0; background-image: url("assets/logo.png"); background-repeat: no-repeat;
+  background-size: 28pt 28pt; background-position: left top; background-origin: padding-box;
+  color: #999; font: 12pt sans-serif; }

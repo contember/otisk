@@ -1,0 +1,6 @@
+/* list_style_type_square: engine-golden-only. The engine emits U+25AA
+   for the `square` marker, but the bundled font subset lacks that
+   glyph, so it renders as a tofu box (NOT a filled square). Pins the
+   documented font-coverage gap. See 161-E Discoveries. */
+body { font-size: 14pt; }
+ul { list-style-type: square; margin: 0; padding-left: 24pt; }

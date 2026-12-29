@@ -1,0 +1,10 @@
+/* Running element — `position: running(name)` lifts the masthead out of
+   flow; `@top-center { content: element(name) }` re-inserts it as a
+   running header on every page. The element is NOT painted at its source
+   position (it moves to the margin box). Engine-reference only. 2 pages. */
+@page { size: A4; margin: 25mm; @top-center { content: element(masthead); } }
+body { font-size: 12pt; }
+.masthead { position: running(masthead); font-weight: bold; color: #333; }
+h1 { font-size: 18pt; color: #7a0000; margin: 0 0 8pt 0; }
+p { margin: 0 0 6pt 0; }
+.brk { break-before: page; }

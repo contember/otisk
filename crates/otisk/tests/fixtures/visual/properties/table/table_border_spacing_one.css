@@ -1,0 +1,6 @@
+/* border-spacing: <one value> — a single length applies the same
+   horizontal AND vertical gap between cells (16pt here). Pins the
+   1-value border-spacing parse + symmetric gap application. */
+body { font-size: 12pt; }
+table { border-collapse: separate; border-spacing: 16pt; }
+td { border: 1pt solid #333; padding: 4pt; background: #eef; }

@@ -1,0 +1,29 @@
+[package]
+name = "otisk-svg"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "SVG decode core for otisk: the thin bridge from SVG bytes to a font-resolved usvg::Tree (the SvgDocument carrier), the SvgCascade HTML-cascade projection, the is_svg byte sniff, and the parallel-XML CMYK/spot-colour recovery pre-pass. Decode-only: the PDF emit tier is otisk-pdf's svg_emit."
+
+[dependencies]
+# usvg parses SVG bytes into a Tree; the `text` feature pulls the fontdb-backed
+# text resolver so SVG <text> resolves against the engine's faces.
+usvg = { workspace = true, features = ["text"] }
+fontdb = { workspace = true }
+# roxmltree: read-only XML DOM for the CMYK/spot pre-pass that captures
+# device-cmyk()/color() literals BEFORE usvg normalises everything to sRGB.
+roxmltree = "0.20"
+thiserror = "2.0"
+
+otisk-style = { path = "../otisk-style" }
+# SVG `<image href="url">` resolves through the engine's asset
+# resolver, the same one HTML `<img>` uses, instead of usvg's default
+# filesystem lookup (which resolves nothing in a hermetic engine, and
+# nothing at all under WASM).
+otisk-asset = { path = "../otisk-asset" }
+
+[lints]
+workspace = true

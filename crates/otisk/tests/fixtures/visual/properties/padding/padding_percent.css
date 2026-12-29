@@ -1,0 +1,12 @@
+/* padding_percent: percentage padding resolves against the containing
+   block's INLINE size on every side, including the vertical ones
+   (CSS 2.1 §8.4). The box is a fixed 300pt wide, so `padding: 10%`
+   yields a uniform 30pt inset on all four sides. Locks that the
+   vertical padding uses the inline measure, not the block measure. */
+body { font-size: 12pt; }
+.box {
+  width: 300pt;
+  padding: 10%;
+  border: 1pt solid #4040c0;
+  background-color: #e0ffe0;
+}

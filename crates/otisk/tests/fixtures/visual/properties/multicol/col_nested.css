@@ -1,0 +1,12 @@
+/* nested columns — a column-count:2 box nested inside an outer
+ * column-count:2 flow. Locks recursive column layout. */
+.outer { column-count: 2; column-gap: 16pt; }
+.outer > p { font-size: 10pt; margin: 0 0 5pt 0; }
+.inner {
+  column-count: 2;
+  column-gap: 8pt;
+  border: 1pt solid #777;
+  padding: 3pt;
+  margin: 4pt 0;
+}
+.inner p { font-size: 8pt; margin: 0 0 3pt 0; }

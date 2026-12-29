@@ -1,0 +1,13 @@
+/* width_inline_block: explicit `width` on an inline-block. Atomic
+   inline-level boxes (CSS 2.1 §9.2.4) take their width from the
+   `width` property and contribute that width to the parent's line
+   box — a distinct code path from block-level width resolution
+   (the line-breaker treats the inline-block as one atomic unit). */
+body { font-size: 12pt; }
+.chip {
+  display: inline-block;
+  width: 120pt;
+  background-color: #e0ffe0;
+  border: 1pt solid #40c040;
+  padding: 2pt 4pt;
+}

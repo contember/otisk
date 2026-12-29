@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<html lang="en">
+  <head><title>brand_brochure</title></head>
+  <body>
+    <!--
+      Issue 82 — Phase 4 deliverable fixture. The brochure exercises
+      every Phase 4 colour-management surface in one document:
+
+        * cmyk()  + device-cmyk()          (Issues 70 / 74)
+        * @color-profile --press {...}     (Issue 72)
+        * @spot-color --pantone-185 {...}  (Issue 76)
+        * pure-black headline (K-only)     (Issue 75)
+        * -gs-overprint-fill: overprint    (Issue 77)
+        * mix-blend-mode: multiply         (Issue 80)
+        * @page { bleed + marks }          (Issues 55 / 81)
+        * untagged <img> + sRGB fallback   (Issue 79)
+    -->
+    <section class="cover">
+      <h1 class="cover-headline">ANNUAL REPORT</h1>
+      <p class="cover-subtitle">2026 — A four-colour year</p>
+      <div class="cover-strip">
+        <span class="strip-label">Pantone 185 C</span>
+      </div>
+      <div class="cover-backdrop">
+        <div class="cover-overlay">
+          <span>Sample multiply overlay</span>
+        </div>
+      </div>
+      <img class="cover-photo" src="assets/logo.png" width="120" height="120" alt="Brand logo">
+      <p class="cover-credit">Cover photograph: untagged sRGB raster, rendered through the bundled IEC 61966-2.1 fallback.</p>
+    </section>
+
+    <section class="article">
+      <h2 class="article-headline">Editorial</h2>
+      <p class="article-lead">This page exercises the press-side CMYK pipeline. The lead paragraph uses <code>cmyk(0 80 90 10)</code> for a tinted body colour, while the right-hand panel below paints a <code>device-cmyk()</code> swatch that maps directly to the PDF four-component <code>k</code> operator.</p>
+      <p class="article-body">The Pantone 185 C ink registered via <code>@spot-color</code> ships a <code>/Separation</code> color space and a fallback CMYK tint transform. Print shops mount a fifth plate for it; preview renderers fall back to the declared CMYK approximation.</p>
+      <div class="article-cmyk-panel">device-cmyk(0.85 0.10 0.30 0.05)</div>
+      <p class="article-overprint">Pure-black overlay text rendered with <code>-gs-overprint-fill: overprint</code> so the K plate sits on top of the underlying coloured plates instead of knocking them out.</p>
+      <p class="article-footer">Run on Coated FOGRA39, ISO 12647-2:2004 / Amd 1.</p>
+    </section>
+  </body>
+</html>

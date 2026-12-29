@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: ordered marker is synthetic generated content. -->
+<html>
+  <head>
+    <title>list_style_position_inside</title>
+    <link rel="stylesheet" href="list_style_position_inside.css">
+  </head>
+  <body>
+    <ol>
+      <li>Inside marker keeps the bullet in the inline flow so a wrapped second line of this longer item starts at the list padding edge, not under the text.</li>
+      <li>Second item</li>
+    </ol>
+  </body>
+</html>

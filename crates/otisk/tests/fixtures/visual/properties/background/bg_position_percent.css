@@ -1,0 +1,6 @@
+/* background-position × block — percentage form. `75% 25%` aligns the
+   75%/25% point of the tile with the 75%/25% point of the (box − tile)
+   slack box (CSS Backgrounds 3 §3.7), so the single tile sits toward
+   the upper-right. */
+.box { width: 200pt; height: 100pt; background-color: #eee; color: #999; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-repeat: no-repeat; background-size: 24pt 24pt; background-position: 75% 25%; }

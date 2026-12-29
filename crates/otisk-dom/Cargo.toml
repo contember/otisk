@@ -1,0 +1,19 @@
+[package]
+name = "otisk-dom"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "HTML5 DOM arena for the otisk workspace: an html5ever TreeSink over a Vec<Node> index arena (no Rc/RefCell), plus deterministic traversal and the auto-TOC pass. A leaf crate: it depends on no other otisk crate."
+
+[dependencies]
+# Servo's production HTML5 parser + its shared atom/interface types.
+# otisk-dom implements a custom `TreeSink` over a
+# `Vec<Node>` arena (no `Rc<RefCell>`) for determinism + cache-friendliness.
+html5ever = "0.39"
+markup5ever = "0.39"
+
+[lints]
+workspace = true

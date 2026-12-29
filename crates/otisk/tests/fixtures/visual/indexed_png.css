@@ -1,0 +1,21 @@
+body {
+  font-family: serif;
+  font-size: 12pt;
+  margin: 0;
+}
+
+h1 {
+  font-size: 18pt;
+}
+
+img {
+  display: inline-block;
+}
+
+/* A coloured band behind the tRNS image so the transparent quadrant
+ * visibly composites (SMask correctness is observable, not just
+ * structural). */
+.band {
+  background-color: #ffd166;
+  padding: 6pt;
+}

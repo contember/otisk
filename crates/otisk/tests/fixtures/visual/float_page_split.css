@@ -1,0 +1,19 @@
+/* float_page_split: Issue 93 (57.3) — float that overflows a page.
+   The `.tall` div is 1200pt tall — larger than the A4 page's
+   ~700pt content area. Phase 4 splits the float's background at
+   the page boundary: the top slice paints on page 1 (from the
+   float's content-strip y down to the page bottom), the bottom
+   slice paints on page 2 (from the page-2 top to the float's
+   bottom). The body paragraph's inline lines narrow around each
+   fragment so wrap continues seamlessly across the page break. */
+body { font-size: 11pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+.lead { font-style: italic; }
+.tall {
+  float: left;
+  width: 80pt;
+  height: 1200pt;
+  background-color: #b4c8ff;
+  margin-right: 10pt;
+}

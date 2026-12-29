@@ -1,0 +1,12 @@
+/* overflow-clip of a row that moves to the next page — the spacer leaves
+   too little room on page 1 for the `break-inside: avoid` row, so the
+   whole row relocates to page 2. The cell fixes a 120pt height with
+   `overflow: hidden`, so its taller inner content is clipped at the cell
+   box on page 2 (not spilled past it). Engine-reference, 2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 14pt; }
+.spacer { height: 660pt; background: #eef2f7; }
+table { width: 360pt; border-collapse: collapse; margin-top: 6pt; }
+tr.keep { break-inside: avoid; }
+td.clip { border: 2pt solid #333; height: 120pt; overflow: hidden; padding: 6pt; }
+td.clip .inner { background: #fde; }

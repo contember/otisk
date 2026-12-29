@@ -1,0 +1,71 @@
+[package]
+# Vendored crate name kept as `svg2pdf` (no rename) so the public API
+# (`svg2pdf::to_pdf`, `svg2pdf::to_chunk`) reads identical to upstream
+# and future cherry-picks from `github.com/typst/svg2pdf` apply without
+# import-path edits. Vendored at upstream commit `6e59bef`, which uses the
+# same pdf-writer 0.14 / usvg 0.47 / fontdb 0.23 lines as the engine. See
+# `CHANGELOG-LOCAL.md` for the local-modification log and `NOTICE` for
+# attribution (Apache-2.0 §4(b)).
+name = "svg2pdf"
+# The `vendored.N` pre-release suffix marks divergence from upstream (last
+# release `0.13.0`) and from upstream's unreleased `main`. Each local patch
+# bumps `N`; a sync to an upstream release resets it.
+version = "0.14.0-vendored.4"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Vendored copy of github.com/typst/svg2pdf at commit 6e59bef. Converts SVG files to PDF (used by the engine's SVG support)."
+repository = "https://github.com/typst/svg2pdf"
+authors = ["Laurenz Stampfl <laurenz.stampfl@gmail.com>", "Martin Haug <mhaug@live.de>"]
+
+[lib]
+bench = false
+
+[features]
+# Feature flags preserved verbatim from upstream.
+default = ["image", "filters", "text"]
+image = ["dep:image"]
+filters = ["image", "dep:tiny-skia", "resvg/raster-images"]
+text = [
+    "usvg/text", "resvg/text", "dep:siphasher",
+    "dep:subsetter", "dep:ttf-parser", "dep:fontdb",
+]
+
+[dependencies]
+# Workspace-inherited pins (`[workspace.dependencies]` in the root
+# Cargo.toml), shared with the engine crates so each resolves to one copy.
+pdf-writer = { workspace = true }
+usvg = { workspace = true }
+resvg = { workspace = true, optional = true }
+tiny-skia = { workspace = true, optional = true }
+fontdb = { workspace = true, optional = true }
+# `image` and the smaller leaf deps are pinned locally, as upstream has them.
+# Upstream's `image` features include `gif` on top of the engine's PNG / JPEG;
+# they are kept so the vendored crate behaves as upstream does.
+image = { version = "0.25.5", default-features = false, features = ["jpeg", "png", "gif"], optional = true }
+miniz_oxide = "0.8"
+log = "0.4"
+once_cell = "1.18"
+subsetter = { version = "0.2", optional = true }
+ttf-parser = { version = "0.25", optional = true }
+siphasher = { version = "1.0.1", optional = true }
+
+# This vendored crate relaxes the workspace `unsafe_code = "deny"` lint so a
+# future upstream sync that adds `unsafe` still builds. Today `src/` has no
+# `unsafe` of its own (the lint only covers code in this crate, not
+# dependencies such as tiny-skia).
+[lints.rust]
+unsafe_code = "allow"
+# Upstream's `src/util/helper.rs` (`NameExt::to_pdf_name`) trips the
+# warn-by-default `mismatched_lifetime_syntaxes` lint. The vendored sources
+# stay as close to upstream as possible, so the lint is allowed here instead
+# of rewriting them; that keeps `cargo clippy --workspace -- -D warnings`
+# green.
+mismatched_lifetime_syntaxes = "allow"
+
+# Vendored upstream code does not need to satisfy the engine's clippy
+# policy (`needless_pass_by_value`, `must_use_candidate`), so clippy is
+# silenced here rather than rewriting upstream idioms. Local modifications are
+# listed in CHANGELOG-LOCAL.md.
+[lints.clippy]
+all = { level = "allow", priority = -1 }

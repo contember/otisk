@@ -1,0 +1,12 @@
+/* column-fill: auto + definite height (Issue 383) — sequential fill:
+ * track 1 packs to the 120pt cap before track 2 begins. */
+.cols {
+  column-count: 2;
+  column-gap: 16pt;
+  column-fill: auto;
+  height: 120pt;
+  border: 1pt solid #444;
+  padding: 4pt;
+}
+.cols p { font-size: 9pt; margin: 0 0 4pt 0; }
+.after { font-size: 11pt; margin-top: 10pt; }

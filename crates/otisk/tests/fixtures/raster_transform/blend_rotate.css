@@ -1,0 +1,14 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+.under {
+  position: absolute; left: 60pt; top: 60pt; width: 160pt; height: 160pt;
+  background-color: #0000ff;
+}
+/* Multiply of red over blue is black, so the overlap reads as "dark"
+   while the part over paper stays red. */
+.over {
+  position: absolute; left: 150pt; top: 100pt; width: 180pt; height: 90pt;
+  background-color: #ff0000;
+  mix-blend-mode: multiply;
+  transform: rotate(-20deg);
+}

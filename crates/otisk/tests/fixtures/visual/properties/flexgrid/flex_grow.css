@@ -1,0 +1,6 @@
+/* flex-grow: the middle item has flex-grow:1 (others 0) so it absorbs all
+ * free space on the main axis; items 1 and 3 keep their basis width while
+ * item 2 stretches across the gap. */
+.row { display: flex; gap: 12pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 70pt; height: 50pt; background-color: #b6d0ef; color: #102540; font-size: 14pt; }
+.grow { flex-grow: 1; background-color: #7fb0e8; }

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<html>
+  <head>
+    <title>running_element_header</title>
+    <link rel="stylesheet" href="running_element_header.css">
+  </head>
+  <body>
+    <div class="masthead">The Daily Ledger</div>
+    <h1>Lead story</h1>
+    <p>The masthead element is pulled out of the normal flow with
+    `position: running(masthead)` and re-inserted into the top-center
+    margin box via `content: element(masthead)`, so it repeats as a
+    running header on every page.</p>
+    <p class="brk">Page two still shows the running masthead at the top,
+    even though the source element appears only once in the document.</p>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+/* mask_image_alpha: Issue 234 (M4) — `mask-mode: match-source`, the
+   INITIAL value, over a raster source.
+
+   The sibling of `mask_image_png`, and deliberately the opposite half of
+   the same rule. That fixture declares `mask-mode: luminance` because M3
+   painted nothing else; this one declares no `mask-mode` at all and uses
+   the client's own shorthand verbatim, which is the shape M4 exists to
+   support. CSS Masking 1 §4.3 resolves `match-source` to **alpha** for a
+   raster source — measured against Chrome 147 on all six source kinds
+   (masking plan §A3.2) — so the coverage here comes from the asset's
+   alpha channel.
+
+   `assets/mask_keyed.png` is built so the two channels cannot be
+   confused: its RGB is a **vertical** black-to-white ramp and its alpha a
+   **horizontal** one. Read as alpha (correct) the banner fades left to
+   right and is uniform top to bottom; read as luminance it would fade
+   towards the top-left corner instead. A golden generated from the wrong
+   channel is therefore visibly wrong, not subtly so.
+
+   `contain` on a 160x80 pt box with a 128x64 px (2:1) asset resolves to
+   exactly the border box, so the comparison is about the channel and not
+   about letterboxing.
+
+   Cross-checked against Chrome with `xtask/compare-fixture.sh
+   mask_image_alpha`: SSIM 0.986. The captions are one short line each so
+   that number measures the masking — the harness pins no body face, so a
+   paragraph of prose re-wraps under Chrome's serif fallback, shifts every
+   box below it, and costs four points of SSIM for a reason unrelated to
+   masks.
+
+   The second row proves the mask attaches to the element's composited
+   result rather than to its image: a background colour and a border fade
+   too. Its border box is ~5:1, so `contain` letterboxes the 2:1 asset into
+   a centred band and the panel is cut to that band — the mask's placement
+   rectangle cutting even where its artwork is fully opaque, which is
+   exactly the distinction `W0038 MaskSourceUniformlyOpaque` is careful to
+   draw. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+p { margin-top: 6pt; margin-bottom: 8pt; }
+.row { margin-bottom: 4pt; }
+/* Sized in CSS, not with the HTML `width` / `height` attributes: this
+   engine does not apply those presentational hints, so the attributes
+   would leave the banner at the JPEG's 32x16 px intrinsic size. */
+.row img { display: block; width: 160pt; height: 80pt; margin-bottom: 6pt; }
+.masked {
+  mask: url(assets/mask_keyed.png) center / contain no-repeat;
+}
+.panel {
+  width: 340pt;
+  height: 60pt;
+  background-color: #1b4d8f;
+  border: 4pt solid #d94f2b;
+}

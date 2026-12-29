@@ -1,0 +1,33 @@
+/* Issue 51 — margin boxes fixture. Exercises:
+ *   @page { @top-center { content: "Annual Report"; } }
+ *   @page { @top-left { content: "draft"; } }
+ *   @page { @bottom-left { content: "Confidential"; } }
+ *   @page { @bottom-center { content: counter(page) " / " counter(pages); } }
+ *
+ * Layout: 3 A4 pages forced by `break-before: page` on `section.brk`
+ * so the page count is deterministic regardless of font metrics drift.
+ *
+ * Expected output: every page shows the same four margin-box texts;
+ * the bottom-center footer reads "1 / 3", "2 / 3", "3 / 3" per the
+ * Issue-49 page-counter post-layout pass.
+ */
+
+body { color: black; font-size: 12pt; }
+
+h1 {
+    font-size: 18pt;
+    margin: 12pt 0 6pt 0;
+    color: rgb(204, 0, 0);
+}
+
+p { margin: 6pt 0; }
+
+section.brk { break-before: page; }
+
+@page {
+    margin: 25mm;
+    @top-left    { content: "draft"; }
+    @top-center  { content: "Annual Report"; }
+    @bottom-left { content: "Confidential"; }
+    @bottom-center { content: counter(page) " / " counter(pages); }
+}

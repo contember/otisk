@@ -1,0 +1,29 @@
+# Cargo aliases. Anything declared here becomes a top-level `cargo <verb>`
+# subcommand. Workspace-scoped — applies to anyone running cargo from this
+# repository.
+
+[alias]
+# `cargo example <slug>` — run an example from the gallery at examples/<slug>/.
+# `cargo example --all` regenerates every example's output.pdf.
+# Expands to `cargo run --example render -- <args...>`.
+example = "run --example render --"
+
+# Every wasm32 build gets wasm SIMD (128-bit). The raster preview's scaled
+# image draw runs about 2x faster with it (tiny-skia's wasm SIMD path), and
+# `otisk-wasm` refuses to compile without it so a build that bypasses this
+# file cannot ship a slow bundle by accident. Note that an env `RUSTFLAGS`
+# REPLACES this list rather than extending it, so CI's `build-wasm` job
+# repeats the flag in its `RUSTFLAGS` and `tests/wasm_parity.rs` appends it
+# to whatever `RUSTFLAGS` it inherits. Browser floor: Chrome 91,
+# Firefox 89, Safari 16.4. See crates/otisk-wasm/README.md.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]
+
+# Prefer dependency versions whose `rust-version` the workspace MSRV can build
+# (GH #81). `resolver = "2"` in Cargo.toml is not MSRV-aware, so without this a
+# plain `cargo update` takes, say, a crate that needs a newer Rust even when an
+# older compatible one exists. "fallback" still takes an incompatible version
+# when nothing else satisfies the requirement (wasmtime for the test harness);
+# CI's `msrv` job catches those.
+[resolver]
+incompatible-rust-versions = "fallback"

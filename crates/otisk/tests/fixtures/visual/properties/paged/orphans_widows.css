@@ -1,0 +1,10 @@
+/* orphans: 3 / widows: 3 — a paragraph that straddles the page boundary
+   must leave at least 3 lines on page 1 (orphans) and carry at least 3
+   lines to page 2 (widows) (CSS 2.1 §13.3.2). The filler positions the
+   start of the paragraph partway down page 1; the paragraph is long
+   enough to overflow, and the constraint keeps >=3 lines on each side of
+   the break. Engine-reference only. 2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 14pt; }
+.filler { height: 470pt; background: #f3f3f3; }
+.ow { width: 380pt; orphans: 3; widows: 3; margin: 0; line-height: 1.4; }

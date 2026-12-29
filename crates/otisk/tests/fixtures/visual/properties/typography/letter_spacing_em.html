@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: tracking widens inter-letter advance so the gap
+     heuristic in pdf-extract shatters tracked words; visual golden +
+     Chrome cross-check are the gate. -->
+<html>
+  <head>
+    <title>letter_spacing_em</title>
+    <link rel="stylesheet" href="letter_spacing_em.css">
+  </head>
+  <body>
+    <p>Em relative tracking scales with the font size.</p>
+  </body>
+</html>

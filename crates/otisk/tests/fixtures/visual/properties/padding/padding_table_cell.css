@@ -1,0 +1,11 @@
+/* padding_table_cell: padding on a `<td>`. Exercises padding inside
+   the table-cell formatting context — a separate code path from
+   block / inline-block (see Issue 259 for the recent table-cell
+   BFC fix that re-routed padding contribution through the cell's
+   own formatting root). */
+body { font-size: 12pt; }
+table { border-collapse: collapse; }
+td {
+  padding: 6pt 10pt;
+  border: 1pt solid #404040;
+}

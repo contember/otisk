@@ -1,0 +1,27 @@
+/* Issue 47 — generated content fixture (::before, ::after, content). */
+
+body { color: black; font-size: 12pt; }
+
+h1 { font-size: 20pt; margin: 0 0 12pt 0; }
+
+/* Heading prefix: synthetic text + space, color picked up from the cascade. */
+h1::before { content: "Chapter: "; color: rgb(204, 0, 0); }
+
+/* `.lead` paragraphs gain a leading bullet via ::before. */
+p.lead::before { content: "> "; color: rgb(0, 102, 204); }
+
+/* The trailing paragraph gets a period appended via ::after (color
+   inherits from the element). */
+p.trailing::after { content: "."; }
+
+/* `content: none` is exercised here — produces no synthetic box. */
+p.trailing::before { content: none; }
+
+/* Multi-value list with an unsupported functional item — only the
+   string portion (".") materialises. `attr(data-x)` is recorded in
+   the cascade but the resolver drops it until Phase 4 lights up the
+   attr() arm. (Issue 48 promoted `counter()` out of this bucket into
+   its own typed variant, so this fixture switched to `attr()` for the
+   "unsupported functional token is dropped" coverage.) */
+p.trailing { margin-top: 4pt; }
+p.trailing::after { content: "." attr(data-x); }

@@ -1,0 +1,11 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+.ref {
+  position: absolute; left: 20pt; top: 20pt; width: 60pt; height: 40pt;
+  background-color: #0000ff;
+}
+.rot {
+  position: absolute; left: 150pt; top: 100pt; width: 160pt; height: 80pt;
+  background-color: #ff0000;
+  transform: rotate(30deg);
+}

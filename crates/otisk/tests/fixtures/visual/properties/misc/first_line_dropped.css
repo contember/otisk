@@ -1,0 +1,11 @@
+/* ::first-line pseudo-element (CSS 2.1 §5.12.2). The first formatted
+ * line should pick up the pseudo's color + weight; the rest of the
+ * paragraph stays at body style. The engine parses ::first-line and
+ * carries the cascade but does not currently fragment the first line as
+ * a distinct paint run, so this golden captures the engine's CURRENT
+ * rendering of the rule (inspected at seed time). Authored as engine-
+ * reference: if the first line renders styled it pins that; if not it
+ * pins the un-differentiated fallback. The seed-time Read-tool
+ * inspection records which. No Chrome twin. */
+.fl { width: 260pt; font-size: 14pt; color: #333; }
+.fl::first-line { color: #b02a2a; font-weight: bold; }

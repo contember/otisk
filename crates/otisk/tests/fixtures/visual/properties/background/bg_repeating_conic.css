@@ -1,0 +1,8 @@
+/* Issue 446 — `repeating-conic-gradient`. A two-colour 60deg cycle
+   tiled six times around the turn, producing a pinwheel of alternating
+   wedges. The cycle is tiled across [0, 1] of the turn in
+   `gradient_color_stops` (shared with the linear/radial repeating path)
+   so a single function-based shading reproduces the banding. */
+.box { width: 200pt; height: 200pt;
+  background-image: repeating-conic-gradient(#d8202e 0deg, #d8202e 30deg, #2e5bd8 30deg, #2e5bd8 60deg);
+  color: #fff; font: 14pt sans-serif; }

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!--
+  Issue 393 — multi-line RTL paragraph reading-order proof.
+
+  This fixture is constructed so the reading order is checkable WITHOUT
+  reading any RTL script: each "word" is a distinct repeated Latin digit
+  (111, 222, 333, 444, 555, 666), so the digit on each line names the
+  word. The `direction: rtl` block + 150pt content width wraps the six
+  words three per line.
+
+  CORRECT layout (what the golden shows), top-to-bottom and, within each
+  line, right-to-left (because the block is RTL — the logically FIRST
+  word sits at the RIGHT edge):
+
+      line 1:   333 222 111      (reads right-to-left: 111 222 333)
+      line 2:   666 555 444      (reads right-to-left: 444 555 666)
+
+  So scanning the page the natural reading way — top line first, each
+  line right-to-left — recovers the document order 111 222 333 444 555
+  666. The logically-FIRST words (111 222 333) are on line 1, at the
+  top; the logically-LAST (444 555 666) on line 2. The Issue 393 bug
+  produced the INVERTED layout (the logically last words on line 1):
+  the paragraph read bottom-to-top because Knuth-Plass ran over the
+  bidi-reordered (visual) cluster stream instead of logical order.
+-->
+<html>
+<body>
+<p>111 222 333 444 555 666</p>
+</body>
+</html>

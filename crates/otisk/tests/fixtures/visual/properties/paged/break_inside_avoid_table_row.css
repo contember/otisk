@@ -1,0 +1,10 @@
+/* break-inside: avoid on table rows — a <tr> must not be split across
+   a page boundary (Issue 376 / css-break-3 §5.2 applied to table-row
+   boxes). The spacer leaves room for only part of row A on page 1, so
+   both rows move whole to page 2. Engine-reference only. 2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 12pt; }
+.spacer { height: 560pt; background: #eef2f7; }
+table { width: 320pt; border-collapse: collapse; margin-top: 6pt; }
+td { border: 1pt solid #333; padding: 4pt; font-size: 17pt; }
+tr.keep { break-inside: avoid; }

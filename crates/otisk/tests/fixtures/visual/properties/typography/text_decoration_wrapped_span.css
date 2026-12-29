@@ -1,0 +1,7 @@
+/* text_decoration_wrapped_span: Issue 380 — an underlined inline span
+   that wraps across two line boxes. The underline must be drawn on
+   each line-fragment of the span (not as one straight rule), so this
+   pins the per-fragment decoration emit. */
+body { font-size: 13pt; }
+p { width: 280pt; }
+.u { text-decoration: underline; }

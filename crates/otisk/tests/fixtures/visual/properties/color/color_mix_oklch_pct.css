@@ -1,0 +1,4 @@
+/* color_mix_oklch_pct: weighted `color-mix(in oklch, red, blue 70%)` —
+   30% red / 70% blue interpolated in OKLCH. Pins per-arg percentage
+   weighting in the OKLCH branch. */
+.panel { width: 240pt; height: 48pt; background-color: color-mix(in oklch, red, blue 70%); color: white; font: 14pt sans-serif; padding: 8pt; }

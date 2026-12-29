@@ -1,0 +1,11 @@
+/* break-before: page — forces a fragmentation break before the box so
+   the following section starts at the top of a fresh page (css-break-3
+   §4.1). Engine-reference only: at A4/25mm both renderers break here,
+   but Chrome packs the page-1 text differently enough that the multi-
+   page golden is pinned engine-vs-engine. 2 pages. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 12pt; }
+h1 { font-size: 18pt; color: #7a0000; margin: 0 0 8pt 0; }
+p { margin: 0; }
+section { margin: 0; }
+.brk { break-before: page; }

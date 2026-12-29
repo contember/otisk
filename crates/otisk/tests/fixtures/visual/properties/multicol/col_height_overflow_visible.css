@@ -1,0 +1,10 @@
+/* definite height + overflow: visible — surplus column lines paint past
+ * the authored bottom (no clip). Pairs with col_height_overflow_hidden. */
+.cols {
+  column-count: 2;
+  column-gap: 16pt;
+  height: 70pt;
+  overflow: visible;
+  border: 1pt solid #884400;
+}
+p { font-size: 9pt; margin: 0 0 4pt 0; }

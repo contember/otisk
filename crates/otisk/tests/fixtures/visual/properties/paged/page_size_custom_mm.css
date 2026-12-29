@@ -1,0 +1,7 @@
+/* @page size: explicit width/height in mm (120mm x 180mm). Engine is
+   the reference — Chrome's ref harness pins A4 and cannot reproduce a
+   custom trim. */
+@page { size: 120mm 180mm; margin: 12mm; }
+body { font-size: 11pt; }
+h1 { font-size: 18pt; color: #002b5c; margin: 0 0 6pt 0; }
+p { margin: 0; }

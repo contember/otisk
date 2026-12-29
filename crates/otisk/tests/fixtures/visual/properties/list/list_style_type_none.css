@@ -1,0 +1,5 @@
+/* list_style_type_none: `none` suppresses the marker entirely
+   (list_marker_text returns None). Items align flush at the list
+   padding edge with no hang. */
+body { font-size: 14pt; }
+ul { list-style-type: none; margin: 0; padding-left: 24pt; }

@@ -1,0 +1,12 @@
+/* background-attachment × block — `local`. ENGINE-REFERENCE
+   (reference-renderer: none): background-attachment is parser+cascade
+   only in the engine — a print PDF has no scroll / viewport surface, so
+   scroll / local / fixed all paint identically (CSS Backgrounds 3 §3.5,
+   see BackgroundAttachmentValue docs). The golden pins that the keyword
+   round-trips through parse + cascade without dropping the declaration
+   or perturbing the painted result (the tile lands top-left exactly as
+   a `scroll` box would). No Chrome baseline: Chrome's `local` semantics
+   only differ on a scroll container, which paged output never has. */
+.box { width: 220pt; height: 90pt; background-color: #f0f0f0; background-image: url("assets/logo.png");
+  background-repeat: no-repeat; background-size: 30pt 30pt; background-attachment: local;
+  color: #999; font: 12pt sans-serif; }

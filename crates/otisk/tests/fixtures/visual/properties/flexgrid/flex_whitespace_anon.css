@@ -1,0 +1,7 @@
+/* Issue 421 — whitespace-only text between flex items (the newlines /
+ * indentation in the markup) collapses away and must NOT generate
+ * anonymous flex items. justify-content:flex-end pins the three real
+ * items at the right edge; a phantom whitespace item would push them
+ * left and add a visible gap, so the alignment is the witness. */
+.row { display: flex; justify-content: flex-end; gap: 12pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 70pt; height: 50pt; background-color: #b6d0ef; color: #102540; font-size: 18pt; }

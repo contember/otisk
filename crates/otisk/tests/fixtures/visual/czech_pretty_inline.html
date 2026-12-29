@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- visual-regression: text-extraction-oracle: skip — the oracle's
+     expected-word extractor reads the source bytes without UTF-8
+     decoding, so the Czech diacritics (kočka, domě, hnízdě, …) mangle
+     into Latin-1 mojibake on the EXPECTED side and can never match
+     the correctly-extracted PDF text; it also harvests words from
+     HTML comments like this one, which never render. The Czech text
+     round-trip is pinned at the layout level by the issue_342 /
+     issue_362 suites instead. -->
+<!-- Issue 399 — Czech paragraph with PRETTY-PRINTED nested inline
+     markup: every inter-word whitespace run around the <em> / <strong>
+     boundaries is split across two (or three) inline segments by the
+     source newline+indent. Pre-399 the long K-P path (taken for every
+     lang="cs" paragraph via the Issue 306 keep locale) emitted one
+     Item::Glue per segment for such a run, so each of these gaps was
+     double-wide. The golden pins the single-collapsed-space rendering
+     (CSS Text 3 §4.1.1 — element boundaries are transparent to
+     collapsing). -->
+<html lang="cs">
+<body>
+  <p>
+    Pes byl v
+    <em>
+      tmavém lese a kočka byla v
+      <strong>teplém domě</strong>
+    </em>
+    a pták byl v hnízdě u řeky. Deska váží 10
+    <em>
+      kg
+    </em>
+    a měří přesně 250
+    <strong>
+      mm
+    </strong>
+    na šířku, což je o 25 % více než dříve.
+  </p>
+</body>
+</html>

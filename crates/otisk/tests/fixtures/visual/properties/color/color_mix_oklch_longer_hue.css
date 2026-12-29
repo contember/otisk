@@ -1,0 +1,6 @@
+/* color_mix_oklch_longer_hue: the `longer hue` interpolation policy
+   takes the long way round the hue circle (CSS Color 4 §12.4 / Issue
+   133). red↔blue via `longer hue` passes through green, unlike the
+   default `shorter hue` purple. Pins the hue-policy parser + longer-arc
+   path. */
+.panel { width: 240pt; height: 48pt; background-color: color-mix(in oklch longer hue, red, blue); color: white; font: 14pt sans-serif; padding: 8pt; }

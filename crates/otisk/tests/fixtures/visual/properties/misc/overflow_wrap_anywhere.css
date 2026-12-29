@@ -1,0 +1,7 @@
+/* overflow-wrap: break-word (CSS Text 3 §5.5) — normal words break only
+ * at their usual opportunities, but an oversized token that would
+ * otherwise overflow the line box is broken to avoid overflow. Unlike
+ * word-break: break-all, short words stay intact; only the long URL-like
+ * token is split. Pins the emergency-break path distinct from break-all. */
+.col { width: 170pt; background-color: #f2f2f2; padding: 8pt; }
+.ow { overflow-wrap: break-word; font-size: 13pt; margin: 0; color: #222; }

@@ -1,0 +1,17 @@
+/* text_align_justify: Issue 331 — word-space glyphs in justified text.
+ *
+ * A deliberately narrow 220pt measure plus `text-align: justify` makes
+ * the K-P glue stretch on every line. `text-indent` rides along so the
+ * Issue 307 indented-first-line path is exercised by the same fixture.
+ * No `lang` / `hyphens: auto` — words must never split, so the strict
+ * (>= 0.98) text-extraction oracle measures pure word-boundary
+ * recovery via the synthesized U+0020 space glyphs.
+ */
+body { font-size: 12pt; }
+p {
+  width: 220pt;
+  text-align: justify;
+  text-indent: 1.4em;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}

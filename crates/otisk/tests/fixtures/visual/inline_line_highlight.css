@@ -1,0 +1,50 @@
+/* inline_line_highlight: a highlight strip behind every line of a
+   wrapped headline, the way social-post templates set text over a photo.
+
+   The span is `box-decoration-break: clone`, so every line is a whole
+   box: 10pt of padding on both ends of every line (the lines wrap that
+   much narrower and the glyphs after a break start past the left
+   padding), and `border-radius` rounds all four corners of every strip.
+   The vertical padding makes the strips taller than the line pitch, so
+   neighbouring strips overlap by about 10pt and, being one colour, merge
+   into one shape with a straight left edge and a stepped right edge.
+
+   `-gs-inline-decoration-layer: block` paints all strips of a paragraph
+   before any of its text. Row 1 (left) and row 2 (centred) use it: every
+   descender sits on top of the strip below it. Row 3 is row 2 in the CSS
+   order (`line`): each strip covers the descenders of the line above it
+   (rows 2 and 3 are in lower case so the descenders of g, p and y show
+   it: in row 3 they lose their bottoms to the next strip's top edge). Row 4 is a single-line accent strip with white text. */
+body { font-size: 12pt; }
+.photo {
+  background-color: #3b4a5c;
+  padding: 18pt 14pt;
+  width: 300pt;
+}
+.headline {
+  font-size: 20pt;
+  line-height: 24pt;
+  text-transform: uppercase;
+  margin: 0 0 22pt 0;
+  -gs-inline-decoration-layer: block;
+}
+.headline.centred {
+  text-align: center;
+  text-transform: none;
+}
+.headline.per-line {
+  text-align: center;
+  text-transform: none;
+  -gs-inline-decoration-layer: line;
+}
+.strip {
+  background-color: #ffffff;
+  color: #000000;
+  padding: 10pt 10pt 5pt 10pt;
+  border-radius: 9pt;
+  box-decoration-break: clone;
+}
+.strip.accent {
+  background-color: #f28c28;
+  color: #ffffff;
+}

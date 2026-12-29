@@ -1,0 +1,5 @@
+/* Issue 439 — `to <side>` direction. `to right` ramps horizontally
+   from green to white. */
+.box { width: 240pt; height: 120pt;
+  background-image: linear-gradient(to right, #2e8b57, #ffffff);
+  color: #08311c; font: 14pt sans-serif; }

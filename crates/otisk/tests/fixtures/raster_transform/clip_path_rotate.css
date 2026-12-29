@@ -1,0 +1,12 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+.c {
+  position: absolute; left: 110pt; top: 80pt; width: 180pt; height: 130pt;
+  background-color: #0000ff;
+  clip-path: inset(15pt round 25pt);
+  transform: rotate(30deg);
+}
+.fill {
+  margin: 40pt 0 0 0; width: 180pt; height: 40pt;
+  background-color: #ff0000;
+}

@@ -1,0 +1,9 @@
+/* Default white-space + word-wrap: a single long unbreakable token with
+ * NO break-all / overflow-wrap override (CSS Text 3 — an unbreakable run
+ * overflows the line box rather than breaking mid-word). The token spills
+ * past the narrow column's right edge; `overflow: hidden` clips the
+ * spill at the column border so the golden captures the clipped overflow
+ * exactly (a deterministic right edge). Pins the no-emergency-break
+ * baseline against which word_break_all / overflow_wrap_anywhere differ. */
+.col { width: 120pt; background-color: #f2f2f2; padding: 8pt; overflow: hidden; }
+.ov { font-size: 14pt; margin: 0; color: #222; }

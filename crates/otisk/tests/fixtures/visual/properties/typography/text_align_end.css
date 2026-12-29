@@ -1,0 +1,8 @@
+/* text_align_end: `text-align: end` (CSS Logical) on a wrapped block.
+   In an LTR block `end` resolves to the right edge — pins the logical
+   keyword mapping, distinct from the physical `right` fixture. */
+body { font-size: 12pt; }
+p {
+  width: 300pt;
+  text-align: end;
+}

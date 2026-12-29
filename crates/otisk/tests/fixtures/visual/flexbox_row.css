@@ -1,0 +1,22 @@
+/* Issue 36 visual regression: `display: flex` with `justify-content:
+   space-between` and a gap. Three uniformly-sized cells in a row; the
+   gap keeps them visually distinct, and `space-between` anchors the
+   first cell at the row's left edge and the last cell at the row's
+   right edge. */
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16pt;
+  background-color: #f0f0f0;
+  padding: 12pt;
+}
+
+.cell {
+  width: 120pt;
+  height: 60pt;
+  background-color: #c0d8ff;
+  color: #000000;
+  font-size: 18pt;
+}

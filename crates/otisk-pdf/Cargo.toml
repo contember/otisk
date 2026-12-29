@@ -1,0 +1,61 @@
+[package]
+name = "otisk-pdf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "PDF/X-4 emitter for otisk: serialises assembled pages into a deterministic PDF (pdf-writer), font subsetting (subsetter), content-stream + tiling/shadow emit, ICC/OutputIntent + preflight, optional compressed object streams (lopdf), and the SVG->PDF Form-XObject splice + cross-pipeline font dedup (the svg_emit tier). The top of the rendering stack below the engine pipeline."
+
+[dependencies]
+pdf-writer = "0.14"
+subsetter = "0.2"
+svg2pdf = { path = "../svg2pdf" }
+ttf-parser = "0.25"
+fontdb = { workspace = true }
+# usvg types flow through the SVG Form-XObject splice (svg_emit).
+usvg = { workspace = true, features = ["text"] }
+miniz_oxide = "0.8"
+rustybuzz = "0.20"
+lopdf = { workspace = true, optional = true }
+
+otisk-deflate = { path = "../otisk-deflate" }
+# The source-PDF reader behind `<img src="logo.pdf">`. Decode-only and
+# dependency-light on purpose rather than built on `lopdf` (a whole PDF
+# editor): the intrinsic size it computes has to be available on both
+# backends or layout diverges. See its crate docs.
+otisk-pdfsrc = { path = "../otisk-pdfsrc" }
+otisk-color = { path = "../otisk-color" }
+otisk-geom = { path = "../otisk-geom" }
+otisk-style = { path = "../otisk-style" }
+otisk-text = { path = "../otisk-text" }
+otisk-svg = { path = "../otisk-svg" }
+otisk-image = { path = "../otisk-image" }
+otisk-box-tree = { path = "../otisk-box-tree" }
+otisk-layout = { path = "../otisk-layout" }
+otisk-page = { path = "../otisk-page" }
+otisk-options = { path = "../otisk-options" }
+otisk-diag = { path = "../otisk-diag" }
+
+[dev-dependencies]
+# The in-memory TTC builder and the synthetic CFF face the unit tests use.
+otisk-text = { path = "../otisk-text", features = ["test-support"] }
+
+[features]
+# Compressed object streams post-process (lopdf). Off by default to
+# preserve the wasm_parity byte baseline.
+#
+# On wasm32-unknown-unknown, lopdf reaches `getrandom` 0.4, which
+# refuses to build until the FINAL artifact picks a backend. A library must
+# not pick it (that would break non-Web wasm hosts such as wasmtime), so a
+# browser app enabling this adds
+# `getrandom = { version = "0.4", features = ["wasm_js"] }` itself, the way
+# `otisk-wasm` does under `bindgen`. lopdf draws random bytes only to encrypt
+# a document or to check the password of an RC4/AES-128 encrypted one it
+# loads. The objstm pass loads the engine's own unencrypted output and never
+# encrypts, so the backend is linked but never called.
+compressed-objstm = ["dep:lopdf"]
+
+[lints]
+workspace = true

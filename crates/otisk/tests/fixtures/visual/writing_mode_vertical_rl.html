@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Issue 128: the page-level rotation prefix wraps the per-page
+     content stream in a `q 0 -1 1 0 (W-H) H cm ... Q` envelope. PDF
+     text-extractors (pdftotext, pdfium) walk the glyph stream in
+     paint order plus glyph-position-grouping; the CTM rotation
+     reorders glyph PDF positions in a way that breaks word
+     reconstruction. The pHash comparator (which keys off the
+     rasterised pixels, not text-stream tokens) still pins the
+     fixture; the text-extraction oracle would false-positive on
+     every vertical-writing-mode document until the layout engine
+     does width/height swap for vertical modes (deferred to Issue
+     129 per DEVIATIONS 111.B). -->
+<html>
+<body>
+<p>Vertical writing mode.</p>
+<p>Lines stack right-to-left.</p>
+<p>Each line flows top to bottom.</p>
+</body>
+</html>

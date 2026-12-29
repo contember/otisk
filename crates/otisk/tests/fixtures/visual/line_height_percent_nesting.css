@@ -1,0 +1,12 @@
+/* Issue 403 — percent line-height computes to a length at the
+   declaring element (CSS 2.1 §10.8.1): 10pt × 150% = 15pt at the
+   body, and that 15pt LENGTH inherits to the 20pt paragraphs, the
+   24pt heading and the 8pt span — they all lead at 15pt. The
+   .control paragraph overrides with a bare number (1.5), which
+   inherits as a factor: 20pt × 1.5 = 30pt leading. */
+body { font-size: 10pt; line-height: 150%; }
+h2 { font-size: 24pt; margin: 6pt 0; }
+p { margin: 6pt 0; }
+.big { font-size: 20pt; }
+.small { font-size: 8pt; }
+.control { font-size: 20pt; line-height: 1.5; }

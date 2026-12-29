@@ -1,0 +1,10 @@
+/* very wide table overflowing the page content box — an explicit 900pt
+   table width (table-layout: fixed, 8 even columns ≈ 112pt each) far
+   exceeds the ~545pt A4 content width, so the right-hand columns extend
+   past the page content edge (no horizontal pagination; the engine
+   renders the overflowing columns running off the right margin). Pins
+   the wide-table overflow disposition. Engine-reference. */
+@page { size: A4; margin: 25mm; }
+body { font-size: 12pt; }
+table { border-collapse: collapse; table-layout: fixed; width: 900pt; }
+td { border: 1pt solid #333; padding: 4pt; }

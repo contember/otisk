@@ -1,0 +1,4 @@
+/* flex-direction: row (initial) in a flex container. Items lay left to
+ * right along the main axis; document order 1-2-3 reads left to right. */
+.row { display: flex; flex-direction: row; gap: 12pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 90pt; height: 50pt; background-color: #b6d0ef; color: #102540; font-size: 18pt; }

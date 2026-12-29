@@ -1,0 +1,27 @@
+/* border_radius_percent: Issue 394 — percentage border-radius resolved
+   against the border box at assembly time. The `.circle` is a 100pt
+   square with `border-radius: 50%` → a true circle; the `.ellipse` is a
+   200pt × 100pt box with `border-radius: 50%` → a 100pt × 50pt ellipse.
+   Both exercise the rounded-rect Bézier path (m / l / c / S) in
+   crates/otisk-pdf/src/pdf/content.rs with percent-resolved radii. */
+body { margin: 0; }
+.circle {
+  width: 100pt;
+  height: 100pt;
+  margin: 24pt;
+  background-color: rgb(204, 0, 0);
+  border-width: 3pt;
+  border-style: solid;
+  border-color: rgb(102, 0, 0);
+  border-radius: 50%;
+}
+.ellipse {
+  width: 200pt;
+  height: 100pt;
+  margin: 24pt;
+  background-color: rgb(0, 102, 204);
+  border-width: 3pt;
+  border-style: solid;
+  border-color: rgb(0, 51, 102);
+  border-radius: 50%;
+}

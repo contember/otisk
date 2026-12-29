@@ -1,0 +1,120 @@
+/* Bundled font faces — engine + Chrome both load the same bytes via this @font-face,
+ * so side-by-side comparison via xtask/regen-example-chrome.sh isn't muddied by
+ * system-font drift. Update via the bundled files at assets/ if regenerating. */
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSans-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 700;
+  src: url("assets/NotoSans-Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  src: url("assets/NotoSans-VariableFont_wdth_wght.ttf") format("truetype-variations");
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansArabic-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans CJK JP";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansCJKjp-Regular-subset.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans Hebrew";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansHebrew-Regular.ttf") format("truetype");
+}
+
+/* Vertical-JP — Phase B example #5.
+ *
+ * Exercises:
+ *   - writing-mode: vertical-rl       (Issues 111 / 128 / 152)
+ *   - CJK upright punctuation         (Issue 131)
+ *   - Bundled Noto Sans CJK JP subset (Issue 154 — covers 「」、。)
+ *
+ * Cross-ref: docs/tutorial.md §3 (page geometry) and the
+ * `writing_mode_vertical_cjk_punct` fixture which pins the
+ * per-glyph counter-rotation envelope on the content stream.
+ *
+ * The body declares `lang="ja"` so the engine's BCP-47-aware
+ * language tag flows through the cascade; the writing-mode is
+ * orthogonal to the language tag — `writing-mode: vertical-rl`
+ * applies regardless.
+ *
+ * Note on glyph coverage: the engine bundles only a 2.3 KB CJK
+ * subset (the 11 upright-punctuation codepoints). Real CJK text
+ * (kanji / hiragana / katakana) needs a full CJK face wired via
+ * `@font-face` + an asset resolver. This example uses the bundled
+ * subset's coverage exactly so it works out of the box.
+ */
+
+@page {
+  size: A4;
+  margin: 22mm;
+  @bottom-center {
+    content: counter(page);
+    font-size: 9pt;
+    color: #666;
+  }
+}
+
+body {
+  font-size: 14pt;
+  line-height: 1.7;
+  /* Vertical-RL: the inline axis is top-to-bottom; the block axis
+   * is right-to-left. Latin glyphs rotate 90deg with the body axis;
+   * the four covered CJK punctuation glyphs (「」、。) paint
+   * upright. */
+  writing-mode: vertical-rl;
+  /* Use the bundled CJK family explicitly so the cascade routes
+   * the CJK codepoints to the Noto Sans CJK JP face on the first
+   * lookup rather than only via the .notdef fallback chain. */
+  font-family: "Noto Sans CJK JP", sans-serif;
+  color: #111;
+  margin: 0;
+}
+
+article {
+  padding: 8pt 12pt;
+}
+
+h1 {
+  font-size: 22pt;
+  font-weight: bold;
+  color: rgb(0, 51, 102);
+  margin: 0 14pt 0 0;
+  /* In vertical-rl, margins map to the block axis: `margin-right`
+   * is the leading margin (the visual "top" of the first column),
+   * and `margin-left` is the trailing margin. */
+}
+
+p {
+  margin: 0 12pt 0 0;
+  font-size: 12pt;
+  text-align: justify;
+}
+
+em {
+  font-style: italic;
+  color: #555;
+}
+
+code {
+  font-family: monospace;
+  font-size: 11pt;
+  color: #444;
+}

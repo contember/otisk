@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>inline_svg_in_text_line</title></head>
+  <body>
+    <h1>Inline &lt;svg display:inline&gt; line-box participation (Issue 265)</h1>
+    <p>Below: a paragraph with a mid-sentence inline <code>&lt;svg&gt;</code>
+       (default <code>display: inline</code>). Issue 265 routes the SVG
+       through the Knuth-Plass line-breaker as an atomic-inline
+       participant — the SVG carrier shares a line box with the
+       surrounding text and aligns its bottom edge with the text
+       baseline (CSS Inline 3 §3.2 / SVG 2 §8.5 MVP).</p>
+    <p>Hello <svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="9" fill="#dc2626"/></svg> world — the red dot above sits on the same baseline as &ldquo;Hello&rdquo; and &ldquo;world&rdquo;, line-break opportunities exist before and after the SVG but never inside it.</p>
+    <p>A row of three inline glyphs: <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M 2 8 L 6 12 L 14 4" fill="none" stroke="#1e3a8a" stroke-width="2"/></svg> <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6" fill="#16a34a"/></svg> <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="12" height="12" fill="#f59e0b"/></svg> trailing label.</p>
+  </body>
+</html>

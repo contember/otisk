@@ -1,0 +1,209 @@
+/* otisk UA stylesheet.
+ *
+ * Loaded by `ua_defaults.rs` via include_str!. Keep total declaration
+ * count <= 80 (enforced by tests::ua_default_size — Issue 38 widened
+ * the budget from 50 to 80 to make room for the CSS 2.1 §17.2.1
+ * table-display defaults). Lower-priority origin than author rules —
+ * every line here can be overridden by the user CSS.
+ *
+ * Counts: 30 declarations across 20 rules
+ *   - Phase 1 base: 20 declarations / 10 rules (multi-selector rules
+ *     like `h1, h2, h3, ... { font-weight: bold; }` count as one
+ *     declaration each — the prior comment claimed 44 across the same
+ *     10 rules, which counted selectors instead of declarations).
+ *   - Issue 38 adds: 9 declarations / 9 rules for the CSS 2.1 §17.2.1
+ *     table-display defaults (table / caption / thead / tbody / tfoot /
+ *     tr / td-th / colgroup / col).
+ *   - Issue 53 adds: 1 declaration / 1 rule for the default `<a>`
+ *     hyperlink colour. */
+
+/* Root + body must be block. CSS 2.1 §9.2.1 specifies the initial
+ * containing block as a block; Phase 0 of Issue 16 surfaced that
+ * `<html>` and `<body>` were defaulting to `display: inline` (the
+ * Phase 1 computed-style initial value), which broke block layout at
+ * the very top of the tree. Treat them as block here so the box-tree
+ * builder produces a block root container. */
+html, body { display: block; }
+
+/* `<head>` carries no visual content; rendering it would create
+ * spurious anonymous blocks around `<title>` / `<meta>` / `<style>`
+ * once body becomes a block sibling. Hide it entirely (CSS Display
+ * Level 3 §2 — `display: none` removes the element and its subtree
+ * from rendering). */
+head { display: none; }
+
+/* Block-level HTML5 elements.
+ *
+ * Note: `<table>` is NOT in this list anymore — Issue 38 promotes it
+ * to `display: table` via the §17.2.1 default below. */
+div, p, h1, h2, h3, h4, h5, h6,
+section, article, header, footer, main, aside, nav,
+ul, ol, li, blockquote, pre, figure, figcaption,
+address, hr, fieldset, dl, dt, dd, hgroup,
+details, summary, dialog {
+    display: block;
+}
+
+/* HTML5 §15.3.6 — `<hr>` is a paragraph-level thematic break. Browsers
+ * paint it as a 1 px inset border with 0.5em vertical margins. The
+ * engine's border path renders the top edge; collapsing the box height
+ * to ~1 px would require explicit `height: 0` plus the border, so we
+ * use a solid border-top with zero content height to mirror Chrome /
+ * Firefox / Safari default appearance. */
+hr {
+    border-top: 1px solid #888;
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+}
+
+/* Inline-level HTML5 elements. */
+span, a, strong, em, b, i, u, s, small, sub, sup,
+code, kbd, var, q, cite, abbr, ins, del, strike, mark, samp, time, big {
+    display: inline;
+}
+
+/* Heading + emphasis weight defaults. */
+h1, h2, h3, h4, h5, h6, strong, b, th {
+    font-weight: bold;
+}
+
+/* Issue 315 — keep-with-next. CSS Fragmentation 3 §5.1: headings should
+ * not be stranded at a page/column bottom while their body starts on the
+ * next fragment. The UA default `break-after: avoid` makes the
+ * pagination loop bounce a heading + its first body line together. */
+h1, h2, h3, h4, h5, h6 {
+    break-after: avoid;
+}
+
+/* Default heading sizes + vertical margins, matching the Chromium /
+ * WebKit / Gecko UA defaults (`Source/core/html/resources/html.css`).
+ * Issue 164 — Phase 7 follow-up: prior UA sheet had h1..h6 collapsed
+ * to body-size + flat 1em margins, which surfaced as ~30-90k-pixel
+ * diffs on every chrome-tagged simple-CSS fixture that uses `<h1>`
+ * without an explicit `font-size` override (box_shadow, border_dashed,
+ * border_radius, counters, multi_column, table_*). The em-scaled
+ * margins below shrink for big headings and grow for small ones —
+ * h1 gets 0.67em*2em = 1.34em, h6 gets 2.33em*0.67em = 1.56em — the
+ * same balance every browser produces.
+ *
+ * `font-size` cascades through the parent `font-size` for `em`, so a
+ * nested `<h1>` inside an element with `font-size: 14pt` resolves to
+ * 28pt; the Chrome cascade does the same. */
+h1 { font-size: 2em;    margin-top: 0.67em; margin-bottom: 0.67em; }
+h2 { font-size: 1.5em;  margin-top: 0.83em; margin-bottom: 0.83em; }
+h3 { font-size: 1.17em; margin-top: 1em;    margin-bottom: 1em; }
+h4 { font-size: 1em;    margin-top: 1.33em; margin-bottom: 1.33em; }
+h5 { font-size: 0.83em; margin-top: 1.67em; margin-bottom: 1.67em; }
+h6 { font-size: 0.67em; margin-top: 2.33em; margin-bottom: 2.33em; }
+p  { margin-top: 1em; margin-bottom: 1em; }
+
+/* Issue 187 — `<small>` / `<big>` UA font-size scaling (HTML5 §15.3
+ * + CSS 2.1 §15 reference). `small` makes the text 83% of the parent
+ * size — the legible-but-de-emphasised default every browser ships. */
+small { font-size: 0.83em; }
+big   { font-size: 1.17em; }
+
+/* Issue 188 — `<sub>` / `<sup>` are inline subscript / superscript
+ * markers. CSS 2.1 §15 reference UA: shift the baseline + shrink
+ * the glyphs. Browsers also drop `line-height` to 0 so a stacked
+ * sub/sup doesn't blow up surrounding leading; the engine's per-
+ * line max line-height (Issue 174) already handles that automatically
+ * because the smaller font contributes a smaller line-height. */
+sub { font-size: 0.83em; vertical-align: sub; }
+sup { font-size: 0.83em; vertical-align: super; }
+
+/* List indent. */
+ul, ol { padding-left: 2.5em; }
+
+/* Issue 291 — ordered lists number their items (CSS Lists 3 §3.3).
+ * `<ul>` keeps the initial `list-style-type: disc`; `<ol>` overrides
+ * to decimal. `list-style-type` is inherited, so each `<li>` picks up
+ * the value from its list parent. */
+ol { list-style-type: decimal; }
+
+/* Issue 38 — CSS 2.1 §17.2.1 "Anonymous table objects" HTML defaults.
+ * Maps the HTML table element family onto the `display: table-*`
+ * surface so author rules (and the box-tree builder) see the
+ * right computed value without per-element special-casing. Layout
+ * for `display: table-*` lands in Issue 39; this issue is cascade
+ * only.
+ *
+ * `border-collapse` and `border-spacing` are inherited, but every
+ * `<table>` resets them, as the HTML Rendering section and browsers
+ * do: a nested table does not pick up its host table's values.
+ * Browsers reset `border-spacing` to `2px`; the engine keeps the
+ * initial `0`. `caption-side` and `empty-cells` are not reset. */
+table    { display: table; border-collapse: separate; border-spacing: 0; }
+caption  { display: table-caption; }
+thead    { display: table-header-group; }
+tbody    { display: table-row-group; }
+tfoot    { display: table-footer-group; }
+tr       { display: table-row; }
+td, th   { display: table-cell; }
+colgroup { display: table-column-group; }
+col      { display: table-column; }
+
+/* Issue 53 — default hyperlink colour. Matches the canonical
+ * "unvisited link" blue every desktop browser uses (Firefox /
+ * Chromium / Safari all default to #0000EE for un-styled `<a>`).
+ * Author rules override this through the normal cascade. Adding the
+ * rule is byte-identity safe for the WASM-parity baseline because
+ * none of the five seed fixtures contains an `<a>` element. */
+a { color: rgb(0, 0, 238); text-decoration: underline; }
+
+/* Issue 190 — text-decoration UA defaults for the HTML inline
+ * decoration elements (HTML5 §15.3 reference). The cascade reads
+ * Issue 182's `text-decoration: line` value verbatim. */
+u, ins  { text-decoration: underline; }
+s, del, strike { text-decoration: line-through; }
+
+/* Issue 194 — italic UA defaults per CSS 2.1 §15. `<address>` is
+ * already block-level (Issue 177); the italic cascade applies via
+ * the inherited `font-style` property on every text descendant. */
+i, em, cite, var, dfn, address { font-style: italic; }
+
+/* Issue 354 — `<pre>` preformatted-text defaults (HTML5 §15.3.4 /
+ * Rendering §15.3.6: `pre { white-space: pre; font-family: monospace }`).
+ * Before this rule a bare `<pre>` collapsed all whitespace and joined
+ * lines — the engine's `white-space: pre` machinery itself (newline
+ * forced breaks, preserved spaces — Issues 175/214/279) was correct
+ * but only reachable through author CSS.
+ *
+ * Generic-family note: the font cache registers NO face under the
+ * name `monospace` (and no fixed-pitch face is bundled at all), so
+ * the lookup misses the author chain and resolves through
+ * `FontCache::fallback_chain` to the bundled Noto Sans Regular
+ * (`DEFAULT_FAMILY`) — a deliberate, documented mapping (see
+ * `otisk-text/src/cache.rs`), NOT an accident: bundling a real mono
+ * face is deferred, and the resolved face is byte-identical to what
+ * un-styled text already uses, so no fixture shifts. Authors who need
+ * true fixed-pitch rendering must supply a monospace face via
+ * `@font-face`. */
+pre { white-space: pre; font-family: monospace; }
+
+/* Issue 354 — code-phrase elements default to the monospace generic
+ * family (HTML5 Rendering §15.3.6: `code, kbd, samp, tt`). Same
+ * generic-family mapping note as `pre` above — resolves to the
+ * bundled default face until a fixed-pitch face ships. `tt` is
+ * legacy-obsolete but still in the HTML rendering spec; its
+ * `display: inline` comes from the computed-style initial value. */
+code, kbd, samp, tt { font-family: monospace; }
+
+/* Issue 329 — auto-generated table of contents (`otisk-toc`). These
+ * classes ONLY ever appear on engine-synthesised TOC entries (see
+ * `crate::dom::toc`), so the defaults are collision-free with author
+ * content and give a usable book TOC with zero author CSS:
+ *  - each entry is a flex row so the title sits left and the folio
+ *    sits flush right (no manual leader/alignment markup);
+ *  - the entry link reads as body text (book convention — black, no
+ *    underline) rather than the default hyperlink blue;
+ *  - the folio cell's `::after` resolves the cross-referenced page via
+ *    the Issue 329 `target-counter` machinery.
+ * Author rules override every line through the normal cascade. */
+.otisk-toc-entry {
+    display: flex;
+    justify-content: space-between;
+    text-decoration: none;
+    color: inherit;
+}
+.otisk-toc-folio::after { content: target-counter(attr(otisk-toc-ref), page); }

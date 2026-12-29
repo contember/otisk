@@ -1,0 +1,126 @@
+[workspace]
+resolver = "2"
+# The glob picks up every crate under `crates/`.
+members = ["crates/*"]
+# A plain `cargo build` / `cargo test` (no `-p`, no `--workspace`) builds the
+# crates that ship a host-native artefact. `otisk-wasm` is left out because it
+# is a `cdylib` for `wasm32-unknown-unknown`, and building it for the host
+# would emit a `.dylib` / `.so` nobody uses. It is still reachable with `-p`
+# and `--workspace`; build it with
+# `cargo build -p otisk-wasm --target wasm32-unknown-unknown` (CI's
+# `build-wasm` job does).
+default-members = ["crates/otisk", "crates/otisk-cli", "crates/otisk-server"]
+# `fuzz/` is a separate cargo-fuzz workspace. It depends on `libfuzzer-sys`,
+# which uses `unsafe` and so cannot inherit the workspace
+# `unsafe_code = "deny"` lint. See `fuzz/README.md`.
+exclude = ["fuzz"]
+
+[workspace.package]
+# Members opt into each key with `<key>.workspace = true`; nothing here is
+# inherited implicitly. `otisk` and `otisk-wasm` set their own `version`
+# because they carry the public API. Releases are cut from `v*` git tags, not
+# from these numbers: see `docs/versioning.md` §1.4.
+version = "0.0.0"
+edition = "2021"
+# See LICENSE and NOTICE, and THIRD-PARTY-NOTICES.md for the bundled components
+# that keep their own terms. Every member also sets `publish = false`: nothing
+# is on crates.io.
+license = "Apache-2.0"
+repository = "https://github.com/contember/otisk"
+# The MSRV, and part of the SemVer contract (`docs/versioning.md` §4). It is
+# the oldest Rust that builds the tree: `cargo check --workspace --all-targets
+# --locked` passes on 1.88 and is refused on 1.87, because `image 0.25.10`
+# declares `rust-version = "1.88"`.
+#
+# Three things keep it true. `crates/otisk/tests/msrv_declared.rs` fails if a
+# member stops inheriting it or if `docs/versioning.md` stops quoting it.
+# `.cargo/config.toml` sets `incompatible-rust-versions = "fallback"`, so
+# `cargo update` prefers versions that build on it. CI's `msrv` job runs the
+# check above on this toolchain (it reads the number from the line below, so
+# keep the line's shape).
+rust-version = "1.88"
+
+[workspace.lints.rust]
+# No `unsafe` unless there is no other way. A crate that genuinely needs `unsafe` overrides this in its own `[lints.rust]` and says
+# why there (today only the vendored `svg2pdf`).
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+# Lint groups use the table form so individual rules can override priority.
+all = { level = "warn", priority = -1 }
+# clippy::pedantic is left off as a group (too noisy); cherry-pick useful rules.
+needless_pass_by_value = "warn"
+must_use_candidate = "warn"
+
+# Versions shared by the engine crates and the vendored `svg2pdf` and `usvg`
+# (`crates/svg2pdf/`, `crates/usvg/`), so they always resolve to one copy of
+# each. Members opt in with `<dep>.workspace = true`.
+[workspace.dependencies]
+# Vendored: this usvg limits how deep an SVG may nest and how much work it may
+# take, and reads no files; `resvg` is built on it. Path dependencies under
+# their own package names, because `[patch.crates-io]` counts only in the
+# project that is built, not in one that depends on the engine. Never depend on
+# the published `usvg` or `resvg` next to them.
+usvg = { package = "otisk-usvg", path = "crates/usvg", default-features = false }
+resvg = { package = "otisk-resvg", path = "crates/resvg", default-features = false }
+fontdb = "0.23"
+tiny-skia = "0.12"
+pdf-writer = "0.14"
+# One requirement for every crate that reads PDFs back. 0.42 is the first
+# line on `getrandom` 0.4, which builds for wasm32 once the final artifact
+# picks a backend from a crate feature. It is also the lopdf the `pdf-extract`
+# dev-dependency uses, so the test build compiles one copy, not two. Defaults
+# are off: nothing here needs chrono's clock or rayon's parallel load, only
+# parsing and serialising.
+lopdf = { version = "0.42", default-features = false }
+
+# --- Release profiles --------------------------------------------------------
+# Two consumers build with the `release` profile family, and they want opposite
+# things:
+#
+#   * the `@otisk/preview` WASM bundle (CI `publish.yml`, via `wasm-pack build
+#     --release`) wants the SMALLEST possible `.wasm`: SPEC §4.2 budgets it at
+#     < 5 MB compressed, and the `--features raster-preview` build (tiny-skia +
+#     usvg/resvg/fontdb) sails past that with cargo's stock release defaults
+#     (no LTO, codegen-units = 16, symbols retained: ~5.09 MB gzip).
+#   * the native `otisk` Docker image (`Dockerfile`, via `cargo build`) wants the
+#     FASTEST binary: it is a batch print engine, so throughput matters.
+#
+# `wasm-pack` can't be told to use a non-`release` profile, so `release` itself
+# is tuned for size and the native build opts into the dedicated `otisk-release`
+# profile below (Dockerfile passes `--profile otisk-release`). This decouples the
+# two: shrinking the WASM bundle never costs the native engine runtime speed.
+[profile.release]
+# `opt-level = "s"` (optimise for size, still vectorises) is the single biggest
+# lever for the `.wasm`. "z" is smaller still (2026-11-13: -261 KB gzip and
+# -150 KB brotli on the published bundle) but makes the browser preview about
+# 1.5 times slower (layout, raster and PDF export alike), so "s" stays.
+# Combined with the three settings below this lands the raster-preview bundle
+# at ~4.54 MB gzip, under budget with headroom, no feature removal, no API
+# change.
+opt-level = "s"
+# Cross-crate inlining + dead-code elimination across the whole graph. Biggest
+# size win after opt-level; also a runtime win, which is why `otisk-release`
+# inherits it rather than overriding it.
+lto = true
+# One codegen unit maximises LTO's view of the program (smaller + faster) at the
+# cost of build parallelism. Acceptable: release builds are CI-only here.
+codegen-units = 1
+# Drop debug symbols + the `name` custom section from the artefact. wasm-pack's
+# wasm-opt pass can't recover this on its own.
+strip = true
+# NOTE: deliberately NO `panic = "abort"`. wasm32-unknown-unknown already aborts
+# on panic (no unwinding runtime), so the WASM bundle gets the size benefit for
+# free, and forcing abort here would also reach host/native release builds,
+# silently disabling the `std::panic::catch_unwind` font-parse safety boundary
+# in `otisk-text/src/face.rs` that shields the engine from malformed-font
+# panics. Leaving the default (`unwind`) keeps that boundary working natively.
+
+# Native `otisk` binary profile. Inherits the size-and-speed wins above (LTO,
+# single codegen unit, strip) but restores `opt-level = 3` so the print engine
+# runs at full speed. `panic` stays at the inherited default (`unwind`), so the
+# `catch_unwind` boundary keeps protecting the native binary. Selected by the
+# Dockerfiles via `--profile otisk-release`; output lands in `target/otisk-release/`.
+[profile.otisk-release]
+inherits = "release"
+opt-level = 3

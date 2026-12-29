@@ -1,0 +1,11 @@
+/* @page :left / :right — mirrored gutters for double-sided print.
+   Odd pages (:right) widen the right margin; even pages (:left) widen
+   the left margin. Engine-reference only: the Chrome-ref harness pins a
+   uniform 25mm margin and cannot express the :left/:right split.
+   Multi-page (2 pages) — per-page goldens .page1/.page2. */
+@page        { size: A4; margin: 20mm; }
+@page :right { margin-right: 50mm; }
+@page :left  { margin-left: 50mm; }
+body { font-size: 13pt; }
+p { margin: 0 0 8pt 0; }
+.brk { break-before: page; }

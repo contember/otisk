@@ -1,0 +1,68 @@
+/* mask_composite_stack: Issue 234 (M7) — multi-layer mask stacks and all
+   four `mask-composite` operators (CSS Masking 1 §4.5).
+
+   Every panel carries the SAME two mask layers — two 128x64 px RGB discs,
+   left and right, overlapping in the middle — and differs only in the
+   operator. Read as luminance the four panels are a Venn diagram:
+
+     add        both discs
+     intersect  the lens where they overlap
+     subtract   the upper (right) disc with the lens cut out of it
+     exclude    both discs with the lens cut out
+
+   A golden generated from the wrong operator is therefore a different
+   *shape*, not a different shade — the failure mode this fixture exists
+   to make un-missable. The `mask_image_png` / `mask_image_alpha` pair
+   already pins the single-layer channel question; this one pins the
+   stack.
+
+   ## Why every declaration ends in `, add`
+
+   `mask-composite` is a comma-separated list cycled per layer (CSS
+   Masking 1 §3.10), and the FIRST entry belongs to the TOP layer. Writing
+   a bare `mask-composite: intersect` would give the *bottom* layer
+   `intersect` too — and the bottom of a stack composites against
+   transparent black, so `s x 0` erases the whole mask. `intersect, add`
+   is the declaration that means what the name suggests, and getting it
+   wrong blanks the panel rather than subtly shifting it.
+
+   ## Why `mask-mode: luminance` is explicit
+
+   The assets are RGB PNGs with no alpha channel, so `mask-mode`'s initial
+   `match-source` would resolve to **alpha** for a raster source (measured
+   against Chrome 147, masking plan §A3) and mask nothing at all. That
+   distinction is `mask_image_alpha`'s subject; here the mode is declared
+   so the fixture is about the operators.
+
+   ## Cross-check, and the one place Chrome differs
+
+   `xtask/compare-fixture.sh mask_composite_stack` reports SSIM 0.983.
+   Three of the four panels are pixel-congruent; the whole of the
+   remainder is the `exclude` panel, where Chrome's **print-to-PDF** path
+   emits the union with no lens cut out of it. Chrome *on screen* draws
+   the hole — verified by loading the harness's own `standalone.html` in
+   Chrome 147 over http and screenshotting it, all four panels matching
+   the engine — so this is Chrome flattening an XOR mask on the way into
+   a PDF, not a disagreement about the operator. The golden is therefore
+   engine-vs-engine (this fixture is deliberately not in
+   `CHROME_REF_FIXTURES`), and the numeric proof that the engine's
+   `exclude` is right lives in
+   `issue_234_m7_mask_composite.rs`, which measures every operator's
+   composited coverage through pdfium against the closed form. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+p { margin-top: 6pt; margin-bottom: 4pt; }
+.panel {
+  width: 160pt;
+  height: 80pt;
+  margin-bottom: 6pt;
+  background-color: #1b4d8f;
+  border: 4pt solid #d94f2b;
+  mask-image: url(assets/mask_stack_right.png), url(assets/mask_stack_left.png);
+  mask-mode: luminance;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+.add { mask-composite: add, add; }
+.intersect { mask-composite: intersect, add; }
+.subtract { mask-composite: subtract, add; }
+.exclude { mask-composite: exclude, add; }

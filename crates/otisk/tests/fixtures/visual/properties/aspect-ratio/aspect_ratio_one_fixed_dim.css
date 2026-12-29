@@ -1,0 +1,11 @@
+/* aspect_ratio_one_fixed_dim: with a definite `width` and `height:
+   auto`, `aspect-ratio` derives the height (CSS Sizing 4 §4). A 200pt
+   width at ratio 2/1 yields a 100pt-tall box — the background fills a
+   2:1 rectangle regardless of the short text line. */
+body { font-size: 12pt; }
+.box {
+  width: 200pt;
+  aspect-ratio: 2 / 1;
+  background-color: #e0e0ff;
+  border: 1pt solid #4040c0;
+}

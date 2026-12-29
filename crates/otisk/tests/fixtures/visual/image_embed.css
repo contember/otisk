@@ -1,0 +1,10 @@
+/* image_embed: Issue 42 — `<img>` PNG + JPEG embedding. The PNG has
+   a translucent stripe (exercises the RGBA → DeviceRGB + SMask path);
+   the JPEG bytes pass through verbatim with /Filter /DCTDecode (the
+   load-bearing perf optimisation — no decode + re-encode). The page
+   contains the same PNG URL referenced twice at different sizes to
+   verify the URL-keyed cache produces one XObject per unique source. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+img { margin-top: 4pt; margin-bottom: 8pt; }

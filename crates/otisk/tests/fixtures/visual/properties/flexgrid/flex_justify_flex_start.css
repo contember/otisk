@@ -1,0 +1,4 @@
+/* justify-content: flex-start — main-axis (horizontal) distribution of three
+ * fixed-width items in a full content-width flex row. */
+.row { display: flex; justify-content: flex-start; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 70pt; height: 50pt; background-color: #b6d0ef; color: #102540; font-size: 18pt; }

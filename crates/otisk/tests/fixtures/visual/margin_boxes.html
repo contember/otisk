@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+<head><title>Margin boxes fixture (Issue 51)</title></head>
+<body>
+  <h1>Page one</h1>
+  <p>This fixture exercises the four `@page` margin-box rules in
+  combination with the Issue 49 page-counter substitution: the title
+  "Annual Report" prints in the top-center on every page, "draft"
+  prints in the top-left as a static label, the legal disclaimer
+  "Confidential" prints in the bottom-left, and the page-number footer
+  "<n> / 3" prints in the bottom-center using
+  <code>counter(page)</code> and <code>counter(pages)</code>.</p>
+
+  <section class="brk">
+    <h1>Page two</h1>
+    <p>Same `@page` margin-box rules apply on page two — the page-number
+    footer now reads "2 / 3" because the Issue 49 post-layout pass
+    re-resolves the placeholder glyph against the page index this
+    fragment landed on.</p>
+  </section>
+
+  <section class="brk">
+    <h1>Page three</h1>
+    <p>Final page. The footer reads "3 / 3" and the top-center / top-
+    left / bottom-left static slots are unchanged.</p>
+  </section>
+</body>
+</html>

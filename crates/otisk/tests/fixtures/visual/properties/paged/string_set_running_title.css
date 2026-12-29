@@ -1,0 +1,10 @@
+/* string-set + content: string() — each <h1> writes its text into the
+   named string `chap` (`string-set: chap content()`); the
+   @top-right margin box echoes it (`content: string(chap)`). Page 1's
+   header reads "Alpha", page 2's "Beta" — the running chapter title.
+   Engine-reference only. 2 pages. */
+@page { size: A4; margin: 25mm; @top-right { content: string(chap); } }
+body { font-size: 12pt; }
+h1 { string-set: chap content(); font-size: 18pt; color: #7a0000; margin: 0 0 8pt 0; }
+p { margin: 0 0 6pt 0; }
+.brk { break-before: page; }

@@ -1,0 +1,33 @@
+/* Issue 35 — multi-page page-flow fixture.
+ *
+ * Exercises the page-flow loop end-to-end: ~30 paragraphs span 3 A4
+ * pages at the UA-default 12 pt body size, and `section.forced`
+ * carries `break-before: page` to test the explicit-break surface.
+ *
+ * Margins are the engine default (25 mm uniform); page size is the
+ * default A4 portrait. No `@page` rule here — the multi-page logic
+ * needs to work for plain HTML+CSS without needing CSS Paged Media
+ * support.
+ */
+
+h1 {
+  font-size: 24pt;
+  color: #cc0000;
+  margin-bottom: 8pt;
+}
+
+h2 {
+  font-size: 18pt;
+  color: #cc0000;
+  margin-bottom: 6pt;
+}
+
+p {
+  font-size: 12pt;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+section.forced {
+  break-before: page;
+}

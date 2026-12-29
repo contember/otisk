@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip — word-break:break-all
+     splits the giant token across 5 lines, so pdftotext reconstructs
+     per-line fragments, never the single source "word". The pHash +
+     pixel-diff golden + Chrome SSIM verify the edge-to-edge wrap. -->
+<html>
+  <head><title>word_break_all</title><link rel="stylesheet" href="word_break_all.css"></head>
+  <body>
+    <div class="col">
+      <p class="ba">supercalifragilisticexpialidociousanttidisestablishmentarianismpneumonoultramicroscopicsilicovolcanoconiosis</p>
+    </div>
+  </body>
+</html>

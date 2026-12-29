@@ -1,0 +1,12 @@
+/* Issue 45 — exercise hyphens: auto + lang="en-us" in a narrow column.
+   Issue 62 simplified this fixture from the `column-count: 2` workaround
+   it shipped with originally (DEVIATION 45.6) to the natural CSS for a
+   narrow column: an explicit `width: <pt>` on the `<p>`. The compound
+   words are wide enough that K-P cannot fit them unbroken at this
+   width; the hyphenation penalties injected for `lang="en-us"` produce
+   mid-word splits with `-` (U+002D) at line ends. */
+body { font-size: 14pt; }
+p {
+  width: 200pt;
+  hyphens: auto;
+}

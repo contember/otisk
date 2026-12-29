@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# Pre-commit hook: guard staged `*.golden.png` files behind explicit
+# human visual approval.
+#
+# Why this exists: the autonomous-loop's `UPDATE_GOLDEN=1` regen workflow
+# captured broken engine output as the expected baseline during Phase 6,
+# and the pHash `visual_regression` test then matched the broken golden
+# against the broken render and reported green. Gates were green against
+# four visually-incorrect renders (Issues 128 / 129 / 131 / 136), only
+# caught by manual PNG inspection after Phase 6 closed. The new
+# `xtask/compare-fixture.sh` visual diff harness is the canonical
+# visual oracle (Chrome / WeasyPrint reference + side-by-side + pixel
+# diff); this hook makes USING the harness mandatory before committing
+# a regenerated golden.
+#
+# How to enable (one-time per clone):
+#
+#     git config core.hooksPath xtask/git-hooks
+#
+# How to commit a golden after the hook is enabled:
+#
+#     1. Run `./xtask/compare-fixture.sh <fixture-name>` for each
+#        regenerated golden.
+#     2. Open `target/compare/<fixture-name>/side-by-side.png` and
+#        visually verify the engine's render is correct against
+#        Chrome / WeasyPrint.
+#     3. Commit with the explicit approval env var:
+#
+#            GOLDEN_APPROVED=1 git commit ...
+#
+#        (Or `git commit -m "..." -c core.editor=true` after exporting
+#        `GOLDEN_APPROVED=1` for the session.)
+#
+# How to override for non-golden-related commits: just commit normally;
+# the hook only fires when at least one `*.golden.png` is staged.
+#
+# How to disable temporarily: `git commit --no-verify` (the standard
+# escape hatch). Don't make this a habit — `--no-verify` was banned
+# by project policy except for explicit user-authorised exceptions.
+
+set -euo pipefail
+
+# Find staged `*.golden.png` files. `--diff-filter=ACM` covers Added,
+# Copied, Modified — Deleted goldens don't need visual verification.
+STAGED_GOLDENS=$(git diff --cached --name-only --diff-filter=ACM \
+    | grep -E '\.golden\.png$' || true)
+
+if [[ -z "$STAGED_GOLDENS" ]]; then
+    # No golden PNGs staged — nothing to check, allow the commit.
+    exit 0
+fi
+
+# At least one golden is staged. Require explicit human approval.
+if [[ "${GOLDEN_APPROVED:-}" == "1" ]]; then
+    # User has explicitly asserted they ran the harness + verified.
+    # Print a one-line audit log line and allow.
+    echo "pre-commit: GOLDEN_APPROVED=1 set; allowing commit of staged goldens:"
+    while IFS= read -r path; do
+        echo "  - $path"
+    done <<< "$STAGED_GOLDENS"
+    exit 0
+fi
+
+# Block. Print actionable instructions.
+cat >&2 <<'EOM'
+========================================================================
+pre-commit BLOCKED: staged golden PNG(s) require explicit human approval
+========================================================================
+
+Staged golden files:
+EOM
+
+while IFS= read -r path; do
+    echo "  - $path" >&2
+done <<< "$STAGED_GOLDENS"
+
+cat >&2 <<'EOM'
+
+The autonomous-loop's UPDATE_GOLDEN=1 regen workflow can capture broken
+engine output as the expected baseline (Phase 6 hit this four times in
+Issues 128 / 129 / 131 / 136). The pHash visual_regression test then
+matches the broken golden against the broken render and reports green.
+This hook forces a human to visually verify the regenerated golden
+against a browser reference render BEFORE the commit lands.
+
+To proceed:
+
+  1. For EACH staged golden, run the visual diff harness:
+
+         ./xtask/compare-fixture.sh <fixture-name>
+
+     (where <fixture-name> is the fixture stem without extension, e.g.
+     `float_right_in_column` for `float_right_in_column.golden.png`).
+
+  2. Open the side-by-side composite (the script does this for you on
+     macOS via `open`):
+
+         target/compare/<fixture-name>/side-by-side.png
+
+     Engine render is on the LEFT; reference renderer (Chrome /
+     WeasyPrint) is on the RIGHT. Verify the engine's render is
+     visually correct — not just pixel-matching against its own
+     previously-committed broken baseline.
+
+  3. Once verified, set the approval env var and retry the commit:
+
+         GOLDEN_APPROVED=1 git commit ...
+
+     (Or `export GOLDEN_APPROVED=1` for a session.)
+
+Escape hatch (use sparingly, project policy bans this except for
+explicit user-authorised exceptions): `git commit --no-verify`.
+
+See `xtask/README.md` for full harness documentation.
+========================================================================
+EOM
+
+exit 1

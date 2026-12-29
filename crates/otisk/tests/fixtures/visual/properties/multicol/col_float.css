@@ -1,0 +1,11 @@
+/* float inside a column (Issue 110) — a left float in track 1 narrows
+ * only the lines in its y-band; track 2 is unaffected. */
+.cols { column-count: 2; column-gap: 16pt; }
+.cols p { font-size: 10pt; margin: 0 0 5pt 0; }
+.box {
+  float: left;
+  width: 36pt;
+  height: 36pt;
+  background-color: #cce0ff;
+  margin: 0 6pt 4pt 0;
+}

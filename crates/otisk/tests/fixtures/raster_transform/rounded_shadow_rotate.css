@@ -1,0 +1,10 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+.card {
+  position: absolute; left: 120pt; top: 80pt; width: 160pt; height: 110pt;
+  background-color: #ff0000;
+  border: 5pt solid #00a000;
+  border-radius: 20pt;
+  box-shadow: 14pt 14pt 0 #0000ff;
+  transform: rotate(40deg);
+}

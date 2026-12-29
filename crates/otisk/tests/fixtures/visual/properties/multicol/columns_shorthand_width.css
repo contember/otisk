@@ -1,0 +1,7 @@
+/* ENGINE-REFERENCE: `columns` shorthand width-only form. Issue 176 wires
+ * only the COUNT side; a width-only value falls back to count auto
+ * (parse.rs parse_columns_shorthand_count), so the output is a single
+ * full-width column, NOT the conformant width-driven track layout.
+ * The golden pins current behaviour. No Chrome twin. See Discoveries. */
+.cols { columns: 150pt; }
+p { font-size: 11pt; margin: 0 0 6pt 0; }

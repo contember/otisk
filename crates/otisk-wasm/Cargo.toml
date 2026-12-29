@@ -1,0 +1,148 @@
+[package]
+name = "otisk-wasm"
+# Shares `otisk`'s version line: the wasm-bindgen surface is a thin shim over
+# `otisk::Engine`. Releases are cut from `v*` git tags, which also stamp the
+# `@otisk/preview` npm version (`docs/versioning.md` §1.4).
+version = "1.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "wasm-bindgen wrapper around `otisk::Engine` for JS hosts (browser, Bun, Node): the `OtiskEngine` handle, PDF and raster-preview exports, and the raw C-ABI parity export the `wasm_parity` test drives. Published as `@otisk/preview`."
+
+# wasm-pack runs `wasm-opt` as a post-bindgen optimisation pass. Modern stable
+# Rust emits the wasm 2.0 feature set (bulk-memory, sign-ext,
+# nontrapping-float-to-int, …) into the module by default, but `wasm-opt`
+# validates against the MVP feature set unless told otherwise, so a plain `-O`
+# aborts with `Bulk memory operations require bulk memory`. `-all` enables every
+# feature in binaryen's validator/optimiser (all are supported by the browsers
+# this bundle targets), so the `-O` pass runs cleanly. Without this the npm `@otisk/preview` publish fails while the Rust
+# build itself is fine. (binaryen >= 117 ships `-all`.)
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ['-O', '-all']
+
+[lib]
+# `cdylib` is the format `wasm-bindgen` / `wasm-pack` consume to produce the
+# `.wasm` artefact + JS glue. `rlib` is kept so the crate is also usable from
+# downstream Rust integration tests and `cargo doc` on the host target; the
+# host-side `cargo build -p otisk-wasm` would otherwise have to link a
+# cdylib it can't actually use.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Path dep on the in-workspace engine, mirroring how `otisk-cli` consumes it.
+otisk = { path = "../otisk" }
+
+# `wasm-bindgen` is the canonical Rust <-> JS bridge: it generates the JS
+# glue code that turns `#[wasm_bindgen]`-annotated Rust functions into
+# JS-callable exports. The 0.2 line is the stable series the entire
+# ecosystem (wasm-pack, web-sys, js-sys) tracks; pinning a tighter version
+# would just generate spurious churn.
+#
+# `optional = true` so the `parity_export` build can omit wasm-bindgen
+# entirely. Even with every `#[wasm_bindgen]` item compiled out, linking the
+# crate still pulls `__wbindgen_describe*` imports into the module, which
+# `wasmtime` cannot resolve, so the parity test could not instantiate it. Stripping the
+# crate from the link line is the only reliable way to keep those
+# imports out.
+wasm-bindgen = { version = "0.2", optional = true }
+
+# `js-sys` (the JS asset-resolver bridge calls the host's `fetch` through it)
+# is optional for the same reason: linking it emits `__wbindgen_*` imports
+# that `wasmtime` cannot resolve.
+js-sys = { version = "0.3", optional = true }
+
+# This crate is the final artifact, so it is where a `getrandom` 0.4
+# backend gets picked (getrandom asks libraries not to pick one). `bindgen`
+# turns it on; the `parity_export` build has no wasm-bindgen and must not
+# carry its imports, so it stays off there. Nothing in the shipped bundle
+# reaches getrandom today, so this links nothing; it is what lets a build
+# that unifies `otisk/compressed-objstm` into this crate compile.
+[target.'cfg(all(target_arch = "wasm32", any(target_os = "unknown", target_os = "none")))'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"], optional = true }
+
+[features]
+# Default feature set: the full JS surface, the wasm-bindgen bridge plus every
+# PDF byte export. Anything built with `wasm-pack` (browser hosts, the demo UI
+# under `examples/web-ui/`) gets this unless it opts out.
+#
+# The *published* `@otisk/preview` bundle deliberately does NOT take the
+# default set: it builds `--no-default-features
+# --features raster-preview,document-pdf`, so it carries the preview and
+# the sRGB document PDF but not `pdf-export`. See those features below.
+default = ["bindgen", "pdf-export", "document-pdf"]
+
+# The wasm-bindgen surface itself: pulls in `wasm-bindgen` + `js-sys` and
+# turns on every `#[cfg(feature = "bindgen")]` export (the `OtiskEngine`
+# handle, `engineVersion` / `engineBuild`). It does NOT by itself export
+# any PDF entry point; that is `pdf-export`.
+bindgen = ["dep:wasm-bindgen", "dep:js-sys", "dep:getrandom"]
+
+# The PDF byte exports: the free `render_pdf` and
+# `OtiskEngine#renderPdf`. Split out of `bindgen` so a build can carry
+# the raster-preview surface *without* offering a JS caller a route to
+# PDF bytes.
+#
+# Why the published npm bundle turns this off: these exports take any
+# output intent and any conformance target, so they hand a browser a
+# PDF/X-4 file with a FOGRA39 or SWOP intent. That file is a print
+# master by every check a person applies to it, and print masters are
+# what `otisk-server` / the `otisk` CLI are for. The bundle's PDF export
+# is `document-pdf` instead, which cannot be asked for one.
+#
+# This is a difference in what each build offers, not in output: `otisk-color`
+# is pure Rust and runs the same transform on both targets, and `wasm_parity`
+# holds native and WASM PDFs byte-identical.
+#
+# Implies `bindgen`: the exports cross the wasm-bindgen boundary.
+pdf-export = ["bindgen"]
+
+# The sRGB document PDF: the free `render_document_pdf`
+# and `OtiskEngine#renderDocumentPdf`. Both pin the output intent to sRGB
+# and the conformance target to PDF/A-2b; neither takes an argument that
+# could change either. This is the PDF export the published
+# `@otisk/preview` bundle carries (`--features raster-preview,document-pdf`):
+# a screen / email / archive document, never a print master. CMYK output
+# intents, spot separations and PDF/X-4 stay on `pdf-export`, which the
+# npm bundle still leaves off, and on `otisk-server` / the `otisk` CLI.
+#
+# Costs the PDF emitter in the bundle (about 1.2 MB gzip). Implies `bindgen`, and must NOT imply `pdf-export`:
+# `issue_483_preview_bundle_surface.rs` fails if it does.
+document-pdf = ["bindgen"]
+
+# WASM parity harness. Builds a deliberately minimal artefact that exposes
+# only the raw C-ABI `render_pdf_raw*` exports (no
+# wasm-bindgen, no JS glue) so `wasmtime` can instantiate it without
+# stubbing `__wbindgen_describe*` imports. Mutually exclusive with
+# `bindgen` *in practice* (the parity build runs as
+# `--no-default-features --features parity_export`); leaving the two on
+# together compiles but produces a confused artefact carrying both
+# surfaces, which is supported only for the "does it still build?"
+# sanity check.
+#
+# See `crates/otisk/tests/wasm_parity.rs` for the consumer side.
+parity_export = []
+
+# Raster preview backend. Turns on `otisk`'s `raster-preview` feature and
+# the `render_page_rgba` / `page_count` wasm-bindgen exports. Off by default
+# so the default bundle and the `wasm_parity` SHA-256 baselines do not depend
+# on it. `--no-default-features` is what drops `pdf-export`: a plain
+# `--features raster-preview` keeps the default set and so keeps the PDF
+# exports. Implies `bindgen` (the exports cross the
+# wasm-bindgen boundary). See `crates/otisk-wasm/raster-harness/` for
+# the demo.
+raster-preview = ["bindgen", "otisk/raster-preview"]
+
+[dev-dependencies]
+# The in-memory WOFF / WOFF2 builders the font-registration tests use,
+# reached through the `otisk::text` re-export.
+otisk-text = { path = "../otisk-text", features = ["test-support"] }
+
+# Inherit the workspace `unsafe_code = "deny"` and the clippy lint set. The
+# crate needs `unsafe` (wasm-bindgen's generated FFI thunks, the raw C-ABI
+# parity exports, the `Send + Sync` assertion on the JS resolver), so
+# `src/lib.rs` allows it at the crate root rather than overriding the lint
+# here. See the crate docs there for details.
+[lints]
+workspace = true

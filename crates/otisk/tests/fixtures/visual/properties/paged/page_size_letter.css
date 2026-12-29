@@ -1,0 +1,6 @@
+/* @page size: Letter keyword (612 x 792 pt). Engine-reference only —
+   see page_size_a5.css for why Chrome cannot reproduce a non-A4 size. */
+@page { size: Letter; margin: 20mm; }
+body { font-size: 12pt; }
+h1 { font-size: 20pt; color: #002b5c; margin: 0 0 8pt 0; }
+p { margin: 0; }

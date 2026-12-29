@@ -1,0 +1,5 @@
+/* bleed_crop — Issue 55. */
+@page { bleed: 3mm; marks: crop cross; margin: 25mm; }
+body { font-size: 12pt; }
+h1 { font-size: 24pt; color: #000080; }
+p { margin-top: 0.5em; margin-bottom: 0.5em; }

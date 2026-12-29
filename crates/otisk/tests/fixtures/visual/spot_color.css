@@ -1,0 +1,28 @@
+/* spot_color — Issue 76.
+ *
+ * Registers a Pantone 185 C spot ink via `@spot-color --pantone-185 { … }`
+ * and paints two coloured panels with `background-color: spot-color(...)`.
+ * The first panel uses the at-rule's default tint (1.0 → full ink); the
+ * second uses a per-use-site tint override of 0.5.
+ *
+ * The PDF emit path registers a `/CS_pantone-185 [/Separation /PANTONE#20185#20C /DeviceCMYK <func>]`
+ * entry in every page's `/Resources /ColorSpace` dict and emits
+ * `<tint> scn` against it for the panel's `background-color`. The
+ * fallback CMYK encoding pins the preview rendering — pdfium honours
+ * the `/Separation` tint transform for printing-style raster outputs.
+ */
+@spot-color --pantone-185 {
+  ink-name: "PANTONE 185 C";
+  tint: 1;
+  fallback: rgb(228, 0, 43);
+}
+
+body { font-size: 12pt; }
+h1 { font-size: 18pt; margin-bottom: 6pt; }
+.panel {
+  width: 180pt;
+  height: 60pt;
+  margin-bottom: 12pt;
+}
+.panel-full { background-color: spot-color(--pantone-185); }
+.panel-half { background-color: spot-color(--pantone-185, 0.5); }

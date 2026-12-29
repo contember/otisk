@@ -1,0 +1,5 @@
+/* column content crossing a page — a tall two-track band overflows the
+ * first page; the column flow re-opens a fresh batch of tracks on page 2
+ * (Issue 37 page-flow loop re-entry). Two per-page goldens. */
+.cols { column-count: 2; column-gap: 18pt; }
+p { font-size: 11pt; margin: 0 0 6pt 0; }

@@ -1,0 +1,5 @@
+/* list_style_type_decimal: ordered `decimal` markers (1. 2. 3.). Pins
+   the ordered branch of `list_marker_text()` with the default decimal
+   CounterStyle and the number hang reserve. */
+body { font-size: 14pt; }
+ol { list-style-type: decimal; margin: 0; padding-left: 28pt; }

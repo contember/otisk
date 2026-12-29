@@ -1,0 +1,39 @@
+/* letter_spacing: Issue 345 — optional ligatures auto-disabled under
+ * non-zero tracking (CSS Text 3 §8.1).
+ *
+ * Four arms against the same ligature-heavy probe words (the bundled
+ * Noto Sans has `liga` lookups for ff / fi / fl / ffi / ffl):
+ *
+ *  - `h1` + `.tracked` — 3pt tracking: ffi/ffl/fl must shape as
+ *    separate letters, each carrying its own +3pt;
+ *  - `.control` — zero tracking: default-on ligatures unchanged
+ *    (the auto-disable is gated on non-zero letter-spacing);
+ *  - `.optin` — 3pt tracking + explicit `font-feature-settings:
+ *    "liga" 1`: the author opt-in wins, ligature glyphs return
+ *    (tracked as single units);
+ *  - `.justified` — tracking + `text-align: justify` on a narrow
+ *    measure: K-P glue stretch and the per-cluster +ls compose, full
+ *    lines stay flush.
+ */
+body { font-size: 12pt; }
+h1 {
+  font-size: 20pt;
+  letter-spacing: 3pt;
+  margin-bottom: 0.4em;
+}
+p {
+  width: 320pt;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+p.tracked { letter-spacing: 3pt; }
+p.control { letter-spacing: 0pt; }
+p.optin {
+  letter-spacing: 3pt;
+  font-feature-settings: "liga" 1;
+}
+p.justified {
+  width: 240pt;
+  letter-spacing: 1pt;
+  text-align: justify;
+}

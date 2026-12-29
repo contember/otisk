@@ -1,0 +1,8 @@
+<!-- visual-regression: text-extraction-oracle: skip — the long source words (`floccinaucinihilipilification`, `pneumonoultramicroscopicsilicovolcanoconiosis`) are broken across lines by injected hyphenation breaks. Issue 330 wraps each break hyphen in a /Span << /ActualText <FEFF00AD> >> marked-content span, but the oracle's extractor (`pdf-extract` 0.9) only pushes BDC onto a marked-content stack and never reads /ActualText, so the original tokens still never re-form here. The ActualText behaviour is pinned by `tests/issue_330_actualtext_soft_hyphen.rs` instead (content-stream spans + poppler `pdftotext` re-join, degrade-to-skip). -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html lang="en-us">
+<body>
+<p>The pneumonoultramicroscopicsilicovolcanoconiosis of antidisestablishmentarianism is incomprehensibility in floccinaucinihilipilification studies.</p>
+</body>
+</html>

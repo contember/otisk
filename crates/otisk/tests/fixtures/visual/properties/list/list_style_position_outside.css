@@ -1,0 +1,5 @@
+/* list_style_position_outside: the default — marker hangs into the
+   list padding via a negative first-line text-indent so wrapped lines
+   align under the content. Pins the `outside` hang path. */
+body { font-size: 13pt; }
+ol { list-style-position: outside; margin: 0; padding-left: 28pt; width: 240pt; }

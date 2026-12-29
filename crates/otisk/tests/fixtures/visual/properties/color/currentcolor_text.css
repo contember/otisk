@@ -1,0 +1,4 @@
+/* currentcolor_text: `color` sets the inherited current colour and the
+   text paints with it. Baseline for the currentColor fixtures — the
+   text fill is the resolved `color` value (Issue 99). */
+.quote { color: rgb(180, 30, 30); font: 16pt sans-serif; }

@@ -1,0 +1,74 @@
+/* mask_clip_boxes: Issue 234 (M6) — the `mask-clip` painting area and the
+   `mask-origin` positioning area (CSS Masking 1 §4.6 / §4.7).
+
+   One ramp, four rows, and the only thing that changes between them is
+   which box does which job:
+
+   * row 1, `mask-clip: border-box` (the §4.7 initial value) — the ramp
+     spans the whole 150pt bar;
+   * row 2, `mask-clip: content-box` — the *painting* area shrinks inside
+     the 24pt padding, so the bar is cut at both padding edges while the
+     ramp still runs across the full border box (its visible ends are
+     mid-grey, not black and white);
+   * row 3, `mask-origin: content-box` with the clip left at `border-box`
+     — the *positioning* area shrinks instead, so the ramp is squeezed
+     into the content box and reaches its own black and white ends there,
+     while nothing clips it. Rows 2 and 3 cover the same span and differ
+     only in the ramp — which is the whole point: origin positions, clip
+     bounds, and they are not the same box;
+   * row 4, `mask-clip: no-clip` — the painting area is no box at all. The
+     host is 150pt and its child is 300pt, so half the child hangs outside
+     the border box, and a `mask-size: 200%` tile covers all of it.
+
+   ## Row 4 diverges from Chrome, deliberately — MEASURED
+
+   Chrome 153 paints **nothing** outside a masked element's border box,
+   for every `mask-clip` value including `no-clip` and
+   `-webkit-mask-clip: no-clip`, with `no-repeat` or `repeat`. Measured
+   with a minimal repro: the identical document with `mask-image: none`
+   paints the overhanging child in full, so the overflow itself is fine
+   and it is the mask that bounds it. So Chrome renders row 4 exactly like
+   row 1, and `xtask/compare-fixture.sh mask_clip_boxes` shows that one
+   row as a diff.
+
+   CSS Masking 1 §4.7 defines `no-clip` as "the painting area is not
+   clipped", which is what this engine does (it resolves the area to the
+   page — see `otisk_page::assemble::mask::mask_painting_area`), so the
+   golden is the spec-conformant render and Chrome is the outlier. Rows
+   1-3 match Chrome. Recorded in `.plans/pdfx4-engine/DEVIATIONS.md`.
+
+   `mask-mode: luminance` is declared rather than left at `match-source`:
+   for a raster source the initial value resolves to `alpha`, under which
+   this opaque ramp would mask nothing at all — in Chrome as much as here
+   (CSS Masking 1 §4.3). */
+body { font-size: 11pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 10pt; font-size: 15pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+.cap { margin-top: 14pt; margin-bottom: 4pt; }
+
+.bar {
+  width: 102pt;
+  padding: 0 24pt;
+  height: 36pt;
+  background-color: #1b4d8f;
+  mask-image: url(assets/mask_ramp.png);
+  mask-mode: luminance;
+  mask-repeat: no-repeat;
+  mask-position: 0 0;
+  mask-size: 100% 100%;
+}
+.clip-border { mask-clip: border-box; }
+.clip-content { mask-clip: content-box; }
+.origin-content { mask-origin: content-box; }
+
+.host {
+  width: 150pt;
+  height: 36pt;
+  mask-image: url(assets/mask_ramp.png);
+  mask-mode: luminance;
+  mask-repeat: no-repeat;
+  mask-position: 0 0;
+  mask-size: 200% 100%;
+  mask-clip: no-clip;
+}
+.kid { width: 300pt; height: 36pt; background-color: #1b4d8f; }

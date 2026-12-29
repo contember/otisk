@@ -1,0 +1,48 @@
+[package]
+name = "otisk-layout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Layout engine for otisk: turns a BoxArena into positioned fragments. Block/inline formatting contexts, the Knuth-Plass line breaker, bidi reordering, flex + table layout (via taffy), absolute positioning, margin collapse, multi-column, and the rustybuzz-backed inline measurer. Produces the Fragment types that page assembles and pdf emits."
+
+[dependencies]
+# Shaping + metrics for the inline measurer.
+rustybuzz = "0.20"
+ttf-parser = "0.25"
+# Flex + table track sizing.
+taffy = "0.10"
+# Bidirectional text reordering (UAX #9).
+unicode-bidi = "0.3"
+# Fast hashing for hot layout maps.
+rustc-hash = "2"
+
+otisk-style = { path = "../otisk-style" }
+otisk-box-tree = { path = "../otisk-box-tree" }
+# `fragment::SoftMask` names the shared mask-coverage mode
+# (`otisk_image::MaskCoverage`). Already in the graph via otisk-box-tree, so
+# this adds no code.
+otisk-image = { path = "../otisk-image" }
+otisk-text = { path = "../otisk-text" }
+otisk-dom = { path = "../otisk-dom" }
+otisk-color = { path = "../otisk-color" }
+
+[dev-dependencies]
+# Test helpers synthesise PNG fixtures for the inline image-measure path.
+image = { version = "0.25", default-features = false, features = ["png"] }
+# InMemoryResolver for asset-resolution test fixtures.
+otisk-asset = { path = "../otisk-asset" }
+# The synthetic "Morx Test" face that the inline tests shape with.
+otisk-text = { path = "../otisk-text", features = ["test-support"] }
+
+[features]
+# `inline::BundledFontProvider`, a `FontProvider` over the bundled default
+# cache that tests across the workspace measure with. Enable it only from
+# `[dev-dependencies]`; the engine itself builds its provider from the
+# document's own font cache.
+test-support = []
+
+[lints]
+workspace = true

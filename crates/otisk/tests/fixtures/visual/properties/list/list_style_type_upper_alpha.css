@@ -1,0 +1,4 @@
+/* list_style_type_upper_alpha: `upper-alpha` markers (A. B. C.). Pins
+   the UpperAlpha bijective-base-26 CounterStyle in list_marker_text(). */
+body { font-size: 14pt; }
+ol { list-style-type: upper-alpha; margin: 0; padding-left: 28pt; }

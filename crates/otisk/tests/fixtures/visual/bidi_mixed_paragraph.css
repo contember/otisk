@@ -1,0 +1,13 @@
+/* Issue 393 — multi-line RTL paragraph. `direction: rtl` forces the
+   paragraph base level to RTL (UAX #9 P2/P3 override per CSS Writing
+   Modes 3 §2.1); the 150pt content width wraps the six digit-words
+   three per line. The Knuth-Plass breaker now runs on LOGICAL order, so
+   the logically-first words (111 222 333) land on line 1 and the visual
+   L2 reorder places 111 at the line's RIGHT edge. The fixed `width`
+   makes the wrap deterministic across renderers. */
+body { font-size: 24pt; }
+p {
+  direction: rtl;
+  width: 150pt;
+  padding: 24pt;
+}

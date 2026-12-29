@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- Issue 331: justified body text with a narrow measure. The K-P
+     glue stretches hard on every line, which is exactly where PDF
+     readers' gap heuristics degrade; the engine now emits the font's
+     real zero-ink space glyph into every inter-word gap so text
+     extraction recovers genuine U+0020 word boundaries. This fixture
+     runs the text-extraction oracle at the STRICT 0.98 floor, see
+     TEXT_ORACLE_STRICT in visual_regression.rs. NOTE: keep this
+     comment free of bare greater-than characters, the oracle's tag
+     stripper ends a comment at the first one. -->
+<html>
+  <head><title>text_align_justify</title></head>
+  <body>
+    <p>Each line in this paragraph is set justify, so the engine
+    stretches every gap between words to reach the right edge. The
+    quick brown fox jumps over the lazy dog while a narrow measure
+    widens each gap, and a real space glyph now sits inside every
+    stretched gap so search and copy work in any reader.</p>
+    <p>Gap heuristics crumble exactly here, on wide white rivers
+    running down a justify page. Genuine spaces survive the round
+    trip; guesswork does not. Every word in this paragraph must come
+    back from the extractor in its original order with single spaces
+    between words.</p>
+  </body>
+</html>

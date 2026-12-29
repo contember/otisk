@@ -1,0 +1,12 @@
+/* padding_inline_block: padding on an `inline-block`. Locks the
+   contribution of padding to the inline-level box's outer size — a
+   distinct code path from the block-only path covered by
+   `padding_block` (inline-level boxes participate in line-box
+   metrics, block boxes do not). */
+body { font-size: 12pt; }
+.chip {
+  display: inline-block;
+  padding: 4pt 8pt;
+  background-color: #e0ffe0;
+  border: 1pt solid #40c040;
+}

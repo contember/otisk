@@ -1,0 +1,511 @@
+/* Bundled font faces — engine + Chrome both load the same bytes via this @font-face,
+ * so side-by-side comparison via xtask/regen-example-chrome.sh isn't muddied by
+ * system-font drift. Update via the bundled files at assets/ if regenerating. */
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSans-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 700;
+  src: url("assets/NotoSans-Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  src: url("assets/NotoSans-VariableFont_wdth_wght.ttf") format("truetype-variations");
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansArabic-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans CJK JP";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansCJKjp-Regular-subset.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans Hebrew";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansHebrew-Regular.ttf") format("truetype");
+}
+
+/* Book — facing-pages literary edition.
+ *
+ * A medium-length book interior: title page → table of contents →
+ * three opening chapters of a genuinely public-domain work (Lewis
+ * Carroll, *Alice's Adventures in Wonderland*, 1865). Designed as a
+ * recto/verso (facing-pages) interior with mirrored binding margins,
+ * running headers, and fine body typography.
+ *
+ * Exercises:
+ *   - @page :left / :right (Issue 50) — MIRRORED inner/outer margins:
+ *     the larger margin sits on the binding (inner) edge, page numbers
+ *     + running headers anchor toward the OUTER edge.
+ *   - @page :first (Issue 50) — title page suppresses the running
+ *     header + folio (empty margin boxes).
+ *   - string-set: chaptertitle content()  (Issue 52) — each chapter
+ *     <h1> feeds its title into the page-scoped `chaptertitle` string.
+ *   - content: string(chaptertitle) in @top-* margin boxes (Issue 52)
+ *     — recto running header reprints the current chapter title.
+ *   - counter(page) (Issue 50/52) — folio in the outer-edge footer.
+ *   - ::first-letter drop cap (Issue 296) — the opening letter of each
+ *     chapter is split off by the real `p.opening::first-letter` pseudo
+ *     and floated left at multi-line cap height; subsequent lines narrow
+ *     around it (via the Issue 57 float exclusion machinery).
+ *   - font-variant: small-caps lead-in on the opening line.
+ *   - break-before: page on chapter openers + the TOC page.
+ *   - text-align: justify + hyphens: auto + widows / orphans for a
+ *     refined justified measure.
+ *
+ * Drop-cap note: as of Issue 296 the engine applies `::first-letter`
+ * pseudo styles — the cascade routes the §4.1-applicable property
+ * subset into a `PseudoKind::FirstLetter` bucket and the box-tree
+ * builder splits the first typographic letter unit into its own
+ * floated box. The earlier structural `<span class="dropcap">` + float
+ * workaround is retired; the drop cap is now authored as the standard
+ * `p.opening::first-letter` rule. (`::first-line` is still deferred.)
+ *
+ * Cross-ref: docs/tutorial.md §8 (multi-page + @page).
+ */
+
+/* ---- Facing-pages geometry ---- */
+
+/* Base @page: content laid out once at this measure (the per-page
+ * cascade re-stamps margins but reuses the base content width — see
+ * page/at_page.rs content-width caveat). Inner (binding) margin is the
+ * larger of the two horizontal margins. */
+@page {
+  size: 152mm 229mm;            /* 6 x 9 in trade book trim */
+  margin: 22mm 18mm 20mm 26mm;  /* top right bottom left (left = inner) */
+}
+
+/* Verso (left-hand) page: binding is on the RIGHT, so the larger
+ * margin moves to the right; page number + book-title header anchor to
+ * the OUTER (left) edge. */
+@page :left {
+  margin: 22mm 26mm 20mm 18mm;  /* larger margin on the right (binding) */
+  @top-left {
+    content: "Alice's Adventures in Wonderland";
+    font-family: "Noto Sans", serif;
+    font-size: 8pt;
+    font-style: italic;
+    color: #555;
+  }
+  @bottom-left {
+    content: counter(page);
+    font-family: "Noto Sans", serif;
+    font-size: 9pt;
+    color: #444;
+  }
+}
+
+/* Recto (right-hand) page: binding is on the LEFT, so the larger
+ * margin sits on the left; running header reprints the current chapter
+ * title and the folio anchors to the OUTER (right) edge. */
+@page :right {
+  margin: 22mm 18mm 20mm 26mm;  /* larger margin on the left (binding) */
+  @top-right {
+    content: string(chaptertitle);
+    font-family: "Noto Sans", serif;
+    font-size: 8pt;
+    font-style: italic;
+    color: #555;
+  }
+  @bottom-right {
+    content: counter(page);
+    font-family: "Noto Sans", serif;
+    font-size: 9pt;
+    color: #444;
+  }
+}
+
+/* Frontispiece (page 1): suppress the running header + folio. The empty
+ * margin-box content strings drop the boxes entirely. The full-page
+ * Tenniel plate carries no chrome, exactly as a frontispiece leaf
+ * should. (The title page now follows on page 2; its centred display
+ * type carries the standard outer-edge book-title header + folio, which
+ * reads as ordinary front-matter chrome.) */
+@page :first {
+  @top-left { content: ""; }
+  @top-right { content: ""; }
+  @bottom-left { content: ""; }
+  @bottom-right { content: ""; }
+}
+
+/* ---- Body type ---- */
+
+body {
+  font-family: "Noto Sans", serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: #1a1a1a;
+  margin: 0;
+  hyphens: auto;
+  widows: 2;
+  orphans: 2;
+}
+
+/* ---- Title page ---- */
+
+.title-page {
+  text-align: center;
+  padding-top: 48mm;
+}
+
+.title-page .book-title {
+  font-size: 30pt;
+  font-weight: bold;
+  letter-spacing: -0.5pt;
+  line-height: 1.15;
+  margin: 0 0 8pt 0;
+  color: #111;
+}
+
+.title-page .book-subtitle {
+  font-size: 12pt;
+  font-style: italic;
+  color: #555;
+  margin: 0 0 36pt 0;
+}
+
+.title-page .book-author {
+  font-size: 13pt;
+  font-variant: small-caps;
+  letter-spacing: 1pt;
+  color: #222;
+  margin: 0 0 4pt 0;
+}
+
+.title-page .book-imprint {
+  font-size: 9pt;
+  font-variant: small-caps;
+  letter-spacing: 1.5pt;
+  color: #777;
+  margin-top: 60mm;
+}
+
+.title-page .book-rule {
+  width: 28mm;
+  border-top: 0.75pt solid #999;
+  margin: 18pt auto 18pt auto;
+}
+
+/* ---- Table of contents ---- */
+
+.toc {
+  break-before: page;
+}
+
+.toc h2 {
+  font-size: 16pt;
+  font-weight: bold;
+  font-variant: small-caps;
+  letter-spacing: 1pt;
+  text-align: center;
+  margin: 0 0 24pt 0;
+  color: #111;
+}
+
+.toc-entry {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11pt;
+  margin: 0 0 10pt 0;
+  padding-bottom: 2pt;
+  border-bottom: 0.25pt dotted #bbb;
+}
+
+.toc-entry .toc-chap {
+  font-variant: small-caps;
+  letter-spacing: 0.5pt;
+  color: #222;
+}
+
+.toc-entry .toc-folio {
+  font-size: 10pt;
+  color: #555;
+}
+
+/* ---- Chapters ---- */
+
+.chapter {
+  break-before: page;
+}
+
+.chapter h1 {
+  /* string-set feeds the running header on recto pages (Issue 52). */
+  string-set: chaptertitle content();
+  font-size: 18pt;
+  font-weight: bold;
+  text-align: center;
+  letter-spacing: 0.5pt;
+  margin: 6mm 0 2pt 0;
+  color: #111;
+}
+
+.chapter .chapter-label {
+  font-size: 9pt;
+  font-variant: small-caps;
+  letter-spacing: 2.5pt;
+  text-align: center;
+  color: #888;
+  margin: 0 0 18pt 0;
+}
+
+.chapter p {
+  margin: 0;
+  text-align: justify;
+  text-indent: 1.4em;
+  /* Issue 308 — optical margin alignment (CSS Text 4 §9.2): opening
+     quotes hang into the left margin and line-end stops / commas hang
+     past the right edge, optically straightening the justified column. */
+  hanging-punctuation: first last force-end;
+}
+
+/* The opening paragraph of a chapter: no indent (the drop cap stands
+ * in for the indent) and a small-caps lead-in on its first words. */
+.chapter p.opening {
+  text-indent: 0;
+  margin-bottom: 2pt;
+}
+
+.chapter p.opening .lead-in {
+  font-variant: small-caps;
+  letter-spacing: 0.5pt;
+}
+
+/* Drop cap — float: left at multi-line cap height. The float narrows
+ * the following inline lines so they wrap around the cap. Implemented
+ * with the real `::first-letter` pseudo (Issue 296): the engine splits
+ * the opening letter of the paragraph into its own floated box. */
+.chapter p.opening::first-letter {
+  float: left;
+  font-size: 42pt;
+  line-height: 0.8;
+  font-weight: bold;
+  padding: 2pt 6pt 0 0;
+  /* Issue 304 — bottom gap below the cap. The engine folds a floated
+   * `::first-letter`'s bottom margin into its exclusion band, so this
+   * pushes the first full-width line that resumes below the cap clear
+   * of it (without it the resuming line sits tight against the cap's
+   * descender). 12pt opens a tasteful gap on the 10.5pt/1.55 measure. */
+  margin-bottom: 12pt;
+  color: #111;
+}
+
+/* ---- Illustrations ----
+ *
+ * Three layout treatments exercised against the engine's image path:
+ *
+ *   1. Full-page plate  — `.frontispiece .plate` (page 1), a Tenniel
+ *      engraving sized to fill the leaf. PNG `<img>` (Issue 42). The
+ *      plate is the only content on the page, so nothing follows it.
+ *   2. Inline figure    — `figure.fig-inline`, a centred illustration in
+ *      the text flow with an italic `<figcaption>` below it.
+ *   3. Text-wrap float  — `figure.fig-float.fig-left/right`, a smaller
+ *      illustration floated to one margin with the body prose wrapping
+ *      around it (the Issue 57 float line-narrowing path).
+ *
+ * Engine constraint (DEVIATIONS, Issue 42): a bare in-flow `<img>` is a
+ * replaced leaf whose height does NOT advance the surrounding block
+ * cursor — sibling block content after an in-flow image overlaps it
+ * (the committed `examples/brand-brochure/` cover-photo shows the same
+ * behaviour). The ONLY path that reliably reserves an image's vertical
+ * band in the text column is the float machinery (Issue 57), whose
+ * reclaim pass DOES account for the float's height and lets a
+ * `clear: both` sibling drop below it. So every illustration that has
+ * text after it on the same page is realised as a float:
+ *
+ *   - Text-wrap floats (treatment 3) float a NARROW figure; the prose
+ *     wraps the exclusion zone.
+ *   - Inline figures (treatment 2) + the SVG ornaments float a
+ *     FULL-MEASURE (`width: 100%`) figure and the next paragraph
+ *     `clear: both`s below it — visually a centred in-flow figure that
+ *     correctly reserves its height.
+ *
+ * Every raster plate is a grayscale, opaque (no alpha) PNG, so the
+ * engine embeds it as a DeviceRGB image XObject with NO `/SMask` —
+ * PDF/X-4 safe (no problematic transparency). The two SVG ornaments
+ * route through the Phase 8 svg2pdf Form-XObject path (Issue 253). */
+
+/* 1. Full-page frontispiece plate. */
+.frontispiece {
+  text-align: center;
+  padding-top: 12mm;
+}
+
+.frontispiece .plate {
+  /* Sized to fill the live text height of the 6 x 9 leaf without
+   * overrunning the bottom margin. Aspect ratio preserved by the
+   * width:height ratio on the <img>. */
+  width: 95mm;
+  height: auto;
+}
+
+.frontispiece .plate-caption {
+  font-size: 10pt;
+  font-style: italic;
+  color: #555;
+  margin-top: 10pt;
+}
+
+/* 2. Inline figure + caption — centred in the text flow.
+ *
+ * The illustration is a centred `background-image` on a full-measure,
+ * fixed-height block (`.fig-image`), NOT an `<img>`. As with the SVG
+ * ornaments this is the only construct that reliably reserves the
+ * illustration's vertical band in normal flow: the sized block advances
+ * the block cursor, so the caption and the following paragraph sit
+ * cleanly below it with no overlap (an in-flow `<img>`, or a
+ * full-measure float wrapping a tall `<img>`, leaves the cursor short
+ * and the next paragraph rides up over the picture). */
+figure.fig-inline {
+  margin: 14pt 0 14pt 0;
+  text-align: center;
+  break-inside: avoid;
+}
+
+figure.fig-inline .fig-image {
+  width: 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+figure.fig-inline figcaption {
+  display: block;
+  font-size: 9pt;
+  font-style: italic;
+  color: #555;
+  margin-top: 5pt;
+  text-align: center;
+}
+
+/* Per-figure box: the height matches the printed picture height and
+ * `background-size` reproduces the engraving's intrinsic aspect ratio
+ * (so the line work stays crisp / undistorted). */
+figure.fig-inline.fig-pool .fig-image {
+  height: 64mm;                 /* 602 x 494 → 78mm wide */
+  background-image: url("assets/ch2-pool-of-tears.png");
+  background-size: 78mm 64mm;
+}
+
+figure.fig-inline.fig-dodo .fig-image {
+  height: 78mm;                 /* 735 x 840 → 68mm wide */
+  background-image: url("assets/ch3-dodo-caucus-race.png");
+  background-size: 68mm 78mm;
+}
+
+figure.fig-inline.fig-bill .fig-image {
+  height: 62mm;                 /* 156 x 420 → 23mm wide (tall, narrow) */
+  background-image: url("assets/ch4-bill-the-lizard.png");
+  background-size: 23mm 62mm;
+}
+
+/* 3. Text-wrap floats. The figure block is floated; the following
+ * paragraph narrows around its exclusion zone (Issue 57).
+ *
+ * Sizing note: the engine's float line-narrowing (Issue 57) narrows
+ * the lines of the single paragraph following the float, up to the
+ * float's box height; in practice the exclusion band tops out around
+ * six lines (~31 mm at this measure). Both text-wrap floats are
+ * therefore kept SMALL (image ≤ ~31 mm tall) and each is placed
+ * directly before a long paragraph, so the wrap covers the whole
+ * float and the prose resumes full-width cleanly below it. Taller
+ * plates use the full-measure `fig-inline` treatment instead. */
+figure.fig-float {
+  break-inside: avoid;
+  margin-top: 2pt;
+  margin-bottom: 6pt;
+}
+
+figure.fig-float img {
+  display: block;
+  height: auto;
+}
+
+figure.fig-float figcaption {
+  font-size: 8pt;
+  font-style: italic;
+  color: #555;
+  margin-top: 3pt;
+  text-align: center;
+}
+
+figure.fig-float.fig-right {
+  float: right;
+  width: 22mm;
+  margin-left: 9pt;
+}
+
+figure.fig-float.fig-right img {
+  width: 22mm;
+}
+
+figure.fig-float.fig-left {
+  float: left;
+  width: 32mm;
+  margin-right: 9pt;
+}
+
+figure.fig-float.fig-left img {
+  width: 32mm;
+}
+
+/* The paragraph immediately after a centred figure clears the
+ * full-measure float so it drops cleanly below the illustration. */
+.chapter p.after-figure {
+  clear: both;
+}
+
+/* ---- SVG ornaments ----
+ *
+ * The two hand-authored SVG ornaments are painted as a centred
+ * `background-image` on a full-measure, fixed-height block rather than
+ * via an `<img>` element. This is deliberate: a sized block is a real
+ * in-flow box whose height advances the surrounding block cursor (an
+ * in-flow `<img>` does not — see the constraint note above), and unlike
+ * a full-measure float it does NOT spill a trailing empty page when it
+ * lands near the end-of-chapter `break-before: page` boundary. Both
+ * ornaments still route the SVG through the svg2pdf Form-XObject path
+ * (Issue 253) — `background-image: url(*.svg)` and `<img src="*.svg">`
+ * share the same decode + embed surface. */
+
+/* Chapter-opener divider — a centred floral rule below the chapter
+ * label, ahead of the opening paragraph. */
+.chapter .divider-row {
+  width: 100%;
+  height: 5mm;
+  margin: 2pt 0 16pt 0;
+  background-image: url("assets/divider-floral.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 54mm 5.4mm;
+}
+
+/* The chapter label sat above the divider; drop its bottom gap so the
+ * divider owns the spacing. */
+.chapter .chapter-label {
+  margin-bottom: 8pt;
+}
+
+/* End-of-chapter dingbat — a small centred ornament closing each
+ * chapter. */
+.chapter .dingbat-row {
+  width: 100%;
+  height: 9mm;
+  margin: 16pt 0 0 0;
+  background-image: url("assets/dingbat-end.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 15mm 9mm;
+}

@@ -1,0 +1,4 @@
+/* column-gap: 40pt — explicit length gap (vs the normal default).
+ * The trough subtracts from content width before the 2-way split. */
+.cols { column-count: 2; column-gap: 40pt; }
+p { font-size: 11pt; margin: 0 0 6pt 0; }

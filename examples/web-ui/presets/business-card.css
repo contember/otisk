@@ -1,0 +1,135 @@
+/* Business card — Phase C example #1.
+ *
+ * Print-ready 3.5 in x 2 in (88.9 mm x 50.8 mm) double-sided business
+ * card. Two sections (`card-front` / `card-back`) sit on two
+ * single-card pages — `break-before: page` forces the front /
+ * back split.
+ *
+ * Exercises:
+ *   - Custom @page { size: ... } in inches (smallest page size in
+ *     the gallery — 3.5in x 2in instead of the A4 default).
+ *   - @page { bleed: 3mm; marks: crop cross; } — print-shop bleed +
+ *     crop ticks (TrimBox vs. MediaBox).
+ *   - break-before: page — front + back as two distinct pages.
+ *   - Mixed bold weight via the bundled Noto Sans Regular + Bold.
+ *   - Solid-fill background that extends to the bleed edge on the
+ *     front; subtle accent-rule on the back.
+ *
+ * Differentiation from `letterhead` (Phase B): both share the bleed
+ * + crop-marks surface, but business-card uses the smallest practical
+ * page size and a two-sided structure rather than full A4
+ * correspondence.
+ *
+ * Cross-ref: docs/tutorial.md §3 (page geometry — non-A4 sizes),
+ * §8 (multi-page + @page).
+ */
+
+@page {
+  size: 3.5in 2in;
+  margin: 5mm 6mm 5mm 6mm;
+  bleed: 3mm;
+  marks: crop cross;
+}
+
+body {
+  font-family: sans-serif;
+  font-size: 8pt;
+  color: #111;
+  margin: 0;
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* ---- Front ---- */
+
+.card-front {
+  /* Push the navy background into the bleed area so the colour
+   * survives the trim guillotine on all four edges. The negative
+   * top + side margins compensate for the @page padding so the
+   * coloured fill bleeds past the trim line. */
+  margin: -5mm -6mm 0 -6mm;
+  padding: 6mm 6mm 4mm 6mm;
+  background-color: rgb(0, 51, 102);
+  color: white;
+}
+
+.card-front .brand-mark {
+  font-size: 16pt;
+  font-weight: bold;
+  letter-spacing: 2pt;
+}
+
+.card-front .brand-rule {
+  height: 0.5pt;
+  background-color: rgba(255, 255, 255, 0.55);
+  margin: 4pt 0 6pt 0;
+  width: 28pt;
+}
+
+.card-front .name {
+  font-size: 11pt;
+  font-weight: bold;
+  margin-top: 7pt;
+}
+
+.card-front .role {
+  font-size: 8pt;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 0;
+}
+
+.card-front .tag {
+  font-size: 6.5pt;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 4pt;
+  font-style: italic;
+}
+
+/* ---- Back — break to a fresh page ---- */
+
+.card-back {
+  break-before: page;
+  padding: 2pt;
+  border-top: 2pt solid rgb(0, 51, 102);
+  padding-top: 8pt;
+}
+
+.back-label {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+  color: rgb(0, 51, 102);
+  margin-bottom: 6pt;
+  font-weight: bold;
+}
+
+.contact-row {
+  font-size: 8pt;
+  line-height: 1.4;
+  margin-bottom: 2pt;
+}
+
+.contact-key {
+  display: inline-block;
+  width: 38pt;
+  color: #777;
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+}
+
+.contact-val {
+  color: #111;
+}
+
+.back-footer {
+  font-size: 6.5pt;
+  color: #777;
+  margin-top: 6pt;
+  border-top: 0.25pt solid #ccc;
+  padding-top: 4pt;
+}

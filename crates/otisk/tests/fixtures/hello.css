@@ -1,0 +1,26 @@
+/* Issue 24 — Phase 1 deliverable stylesheet.
+ *
+ * Matches the spec §7 Fáze 1 line: render `<h1>Hello</h1><p>World</p>`
+ * on A4 as PDF with a custom font. The bundled Noto Sans face supplies
+ * the typeface; the rules here pin sizes (24pt / 12pt), a vivid red
+ * heading colour (so the integration test can assert the colour
+ * survived the cascade → emitter pipeline), and a margin around the
+ * paragraph for vertical breathing room.
+ *
+ * Phase 1 has no `<style>` element support (Issue 14) and inline
+ * stylesheets via a `<link>` element would route through the asset
+ * resolver (out of scope for the deliverable's smoke proof). The CSS
+ * here is therefore fed to `Engine::render` as a separate string
+ * argument — the same shape the CLI already uses.
+ */
+
+h1 {
+  font-size: 24pt;
+  color: #cc0000;
+}
+
+p {
+  font-size: 12pt;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}

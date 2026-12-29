@@ -1,0 +1,6 @@
+/* @page margin: four-value per-side margins (T10 R20 B30 L40 mm).
+   Engine-reference only — the Chrome-ref harness pins uniform 25mm. */
+@page { size: A4; margin: 10mm 20mm 30mm 40mm; }
+body { font-size: 12pt; }
+h1 { font-size: 20pt; color: #002b5c; margin: 0 0 8pt 0; }
+p { margin: 0; }

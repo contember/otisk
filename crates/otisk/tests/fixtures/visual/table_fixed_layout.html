@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>table_fixed_layout</title></head>
+  <body>
+    <h1>table-layout: fixed + box-sizing + table border</h1>
+
+    <!-- A: fixed 360pt / 3 columns. The first column declares 60pt; the
+         other two are auto and split the 300pt remainder evenly (150pt
+         each). Row 2's very long content must NOT widen any column — it
+         overflows / wraps inside its fixed cell. -->
+    <table class="fx">
+      <tr>
+        <td class="w60">60pt</td>
+        <td>auto</td>
+        <td>auto</td>
+      </tr>
+      <tr>
+        <td>wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</td>
+        <td>b</td>
+        <td>c</td>
+      </tr>
+    </table>
+
+    <!-- B: a 10pt table border under box-sizing: border-box. The 360pt
+         is the BORDER box, so the grid lives in 340pt of content; the
+         table border no longer overpaints the edge cells (the grid is
+         inset by 10pt). -->
+    <table class="bb">
+      <tr><td>left</td><td>right</td></tr>
+    </table>
+  </body>
+</html>

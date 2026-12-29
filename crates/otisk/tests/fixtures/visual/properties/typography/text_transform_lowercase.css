@@ -1,0 +1,5 @@
+/* text_transform_lowercase: `text-transform: lowercase` folds every
+   letter to its lowercase form at render time. Completes the casing
+   trio with the uppercase + capitalize fixtures. */
+body { font-size: 14pt; }
+p { text-transform: lowercase; }

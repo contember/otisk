@@ -1,0 +1,18 @@
+body { font-family: "Noto Sans", sans-serif; }
+h1 { font-size: 16pt; margin: 0 0 12pt 0; }
+
+.row { display: flex; flex-direction: row; margin-bottom: 20pt; }
+
+/* Shrink: 150pt container, two images (natural 180pt + 90pt) overflow and
+   flex-shrink while keeping their aspect ratio. */
+.shrink { width: 150pt; align-items: flex-start; }
+.shrink .i { min-width: 0; }
+
+/* Stretch: square image stretches to the 100pt-tall line; width follows
+   the aspect ratio. */
+.stretch { width: 300pt; height: 100pt; }
+.stretch .s { align-self: stretch; }
+
+/* Control: flex-shrink:0 pins the natural sizes despite overflow. */
+.control { width: 150pt; align-items: flex-start; }
+.control .c { flex-shrink: 0; min-width: 0; }

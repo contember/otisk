@@ -1,0 +1,18 @@
+/* ENGINE-REFERENCE: clip-path: polygon() emits an EMPTY clip → no-op.
+ *
+ * Same bug as clip_path_inset: the polygon clip envelope is emitted
+ * (crates/otisk-page/src/assemble.rs:4824) but the box's background +
+ * glyphs paint BEFORE it opens, so `q <triangle-path> W n Q` wraps no
+ * drawing ops and the box renders UNCLIPPED as a full rectangle. This
+ * golden pins the unclipped render; no Chrome twin (Chrome would clip to
+ * the triangle). See Discoveries. */
+.box {
+  width: 180pt;
+  height: 140pt;
+  background-color: #c0709f;
+  color: #fff;
+  font-size: 16pt;
+  text-align: center;
+  line-height: 200pt;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}

@@ -1,0 +1,6 @@
+/* background-image url(*.jpg) × block — a JPEG source reaches the page
+   as a /DCTDecode Image XObject. `contain` scales the 32×16 (2:1) photo
+   to fit the 200×100 box without cropping; the box's own backdrop shows
+   in the letterbox bands above / below the centred image. */
+.box { width: 200pt; height: 100pt; background-color: #e8e8e8; color: #555; font: 12pt sans-serif;
+  background-image: url("assets/photo.jpg"); background-repeat: no-repeat; background-size: contain; background-position: center; }

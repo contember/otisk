@@ -1,0 +1,6 @@
+/* mixed_content: heading + tinted block + mixed inline runs. */
+body { font-size: 12pt; }
+h1 { font-size: 20pt; color: #003366; }
+.card { background-color: #f0f0f0; }
+.hi { color: #cc0000; }
+.dim { color: #888888; }

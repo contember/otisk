@@ -1,0 +1,5 @@
+/* background-position × block — explicit length offsets. The single tile
+   top-left corner sits 40pt right / 20pt down from the box's padding-box
+   origin (the default background-origin). */
+.box { width: 200pt; height: 100pt; background-color: #eee; color: #999; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-repeat: no-repeat; background-size: 24pt 24pt; background-position: 40pt 20pt; }

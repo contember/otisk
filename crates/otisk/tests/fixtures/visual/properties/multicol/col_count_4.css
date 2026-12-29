@@ -1,0 +1,3 @@
+/* column-count: 4 — four narrow tracks, tight measure. */
+.cols { column-count: 4; }
+p { font-size: 9pt; margin: 0 0 4pt 0; }

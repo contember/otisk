@@ -1,0 +1,4 @@
+/* column-fill: balance — the initial value, stated explicitly.
+ * Divides content height so both tracks end near the same baseline. */
+.cols { column-count: 2; column-fill: balance; }
+p { font-size: 11pt; margin: 0 0 6pt 0; }

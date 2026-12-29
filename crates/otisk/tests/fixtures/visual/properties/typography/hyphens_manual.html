@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: the long word is split at a soft-hyphen break, so
+     pdf-extract cannot re-join it (it ignores ActualText). The
+     ActualText re-join behaviour is pinned by issue_330 tests; here
+     the visual golden + Chrome cross-check are the gate. -->
+<html>
+  <head>
+    <title>hyphens_manual</title>
+    <link rel="stylesheet" href="hyphens_manual.css">
+  </head>
+  <body>
+    <p>An extra&shy;ordinarily long super&shy;califragilistic&shy;expialidocious word breaks only at its authored soft hyphens.</p>
+  </body>
+</html>

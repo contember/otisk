@@ -1,0 +1,3 @@
+/* hex_6digit: canonical 6-digit hex `#112233` → rgb(17, 34, 51).
+   Locks `parse_hash_color` long-form path → sRGB fill. */
+.panel { width: 220pt; height: 48pt; background-color: #112233; color: white; font: 14pt sans-serif; padding: 8pt; }

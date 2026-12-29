@@ -1,0 +1,12 @@
+/* min_height_block: `min-height` is a floor on the content height
+   (CSS 2.1 §10.7). One short text line would give a ~16pt box; the
+   100pt `min-height` raises it to 100pt, so the background extends well
+   below the text. No `height` is set, so this isolates the min-height
+   floor on an auto-height block. */
+body { font-size: 12pt; }
+.box {
+  min-height: 100pt;
+  width: 300pt;
+  background-color: #e0ffe0;
+  border: 1pt solid #40a040;
+}

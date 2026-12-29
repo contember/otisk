@@ -1,0 +1,17 @@
+otisk
+Copyright 2026 Contember
+
+Licensed under the Apache License, Version 2.0; see the LICENSE file or
+<https://www.apache.org/licenses/LICENSE-2.0> for the full text.
+
+Third-party components, fonts, ICC profiles and hyphenation patterns that are
+part of otisk keep their own licenses. THIRD-PARTY-NOTICES.md lists them and
+carries the notices those licenses require, including where to get the source
+of the components under the Mozilla Public License 2.0.
+
+The directory crates/svg2pdf/ is a modified copy of svg2pdf by the Typst
+project; see crates/svg2pdf/NOTICE and crates/svg2pdf/CHANGELOG-LOCAL.md.
+
+The directories crates/usvg/ and crates/resvg/ are copies of usvg and resvg by
+the Resvg Authors. usvg is modified, resvg is not; see crates/usvg/NOTICE,
+crates/usvg/CHANGELOG-LOCAL.md and crates/resvg/NOTICE.

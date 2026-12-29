@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>mask_image_png</title></head>
+  <body>
+    <h1>CSS mask on a raster image (Issue 234)</h1>
+    <p>The banner below is masked by a black-to-white luminance ramp: it
+      fades in from the left. The control below it carries no mask.</p>
+    <div class="row">
+      <img class="masked" src="assets/photo.jpg">
+      <img src="assets/photo.jpg">
+    </div>
+    <p>A mask applies to the element's whole composited paint, not just to
+      an image &mdash; the box below is a solid fill plus a border, masked
+      by the same ramp.</p>
+    <div class="panel masked"></div>
+  </body>
+</html>

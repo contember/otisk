@@ -1,0 +1,3 @@
+/* column-gap: normal — keyword form of the inter-track gap. */
+.cols { column-count: 2; column-gap: normal; }
+p { font-size: 11pt; margin: 0 0 6pt 0; }

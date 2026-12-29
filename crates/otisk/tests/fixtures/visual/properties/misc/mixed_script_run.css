@@ -1,0 +1,13 @@
+/* ENGINE-REFERENCE: mixed Latin / Hebrew(RTL) / CJK-punctuation run.
+ *
+ * The bundled fallback chain is [Noto Sans, Noto Sans Hebrew, Noto Sans
+ * Arabic, Noto Sans CJK JP-subset] (crates/otisk-text/src/cache.rs:24).
+ * Latin and the Hebrew word שלום (RTL-segmented + shaped) have real glyph
+ * coverage; the CJK fallback covers ONLY 11 punctuation codepoints
+ * (cache.rs:33) — 「」、。 are in that set, so they paint as real glyphs.
+ * No CJK ideographs / Kana / emoji are bundled, so this run is the LARGEST
+ * mixed-script run that renders WITHOUT tofu. The golden pins the BiDi
+ * segmentation + per-script fallback path; engine-reference (no Chrome
+ * twin: Chrome shapes Hebrew/CJK with system fonts at different metrics,
+ * mirroring the documented bidi_mixed calibration note). */
+p { font-size: 16pt; }

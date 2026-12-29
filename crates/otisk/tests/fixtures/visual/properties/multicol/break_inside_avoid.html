@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>break_inside_avoid</title><link rel="stylesheet" href="break_inside_avoid.css"></head>
+  <body>
+    <div class="cols">
+      <p>Leading body text flows in two tracks before the kept block.</p>
+      <div class="card">A card with break-inside avoid. The splitter must
+      not tear this block across the track boundary; it moves whole to the
+      next track if it does not fit at the bottom of the first.</div>
+      <p>Trailing body after the kept card resumes the two-track flow.</p>
+      <p>Closing paragraph fills the band.</p>
+    </div>
+  </body>
+</html>

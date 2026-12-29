@@ -1,0 +1,29 @@
+/* first_letter_dropcap: Issue 296 — `::first-letter` pseudo-element.
+ *
+ *  - `.drop::first-letter` floats the opening letter left at a large
+ *    cap height (`font-size` + `line-height` < 1), so the following
+ *    inline lines narrow around the cap via the Issue 57 float
+ *    exclusion machinery — a classic drop cap.
+ *  - `.inline-first::first-letter` enlarges only the opening letter in
+ *    place (no float), exercising the inline-box split path.
+ *
+ * Both rules also set `color`, exercising the §4.1 applicable-property
+ * subset. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+
+.drop::first-letter {
+  float: left;
+  font-size: 42pt;
+  line-height: 0.8;
+  font-weight: bold;
+  padding: 2pt 6pt 0 0;
+  color: #224488;
+}
+
+.inline-first::first-letter {
+  font-size: 2em;
+  font-weight: bold;
+  color: #aa2244;
+}

@@ -1,0 +1,10 @@
+/* Issue 59 — font fallback chain exercise.
+   The author's CSS chain is `Inter, "Noto Sans Hebrew", "Noto Sans Arabic"`;
+   Inter is not registered with the engine (no @font-face declares it), so
+   the lookup short-circuits to the bundled fallback chain. The shape pass
+   then re-shapes any Hebrew / Arabic cluster against the matching face. */
+body { font-size: 14pt; }
+p {
+  padding: 12pt 24pt;
+  font-family: Inter, "Noto Sans Hebrew", "Noto Sans Arabic";
+}

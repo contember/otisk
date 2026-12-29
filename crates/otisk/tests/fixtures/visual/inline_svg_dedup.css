@@ -1,0 +1,13 @@
+/* inline_svg_dedup: Issue 266 — canonical-content-hash dedup for
+   inline `<svg>`. The four `<li>` elements each carry an identical
+   inline `<svg>` glyph; the engine hashes the serialised SVG subtree
+   bytes salted with the resolved SvgCascade and re-uses a single
+   `ImageId` across all four occurrences. The PDF emits ONE Form
+   XObject + four `Do` invocations (vs four Form XObjects pre-Issue-266). */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 14pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 6pt; }
+ul.menu { list-style: none; padding-left: 0; margin: 8pt 0; }
+ul.menu li { margin: 4pt 0; }
+ul.menu li svg { vertical-align: middle; margin-right: 6pt; }
+code { font-family: monospace; }

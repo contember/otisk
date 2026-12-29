@@ -1,0 +1,8 @@
+/* Issue 129 — per-subtree writing-mode rotation (closes 111.B).
+   Body inherits the initial `horizontal-tb` writing mode; the table
+   overrides to `vertical-rl` so its content rotates 90° CW while
+   the surrounding paragraphs remain in the horizontal flow. */
+body { font-size: 14pt; padding: 16pt; }
+p { padding: 8pt; }
+table { writing-mode: vertical-rl; border: 1pt solid black; }
+td { padding: 6pt; border: 0.5pt solid black; }

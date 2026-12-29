@@ -1,0 +1,66 @@
+/* bg_repeat_axes: Issue 387 — the extended background-repeat /
+   background-position syntaxes the Prince-13 parity audit flagged as
+   dropped-to-wrong-fallback.
+
+   * `repeat no-repeat` MUST tile X only (the audited bug: it used to
+     silently render as full `repeat`). It folds to the legacy
+     `RepeatX` carrier, so this box is byte-identical to a `repeat-x`
+     box — the regression guard is that it tiles ONE axis, not both.
+   * `round` rescales the tile so a whole number fits per axis (the
+     pattern XStep / image scale are recomputed).
+   * `space` keeps whole tiles and distributes the leftover slack as
+     equal gaps (first / last tile flush to the box edges).
+   * `right 10pt bottom 5pt` is the 3/4-value position form — the tile
+     lands inset 10pt from the right edge and 5pt from the bottom edge,
+     resolved numerically against the per-axis slack.
+
+   The source is the bundled `assets/logo.png` raster (the same image
+   the Issue 43 `background_image` fixture tiles), so every axis renders
+   visibly under the pdfium rasteriser. */
+
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 15pt; }
+p { margin-top: 6pt; margin-bottom: 2pt; color: #444; }
+
+.x-only, .round, .space, .edge {
+  width: 200pt;
+  background-color: #f0f0f0;
+  background-image: url("assets/logo.png");
+  margin-bottom: 8pt;
+  color: #bbb;
+}
+
+/* Tiles X only — folds to RepeatX, so YStep is the no-repeat sentinel
+   (one tile-high row across the top; the rest of the box shows the
+   #f0f0f0 backdrop). Byte-identical to a `repeat-x` declaration. */
+.x-only {
+  height: 60pt;
+  background-size: 30pt 30pt;
+  background-repeat: repeat no-repeat;
+}
+
+/* round: intrinsic 45pt tile → round(200/45)=4 → 50pt tiles on X;
+   round(60/45)=1 → 60pt tile on Y. Whole tiles, no fractional edge. */
+.round {
+  height: 60pt;
+  background-size: 45pt 45pt;
+  background-repeat: round;
+}
+
+/* space: 30pt tile in a 200×100 box → floor(200/30)=6 tiles on X (slack
+   20pt / 5 gaps = 4pt) and floor(100/30)=3 on Y (slack 10pt / 2 gaps =
+   5pt). Both axes space, so the gaps are visible as the backdrop
+   showing between whole tiles, first/last flush to the edges. */
+.space {
+  height: 100pt;
+  background-size: 30pt 30pt;
+  background-repeat: space;
+}
+
+/* 3/4-value position: single tile inset from the far edges. */
+.edge {
+  height: 60pt;
+  background-size: 30pt 30pt;
+  background-repeat: no-repeat;
+  background-position: right 10pt bottom 5pt;
+}

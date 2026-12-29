@@ -1,0 +1,79 @@
+/* font_weight_ladder: 9 CSS weight buckets (100..900) rendered against
+ * six static-instance @font-face rules of Noto Sans (Thin/Light/Regular/
+ * Medium/Bold/Black at weights 100/300/400/500/700/900).
+ *
+ * Why six and not nine: the missing buckets (200/600/800) deliberately
+ * miss a registered face so the row exercises the cache's CSS Fonts 4
+ * §5.2 directional weight search (Issue 406; see
+ * `crates/otisk-text/src/cache.rs::lookup`): 200 < 400 walks downward
+ * to Thin (100); 600 > 500 walks upward to Bold (700); 800 > 500 walks
+ * upward to Black (900). A correct implementation steps the visual
+ * stroke weight monotonically from 100 → 900; a regression in face
+ * selection (wrong byte stream wired into the shaping pass) or in the
+ * @font-face weight descriptor (every row falls back to the single
+ * bundled Regular) produces a visually flat ladder where every row
+ * reads at the same weight.
+ *
+ * Registration order is ascending by weight so the engine's
+ * earliest-registered tie-break (duplicate weights only) is
+ * deterministic across runs.
+ */
+
+@font-face {
+  font-family: "NotoSansLadder";
+  font-weight: 100;
+  src: url("assets/noto-weights/NotoSans-Thin.ttf");
+}
+@font-face {
+  font-family: "NotoSansLadder";
+  font-weight: 300;
+  src: url("assets/noto-weights/NotoSans-Light.ttf");
+}
+@font-face {
+  font-family: "NotoSansLadder";
+  font-weight: 400;
+  src: url("assets/noto-weights/NotoSans-Regular.ttf");
+}
+@font-face {
+  font-family: "NotoSansLadder";
+  font-weight: 500;
+  src: url("assets/noto-weights/NotoSans-Medium.ttf");
+}
+@font-face {
+  font-family: "NotoSansLadder";
+  font-weight: 700;
+  src: url("assets/noto-weights/NotoSans-Bold.ttf");
+}
+@font-face {
+  font-family: "NotoSansLadder";
+  font-weight: 900;
+  src: url("assets/noto-weights/NotoSans-Black.ttf");
+}
+
+body {
+  font-family: "NotoSansLadder";
+  font-size: 16pt;
+  line-height: 1.4;
+}
+
+p.row {
+  margin: 0 0 3mm 0;
+}
+
+.label {
+  display: inline-block;
+  width: 16mm;
+  color: #888;
+  font-family: "NotoSansLadder";
+  font-weight: 400;
+}
+
+.w100 { font-weight: 100; }
+.w200 { font-weight: 200; }
+.w300 { font-weight: 300; }
+.w400 { font-weight: 400; }
+.w500 { font-weight: 500; }
+.w600 { font-weight: 600; }
+.w700 { font-weight: 700; }
+.w800 { font-weight: 800; }
+.w900 { font-weight: 900; }

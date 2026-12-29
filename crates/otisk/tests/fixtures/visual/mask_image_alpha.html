@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- Issue 234 (M4). Captions are one short line each on purpose: the body
+     text is the only part of this page the engine and Chrome disagree
+     about (the compare harness pins no body face, so Chrome falls back to
+     a serif and re-wraps), and a paragraph of prose would move every box
+     below it and swamp the SSIM with a difference that has nothing to do
+     with masking. The explanation lives in mask_image_alpha.css. -->
+<html>
+  <head><title>mask_image_alpha</title></head>
+  <body>
+    <p>Alpha-masked, then unmasked.</p>
+    <div class="row">
+      <img class="masked" src="assets/photo.jpg">
+      <img src="assets/photo.jpg">
+    </div>
+    <p>Alpha-masked panel.</p>
+    <div class="panel masked"></div>
+  </body>
+</html>

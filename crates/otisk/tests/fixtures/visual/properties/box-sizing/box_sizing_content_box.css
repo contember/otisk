@@ -1,0 +1,15 @@
+/* box_sizing_content_box: the initial `box-sizing: content-box` (set
+   explicitly here) makes `width` the CONTENT-box width — padding +
+   border are ADDED outside it (CSS Box Sizing 3 §4.1). The same 200pt
+   width + 10pt padding + 4pt border yields a 228pt border box, so the
+   box visibly overshoots the 200pt `.ruler` by 28pt. Paired with
+   box_sizing_border_box to pin the content-vs-border contrast. */
+body { font-size: 12pt; }
+.ruler { width: 200pt; height: 6pt; background-color: #c0c0c0; margin-bottom: 6pt; }
+.box {
+  box-sizing: content-box;
+  width: 200pt;
+  padding: 10pt;
+  border: 4pt solid #c04040;
+  background-color: #ffe0e0;
+}

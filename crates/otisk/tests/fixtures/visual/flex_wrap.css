@@ -1,0 +1,27 @@
+/* Issue 361 visual regression: the first flex-WRAP fixture. An 18-card
+   3xN grid (`flex-direction: row; flex-wrap: wrap`) taller than one A4
+   content page. Six rows of 110pt cards + 12pt gaps = 720pt against a
+   ~700.16pt content height, so row 6 straddles the page-1 boundary and
+   must move WHOLE to page 2 — no torn row (Issue 361 row atomicity).
+   `break-inside: avoid` on the cards matches Chrome's print idiom for
+   card grids, so the Chrome reference paginates the same way (whole
+   row pushed) and the cross-check diff stays structural-noise only. */
+
+.grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12pt;
+}
+
+.card {
+  box-sizing: border-box;
+  width: 140pt;
+  height: 110pt;
+  padding: 8pt;
+  background-color: #dce8f8;
+  border: 1pt solid rgb(58, 110, 165);
+  color: #102540;
+  font-size: 12pt;
+  break-inside: avoid;
+}

@@ -1,0 +1,9 @@
+/* table-layout: fixed with a first-row column width — the table width is
+   definite (300pt) and column 1's 50pt width comes from the first row;
+   row 2's overlong content wraps within that 50pt column instead of
+   widening it. Pins the fixed-layout "first row + explicit width sets
+   columns, later rows are ignored" contract. */
+body { font-size: 12pt; }
+table { border-collapse: collapse; table-layout: fixed; width: 300pt; }
+td { border: 1pt solid #333; padding: 4pt; }
+td.narrow { width: 50pt; }

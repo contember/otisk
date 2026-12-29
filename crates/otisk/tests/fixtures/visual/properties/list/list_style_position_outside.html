@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: ordered marker is synthetic generated content. -->
+<html>
+  <head>
+    <title>list_style_position_outside</title>
+    <link rel="stylesheet" href="list_style_position_outside.css">
+  </head>
+  <body>
+    <ol>
+      <li>Outside marker hangs into the padding so a wrapped second line of this longer item aligns under the content, not under the marker.</li>
+      <li>Second item</li>
+    </ol>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+/* Issue 441 — a gradient layer composed with a url-image layer. The
+   first-listed layer is the 32x32 logo.png (a translucent PNG, no-repeat,
+   centred) painted ON TOP; the second-listed layer is an opaque linear
+   gradient that fills the box underneath. Because the PNG carries real
+   per-pixel alpha (image alpha IS supported, unlike gradient-stop alpha),
+   the gradient shows through the logo's transparent border while the
+   logo's opaque pixels sit over it — proving an image layer composites
+   correctly above a gradient layer in a multi-layer stack. */
+.box { width: 240pt; height: 120pt; color: #fff; font: 14pt sans-serif;
+  background-image:
+    url("assets/logo.png"),
+    linear-gradient(to bottom right, #e23b3b, #2e5bd8);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, center;
+  background-size: auto, cover; }

@@ -1,0 +1,30 @@
+/* border_radius_elliptical: Issue 398 — elliptical `<rx> / <ry>`
+   border-radius. The `.ellipse-corner` box is a 240pt × 120pt box with
+   `border-radius: 40pt / 20pt`: each corner curves over 40pt on the
+   x-axis and only 20pt on the y-axis (wider than tall). The
+   `.ellipse-percent` box combines Issue 398 with Issue 394's per-axis
+   percent carriers (`border-radius: 50% / 25%`): the 50% resolves
+   against the 240pt width (120pt rx) and the 25% against the 120pt
+   height (30pt ry). Both exercise the per-axis quarter-circle Bézier
+   (kx = k·rx, ky = k·ry) in crates/otisk-pdf/src/pdf/content.rs. */
+body { margin: 0; }
+.ellipse-corner {
+  width: 240pt;
+  height: 120pt;
+  margin: 24pt;
+  background-color: rgb(204, 0, 0);
+  border-width: 3pt;
+  border-style: solid;
+  border-color: rgb(102, 0, 0);
+  border-radius: 40pt / 20pt;
+}
+.ellipse-percent {
+  width: 240pt;
+  height: 120pt;
+  margin: 24pt;
+  background-color: rgb(0, 102, 204);
+  border-width: 3pt;
+  border-style: solid;
+  border-color: rgb(0, 51, 102);
+  border-radius: 50% / 25%;
+}

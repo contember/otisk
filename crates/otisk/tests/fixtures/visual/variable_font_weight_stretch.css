@@ -1,0 +1,38 @@
+/* Issue 155 — variable-font (`wght`, `wdth`) corner-case axis tuples.
+ *
+ * Four paragraphs render the SAME glyph string through four distinct
+ * (wght, wdth) instances of the bundled "Noto Sans Variable" face:
+ *
+ * 1. `.regular`        — defaults (wght=400, wdth=100).
+ * 2. `.heavy-narrow`   — wght=900 / wdth=62.5 (max weight × min width).
+ * 3. `.numeric-weight` — wght=437 (corner-case continuous numeric).
+ * 4. `.fvs-explicit`   — `font-variation-settings` overrides everything
+ *                        (wght=650, wdth=87.5; the implied wght=400 /
+ *                        wdth=100 is rewritten by FVS per §6.5).
+ *
+ * Each instance routes through its own (face, axes) intern slot →
+ * its own subset → its own PDF font dict. The pixel diff vs Chrome
+ * proves the cascade + shape + subset_with_variations pipeline
+ * matches the browser at the axis corners that downstream PDF
+ * readers care about most (extreme width, extreme weight, custom
+ * numeric weight, FVS supremacy).
+ */
+@page { size: A4; margin: 2cm; }
+body { font-family: "Noto Sans Variable"; font-size: 14pt; line-height: 1.4; }
+p { margin-top: 0.6em; margin-bottom: 0.6em; }
+
+.regular {
+  /* Defaults — no Issue 155 surface declared. */
+}
+.heavy-narrow {
+  font-weight: 900;
+  font-stretch: 62.5%;
+}
+.numeric-weight {
+  font-weight: 437;
+}
+.fvs-explicit {
+  font-weight: 100;       /* overridden by FVS */
+  font-stretch: 100%;     /* overridden by FVS */
+  font-variation-settings: "wght" 650, "wdth" 87.5;
+}

@@ -1,0 +1,12 @@
+/* opacity on a GROUP with two overlapping OPAQUE children (CSS Color 4 —
+ * opacity < 1 establishes an isolated group that is composited as a
+ * single unit). The two solid child boxes overlap; because the group is
+ * flattened FIRST and the 0.5 alpha applied to the result, the overlap
+ * region shows child B fully opaque over child A (the later child wins
+ * inside the group) and only THEN is the whole flattened group drawn at
+ * 0.5 over the gold backdrop — the overlap is NOT double-darkened. Pins
+ * the transparency-group isolation, distinct from per-element alpha. */
+.backdrop { background-color: gold; width: 240pt; height: 150pt; }
+.group { opacity: 0.5; position: relative; }
+.a { position: absolute; left: 20pt; top: 20pt; width: 120pt; height: 100pt; background-color: #0040c0; }
+.b { position: absolute; left: 90pt; top: 50pt; width: 120pt; height: 80pt; background-color: #c00000; }

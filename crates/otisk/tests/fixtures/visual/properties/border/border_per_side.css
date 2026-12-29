@@ -1,0 +1,12 @@
+/* border_per_side: independent width and color per side via the
+   long-hand properties. Asymmetric widths + colors catch side-swap
+   bugs (top↔bottom, left↔right) that a uniform shorthand hides. */
+body { font-size: 12pt; }
+.box {
+  border-top:    2pt solid #c04040;
+  border-right:  4pt solid #40c040;
+  border-bottom: 6pt solid #4040c0;
+  border-left:   8pt solid #c0a040;
+  padding: 8pt;
+  background-color: #fafafa;
+}

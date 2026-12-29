@@ -1,0 +1,14 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+/* The photo is larger than its frame and pulled up and left, so the
+   frame's `overflow: hidden` crops it on all four sides. */
+.frame {
+  position: absolute; left: 100pt; top: 80pt; width: 180pt; height: 120pt;
+  overflow: hidden;
+  background-color: #00a000;
+  transform: rotate(-15deg);
+}
+.frame img {
+  display: block; width: 300pt; height: 200pt;
+  margin-left: -60pt; margin-top: -40pt;
+}

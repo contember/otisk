@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+  <head><title>exif_orientation</title></head>
+  <body>
+    <h1>EXIF orientation (Issue 367)</h1>
+    <p>The source JPEG is stored landscape (100&times;60) with an EXIF
+      Orientation tag of 6 (90&deg; CW correction). The intended upright
+      scene is portrait: red top, blue bottom, white marker near the
+      top-left.</p>
+    <p>Default (<code>from-image</code>) &mdash; renders upright, the box
+      sized from the swapped intrinsic dimensions:</p>
+    <img class="def" src="assets/exif_orientation6.jpg">
+    <p>Opt-out (<code>image-orientation: none</code>) &mdash; the same
+      JPEG renders sideways (stored landscape orientation):</p>
+    <img class="none" src="assets/exif_orientation6.jpg">
+  </body>
+</html>

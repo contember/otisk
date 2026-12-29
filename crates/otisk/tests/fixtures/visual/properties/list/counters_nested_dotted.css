@@ -1,0 +1,8 @@
+/* counters_nested_dotted: the nested `counters(item, '.')` form joins
+   every active scope level with '.', giving 1, 1.1, 1.2, 2, 2.1. The
+   UA `ol` decimal marker is suppressed so only the ::before numbering
+   shows. Pins the multi-level counters() collection + join. */
+body { font-size: 13pt; }
+ol { counter-reset: item; list-style-type: none; margin: 0 0 0 20pt; padding: 0; }
+li { counter-increment: item; margin: 0 0 3pt 0; }
+li::before { content: counters(item, ".") " "; color: rgb(0, 102, 204); }

@@ -1,0 +1,7 @@
+/* Issue 440 — radial-gradient with an off-centre `at <position>`. A
+   circle centred at the top-left corner (`at 25% 25%`) sized to reach
+   the farthest corner, so the ramp is asymmetric across the box. Tests
+   centre resolution against the painting area. */
+.box { width: 220pt; height: 180pt;
+  background-image: radial-gradient(circle at 25% 25%, #ffffff, #2e5bd8);
+  color: #08311c; font: 14pt sans-serif; }

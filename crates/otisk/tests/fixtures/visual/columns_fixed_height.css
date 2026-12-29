@@ -1,0 +1,40 @@
+/* Issue 383 — multi-column container with an authored (definite)
+ * `height`.
+ *
+ * The `.cols` box declares `column-count: 3` and a fixed `height:
+ * 110pt`. The border paints at that authored height, and the column
+ * text balances WITHIN it (`column-fill: balance` is the initial
+ * value, so it is honoured implicitly here). The `.after` paragraph
+ * follows the container and must sit below its authored bottom — pre-
+ * 383 the balanced column text ran ~2.25× past the box and painted on
+ * top of this paragraph.
+ *
+ * Margins are the engine default (25 mm uniform); page size is the
+ * default A4 portrait.
+ */
+
+h1 {
+  font-size: 20pt;
+  color: #1144aa;
+  margin: 0 0 8pt 0;
+}
+
+.cols {
+  column-count: 3;
+  column-gap: 16pt;
+  height: 110pt;
+  border: 1.5pt solid #1144aa;
+  padding: 4pt;
+  background-color: #eef3fb;
+}
+
+.cols p {
+  font-size: 9pt;
+  margin: 0 0 4pt 0;
+}
+
+.after {
+  font-size: 11pt;
+  color: #333333;
+  margin-top: 10pt;
+}

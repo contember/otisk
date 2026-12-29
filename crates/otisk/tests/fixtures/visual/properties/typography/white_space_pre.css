@@ -1,0 +1,5 @@
+/* white_space_pre: `white-space: pre` preserves both runs of spaces
+   and authored newlines, and suppresses wrapping. Pins the
+   preserved-whitespace + hard-newline path. */
+body { font-size: 12pt; }
+.ws { white-space: pre; }

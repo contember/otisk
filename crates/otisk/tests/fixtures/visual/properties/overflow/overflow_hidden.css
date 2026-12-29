@@ -1,0 +1,13 @@
+/* overflow_hidden: `overflow: hidden` clips descendant content to the
+   box's padding edge (CSS Overflow 3 §3). The child is taller than the
+   80pt clip box, so the lines below the 80pt edge are clipped away —
+   the rendered box shows only the first few lines, cut at the border. */
+body { font-size: 12pt; }
+.clip {
+  overflow: hidden;
+  height: 80pt;
+  width: 260pt;
+  border: 1pt solid #c04040;
+  background-color: #fff0f0;
+}
+.tall { background-color: #ffd0d0; }

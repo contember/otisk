@@ -1,0 +1,21 @@
+/* ENGINE-REFERENCE: content: '' generates NO painted box.
+ *
+ * Per CSS Generated Content 3 an EMPTY-string `content: ""` should still
+ * materialise a generated box that can carry a size + background (here a
+ * solid green square before the label). The engine instead produces NO
+ * painted box for empty-string content — the box's background never
+ * reaches the page (verified: 0 rect fills in the content stream, for
+ * BOTH display:inline-block and display:block forms). So only the label
+ * text renders; the green marker is absent. This golden pins that current
+ * behaviour; no Chrome twin (Chrome paints the empty-content box). See
+ * Discoveries. (The existing generated_content fixture covers NON-empty
+ * content strings, which DO render.) */
+.dot::before {
+  content: "";
+  display: inline-block;
+  width: 12pt;
+  height: 12pt;
+  background-color: #2f8f4f;
+  margin-right: 6pt;
+}
+.label { font-size: 14pt; }

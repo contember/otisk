@@ -1,0 +1,6 @@
+/* Placeholder stylesheet for the example template. Real examples
+ * replace this file with the styles their document needs. */
+
+body { font-family: sans-serif; font-size: 12pt; }
+h1   { font-size: 24pt; color: rgb(0, 51, 102); margin: 0 0 12pt 0; }
+p    { margin: 0 0 8pt 0; }

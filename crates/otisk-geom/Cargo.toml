@@ -1,0 +1,12 @@
+[package]
+name = "otisk-geom"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Page-geometry value types for the otisk workspace: Orientation, PageSize, Margins, MarksSpec, Bleed, Insets. A dependency-free leaf crate, shared by the CSS @page parser (otisk-style), the render options (otisk-options) and the page-assembly / PDF layers (otisk-page, otisk-pdf)."
+
+[lints]
+workspace = true

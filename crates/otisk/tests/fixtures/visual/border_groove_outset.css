@@ -1,0 +1,25 @@
+/* border_groove_outset: Issue 397 — directional 3D shading for the
+   `outset` / `groove` border styles (CSS 2.1 §8.5.3). A thick 6pt border
+   on a mid grey (#888) so the per-edge darken/lighten bevel is clearly
+   visible: `outset` lightens top/left + darkens bottom/right (raised);
+   `groove` is the inverse (top/left dark, bottom/right lit — carved into
+   the canvas). Sibling of border_ridge_inset (Issue 396, shared hook). */
+body { font-size: 12pt; }
+h1 { margin-top: 0; margin-bottom: 12pt; }
+.outset {
+  width: 220pt;
+  height: 36pt;
+  padding: 6pt;
+  margin-bottom: 16pt;
+  border-width: 6pt;
+  border-style: outset;
+  border-color: #888888;
+}
+.groove {
+  width: 220pt;
+  height: 36pt;
+  padding: 6pt;
+  border-width: 6pt;
+  border-style: groove;
+  border-color: #888888;
+}

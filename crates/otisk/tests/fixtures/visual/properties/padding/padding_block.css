@@ -1,0 +1,9 @@
+/* padding_block: single-value `padding` on a block element. Locks
+   the base padding path (border-box expansion, background paint
+   extent) before per-side / per-context variants. */
+body { font-size: 12pt; }
+.box {
+  padding: 12pt;
+  background-color: #e0e0ff;
+  border: 1pt solid #4040c0;
+}

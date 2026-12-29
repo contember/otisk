@@ -1,0 +1,22 @@
+/* ENGINE-REFERENCE: clip-path: inset() emits an EMPTY clip → no-op.
+ *
+ * The engine DOES compute the inset rect and emit a clip envelope
+ * (crates/otisk-page/src/assemble.rs:4824 build_clip_path_pending_shape),
+ * but the emitted operator sequence is `q <inset-rect> re W n Q` with NO
+ * drawing ops between `W n` and `Q` — the box's own background + glyphs
+ * are painted BEFORE the clip envelope opens, so the clip wraps nothing
+ * and the box renders UNCLIPPED as a full rectangle (verified in the
+ * content stream). The inset geometry is correct (160x80 from a 220x120
+ * box with inset(20pt 30pt)); only the envelope placement is wrong. This
+ * golden pins the unclipped render; no Chrome twin (Chrome clips). See
+ * Discoveries — the ClipBegin snapshot is inserted after the box paints. */
+.box {
+  width: 220pt;
+  height: 120pt;
+  background-color: #5bbf8a;
+  color: #06311f;
+  font-size: 16pt;
+  text-align: center;
+  line-height: 120pt;
+  clip-path: inset(20pt 30pt 20pt 30pt);
+}

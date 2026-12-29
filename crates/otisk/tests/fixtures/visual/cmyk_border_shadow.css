@@ -1,0 +1,31 @@
+/* cmyk_border_shadow — Issue 98 (closes DEVIATIONS 73.C + 73.D + 73.E).
+ *
+ * Exercises the typed-`Color` end-to-end paths for `border-color`
+ * (stroke operator) and `box-shadow` (sharp-path fill operator):
+ *
+ *   * `border-color: cmyk(...)` — Managed CMYK on the longhand. Under
+ *     `OutputIntent::Fogra39` the four components must land in the
+ *     content stream as a literal `c m y k K` operator (uppercase
+ *     for stroke) with no sRGB round-trip.
+ *   * `border-color: device-cmyk(...)` — Device CMYK. Four components
+ *     pass through verbatim regardless of which CMYK profile is
+ *     registered.
+ *   * `border-color: rgb(...)` — Plain sRGB. Under a CMYK intent the
+ *     engine still ICC-converts to CMYK at emit time (pre-Issue-98
+ *     behaviour preserved).
+ *   * `box-shadow: ... cmyk(...)` — Managed CMYK on a sharp shadow.
+ *     The sharp-path emit goes through `set_fill_for_intent_color`
+ *     so the four components land in the fill operator (lowercase
+ *     `k`) under FOGRA39.
+ *
+ * The matching integration assertion in `tests/cmyk_border_shadow.rs`
+ * byte-greps the rendered PDF for the literal CMYK operands.
+ */
+
+body { font-size: 12pt; }
+div { width: 60pt; height: 12pt; margin-bottom: 6pt; color: black; }
+
+.managed { border: 2pt solid cmyk(0.5, 0.5, 0.5, 1.0); }
+.device  { border: 2pt solid device-cmyk(0.6, 0.3, 0.2, 0.0); }
+.srgb    { border: 2pt solid rgb(0, 255, 0); }
+.shadow  { box-shadow: 0 4pt 0 cmyk(0.0, 0.0, 0.0, 0.5); background-color: white; }

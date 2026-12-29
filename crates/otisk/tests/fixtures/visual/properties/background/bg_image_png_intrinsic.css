@@ -1,0 +1,5 @@
+/* background-image url(*.png) × block — `background-size: auto` paints
+   the 32×32 logo at its intrinsic pixel size (1px = 1pt @ 72 DPI), once,
+   centred. Pins the no-scale Image XObject placement path. */
+.box { width: 200pt; height: 80pt; background-color: #f4f4f4; color: #888; font: 12pt sans-serif;
+  background-image: url("assets/logo.png"); background-repeat: no-repeat; background-size: auto; background-position: center; }

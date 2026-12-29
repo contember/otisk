@@ -1,0 +1,15 @@
+/* border_per_side_style: a different border-STYLE per side (solid top,
+   dashed right, dotted bottom, double left) at a uniform 6pt width.
+   Catches a style side-swap the uniform-style fixtures can't, and
+   exercises each style's stroke path on a single box. */
+body { font-size: 12pt; }
+.box {
+  border-width: 6pt;
+  border-color: #335;
+  border-top-style:    solid;
+  border-right-style:  dashed;
+  border-bottom-style: dotted;
+  border-left-style:   double;
+  padding: 8pt;
+  background-color: #fafafa;
+}

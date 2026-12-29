@@ -1,0 +1,14 @@
+/* Flex items whose children are blocks keep the size the flex algorithm
+ * gives them. Row: a 150pt row stretches both cards to 150pt. Column: the
+ * `flex: 1` item grows to fill the 120pt column above the foot. Margins
+ * inside the cards still collapse as usual. */
+body { font-size: 11pt; }
+.row { display: flex; gap: 10pt; margin-bottom: 12pt; background-color: #eef2f7; }
+.fixed { height: 150pt; }
+.card { flex: 1; background-color: #b6d0ef; border: 1pt solid #102540; padding: 0 8pt; }
+.card h2 { font-size: 14pt; margin: 8pt 0 4pt; }
+.card p { margin: 6pt 0 10pt; }
+.col { display: flex; flex-direction: column; height: 120pt; background-color: #eef2f7; }
+.grow { flex: 1; background-color: #f2c6b6; }
+.grow p { margin: 6pt 8pt 14pt; }
+.foot { background-color: #102540; color: #fff; padding: 4pt 8pt; }

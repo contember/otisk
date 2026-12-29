@@ -1,0 +1,29 @@
+/* table_fixed_layout: Issue 374 — `table-layout: fixed` column widths
+   come from the first row / `<col>` only (rows beyond the first never
+   widen a column), and the table's own `box-sizing` + border / padding
+   are honored (border-box subtracts them from the column budget; the
+   grid is inset so the table border no longer overpaints edge cells). */
+body { font-size: 12pt; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+
+/* A — fixed 360pt, 3 cols, first declared 60pt, two auto → 150/150. */
+table.fx {
+  table-layout: fixed;
+  width: 360pt;
+  border-spacing: 0;
+  margin-bottom: 16pt;
+}
+table.fx td { border: 1pt solid #888; padding: 2pt; overflow: hidden; }
+table.fx td.w60 { width: 60pt; }
+
+/* B — 10pt table border, box-sizing: border-box → 360pt IS the border
+   box; columns fill the 340pt content box (170/170). The grid sits
+   inset by the 10pt border so the cells do not paint under it. */
+table.bb {
+  table-layout: fixed;
+  width: 360pt;
+  border: 10pt solid #335;
+  border-spacing: 0;
+  box-sizing: border-box;
+}
+table.bb td { border: 1pt solid #888; padding: 4pt; }

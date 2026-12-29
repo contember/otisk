@@ -1,0 +1,7 @@
+/* flex-basis sets each item's main-axis base size directly (no grow/shrink).
+ * The three items take 60 / 120 / 90 pt widths from their basis values. */
+.row { display: flex; gap: 10pt; background-color: #eef2f7; padding: 10pt; }
+.cell { flex-grow: 0; flex-shrink: 0; height: 50pt; background-color: #b6d0ef; color: #102540; font-size: 16pt; }
+.a { flex-basis: 60pt; }
+.b { flex-basis: 120pt; }
+.c { flex-basis: 90pt; }

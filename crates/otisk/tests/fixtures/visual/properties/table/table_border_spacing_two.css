@@ -1,0 +1,7 @@
+/* border-spacing: <h> <v> — the 2-value form sets a wide 24pt
+   horizontal gap and a narrow 4pt vertical gap independently, so the
+   cell grid is visibly stretched sideways but tight vertically. Pins
+   the per-axis spacing split. */
+body { font-size: 12pt; }
+table { border-collapse: separate; border-spacing: 24pt 4pt; }
+td { border: 1pt solid #333; padding: 4pt; background: #eef; }

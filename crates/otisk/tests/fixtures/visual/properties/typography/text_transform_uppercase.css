@@ -1,0 +1,5 @@
+/* text_transform_uppercase: `text-transform: uppercase` maps every
+   letter to its uppercase form at render time. Pins the casing
+   transform on the inline run. */
+body { font-size: 14pt; }
+p { text-transform: uppercase; }

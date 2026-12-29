@@ -1,0 +1,32 @@
+/* mix_blend_mode — Issue 80.
+ *
+ * Demonstrates `mix-blend-mode: multiply` overlaying a coloured panel
+ * (`background-color: red`) on top of a yellow backdrop. The PDF emit
+ * pass lowers the overlay div into an isolated transparency group
+ * (form XObject with `/Group /S /Transparency /CS /DeviceRGB /I true
+ * /K false`) invoked from the page's content stream via
+ * `q /BM_Multiply gs /BG0 Do Q`. PDF readers composite the group
+ * pixels with the `Multiply` blend mode against the yellow backdrop;
+ * the resulting visible colour is the canonical multiply result of
+ * red × yellow = red (component-wise: `(1,0,0) × (1,1,0) = (1,0,0)`).
+ *
+ * The golden pins the rendered pHash so any regression in the
+ * transparency-group emit pipeline trips the visual-regression gate.
+ */
+
+body { font-size: 12pt; }
+h1   { font-size: 18pt; margin-bottom: 8pt; }
+
+.backdrop {
+  width:  200pt;
+  height: 80pt;
+  background-color: yellow;
+}
+
+.overlay {
+  width:  120pt;
+  height: 40pt;
+  background-color: red;
+  color: white;
+  mix-blend-mode: multiply;
+}

@@ -1,0 +1,5 @@
+/* flex-shrink: three 120pt items (360pt of basis) in a 240pt row with
+ * flex-shrink:1 (initial). They shrink proportionally to fit on one line
+ * instead of overflowing. */
+.row { display: flex; width: 240pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 120pt; flex-shrink: 1; height: 50pt; background-color: #b6d0ef; color: #102540; font-size: 16pt; }

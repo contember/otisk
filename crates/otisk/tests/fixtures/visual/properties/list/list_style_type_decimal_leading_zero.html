@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- reference-renderer: none -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- DISCOVERY (161-E): the engine parses `decimal-leading-zero` but
+     renders it as plain `decimal` (block.rs list_marker_text MVP
+     fallback). This golden therefore pins the *engine* output (1. 2.
+     3.), which intentionally DIVERGES from Chrome's `01. 02. 03.`; no
+     Chrome ref is committed. Engine-golden-only by design. -->
+<html>
+  <head>
+    <title>list_style_type_decimal_leading_zero</title>
+    <link rel="stylesheet" href="list_style_type_decimal_leading_zero.css">
+  </head>
+  <body>
+    <ol>
+      <li>Leading-zero item one</li>
+      <li>Leading-zero item two</li>
+      <li>Leading-zero item three</li>
+    </ol>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+/* max_width_clamp: `max-width` is a ceiling applied after `width`
+   (CSS 2.1 §10.4). A specified `width: 400pt` exceeds `max-width:
+   200pt`, so the used width is clamped DOWN to 200pt and the text
+   wraps. Locks the max-over-width precedence (and that wrapping
+   follows the clamped measure). */
+body { font-size: 12pt; }
+.box {
+  width: 400pt;
+  max-width: 200pt;
+  background-color: #ffe0e0;
+  border: 1pt solid #c04040;
+}

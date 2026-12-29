@@ -1,0 +1,6 @@
+/* background-clip × block — `content-box` clips the background fill to
+   the content edge (inside the padding), so the green fill is inset by
+   the 18pt padding and a transparent gutter shows the page white
+   between the dashed border and the fill (CSS Backgrounds 4 §3.4). */
+.box { width: 220pt; height: 60pt; padding: 18pt; border: 4pt dashed #333; box-sizing: border-box;
+  background-color: #2e8b57; background-clip: content-box; color: #fff; font: 13pt sans-serif; }

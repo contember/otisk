@@ -1,0 +1,19 @@
+/* transform: translateX(-50%) absolute-centering idiom (Issue 431).
+ * The classic "left:50% + translateX(-50%)" centring: the box's left
+ * edge is placed at the rail's horizontal midpoint, then pulled back by
+ * half its OWN width (the % resolves against the transformed box, not the
+ * container), landing it dead-centre. Pre-431 the %-translate basis was
+ * wrong and the box drifted. */
+.rail { position: relative; width: 360pt; height: 60pt; background-color: #eef; }
+.centered {
+  position: absolute;
+  left: 50%;
+  top: 8pt;
+  transform: translateX(-50%);
+  width: 140pt;
+  height: 40pt;
+  background-color: #e0944a;
+  color: #3a1f06;
+  font-size: 14pt;
+  text-align: center;
+}

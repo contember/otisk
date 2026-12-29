@@ -1,0 +1,6 @@
+/* counter_style_lower_roman_arg: the `counter(name, lower-roman)` style
+   argument formats the value as i, ii, iii, iv. Pins the LowerRoman
+   dispatch in format_counter() via the counter() style arg. */
+body { font-size: 14pt; counter-reset: folio; }
+.item { counter-increment: folio; margin: 0 0 4pt 0; }
+.item::before { content: counter(folio, lower-roman) ". "; color: rgb(0, 102, 204); }

@@ -1,0 +1,6 @@
+/* @page size: A4 landscape (841.89 x 595.28 pt). Engine-reference only
+   — the Chrome-ref harness pins A4 portrait. */
+@page { size: A4 landscape; margin: 20mm; }
+body { font-size: 12pt; }
+h1 { font-size: 22pt; color: #002b5c; margin: 0 0 8pt 0; }
+p { margin: 0; }

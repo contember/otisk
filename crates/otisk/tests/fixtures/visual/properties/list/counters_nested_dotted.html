@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: nested counter values live in ::before content. -->
+<html>
+  <head>
+    <title>counters_nested_dotted</title>
+    <link rel="stylesheet" href="counters_nested_dotted.css">
+  </head>
+  <body>
+    <ol>
+      <li>Top
+        <ol>
+          <li>Sub A</li>
+          <li>Sub B</li>
+        </ol>
+      </li>
+      <li>Top two
+        <ol>
+          <li>Sub C</li>
+        </ol>
+      </li>
+    </ol>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+/* orphans / widows within a column — orphans:3 + widows:3 on a paragraph
+ * that straddles the track boundary; the breaker keeps >= 3 lines on each
+ * side of the column break. */
+.cols { column-count: 2; column-gap: 16pt; }
+p { font-size: 10pt; margin: 0 0 5pt 0; }
+.ctrl { orphans: 3; widows: 3; }

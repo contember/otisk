@@ -1,0 +1,5 @@
+/* align-items: stretch — items without an explicit cross-size grow to
+ * fill the 100pt row height. All three painted boxes reach top and
+ * bottom of the row. */
+.row { display: flex; align-items: stretch; gap: 12pt; height: 100pt; background-color: #eef2f7; padding: 10pt; }
+.cell { width: 70pt; background-color: #b6d0ef; color: #102540; font-size: 16pt; }

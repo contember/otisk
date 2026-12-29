@@ -1,0 +1,11 @@
+/* height_fixed: an explicit `height` on a block makes the box taller
+   than its single text line (CSS 2.1 §10.5). The background fills the
+   full 120pt regardless of content, so the gap below the text is the
+   reserved height. */
+body { font-size: 12pt; }
+.box {
+  height: 120pt;
+  width: 300pt;
+  background-color: #e0e0ff;
+  border: 1pt solid #4040c0;
+}

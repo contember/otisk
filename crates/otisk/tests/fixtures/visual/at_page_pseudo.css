@@ -1,0 +1,55 @@
+/* Issue 50 — `@page :first` pseudo-class override fixture.
+ *
+ * The bare `@page` rule pins a 25 mm uniform margin (matches the
+ * engine default); `@page :first` overrides page 1 with a 50 mm
+ * uniform margin so page 1 visibly insets relative to pages 2–3.
+ *
+ * The fixture pins the per-page cascade end-to-end:
+ *
+ *   - the parser stores both rules with typed `PageSelector`
+ *     variants;
+ *   - the pipeline resolves the bare rule into the layout strip
+ *     geometry;
+ *   - `apply_per_page_geometry` walks each page and applies the
+ *     per-page delta-shift so fragments on page 1 sit inside the
+ *     50 mm content area;
+ *   - pages 2 and 3 keep the bare-page geometry verbatim — fragment
+ *     positions there are byte-identical to a control render with
+ *     no `:first` rule at all.
+ */
+
+@page {
+  size: A4;
+  margin: 25mm;
+}
+
+@page :first {
+  margin: 50mm;
+}
+
+h1 {
+  font-size: 22pt;
+  color: #003366;
+  margin-bottom: 8pt;
+}
+
+h2 {
+  font-size: 16pt;
+  color: #003366;
+  margin-bottom: 6pt;
+}
+
+p {
+  font-size: 12pt;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+code {
+  font-family: monospace;
+}
+
+section.forced-break-1,
+section.forced-break-2 {
+  break-before: page;
+}

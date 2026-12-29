@@ -1,0 +1,140 @@
+/* Letterhead — Phase B example #4.
+ *
+ * Print-grade A4 letterhead with bleed + crop marks. Exercises:
+ *   - @page { bleed: 3mm; marks: crop cross; }     (Issues 55 / 81)
+ *   - Header band that bleeds into the trim edge.
+ *   - Footer rule inside the trimmed area.
+ *   - Flex layout for the three-column footer.
+ *   - The full print-production envelope: trim + bleed + crop ticks.
+ *
+ * Cross-ref: docs/tutorial.md §5 (CMYK + output intent — letterhead
+ * uses sRGB for the screen-facing copy; swap in
+ * ColorProfile::Fogra39 in the runner for a press-bound version).
+ *
+ * The 3 mm symmetric bleed widens the MediaBox by 6 mm in each
+ * direction relative to the TrimBox; the body content stays inside
+ * the trim. The header-band background extends to -3mm on the top /
+ * left / right so it survives the trim guillotine.
+ */
+
+@page {
+  size: A4;
+  margin: 32mm 18mm 28mm 18mm;
+  bleed: 3mm;
+  marks: crop cross;
+}
+
+body {
+  font-family: serif;
+  font-size: 11pt;
+  line-height: 1.5;
+  color: #111;
+  margin: 0;
+}
+
+/* ---- Header band (bleeds to the page edge) ---- */
+
+.letterhead-header {
+  /* Position the header strip into the top-margin band; the
+   * negative top margin pushes the strip into the bleed area so the
+   * coloured background extends past the trim line. */
+  position: running(header);
+  margin: -18mm -21mm 0 -21mm;
+  padding: 14mm 21mm 6mm 21mm;
+  background-color: rgb(0, 51, 102);
+  color: white;
+}
+
+.brand-mark {
+  font-family: sans-serif;
+  font-size: 22pt;
+  font-weight: bold;
+  letter-spacing: 2pt;
+}
+
+.brand-rule {
+  height: 0.5pt;
+  background-color: rgba(255, 255, 255, 0.5);
+  margin: 6pt 0;
+}
+
+.brand-meta {
+  font-size: 9pt;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* ---- Body ---- */
+
+.body {
+  padding-top: 4pt;
+}
+
+.recipient {
+  font-size: 11pt;
+  line-height: 1.4;
+  margin-bottom: 18pt;
+}
+
+.date-line {
+  text-align: right;
+  font-size: 10pt;
+  color: #444;
+  margin-bottom: 14pt;
+}
+
+.subject {
+  font-size: 11pt;
+  margin-bottom: 14pt;
+  padding-bottom: 4pt;
+  border-bottom: 0.5pt solid #999;
+}
+
+.body p {
+  margin: 0 0 10pt 0;
+  text-align: justify;
+}
+
+.signature {
+  margin-top: 24pt;
+}
+
+.sig-name {
+  font-weight: bold;
+  font-size: 11pt;
+}
+
+.sig-role {
+  font-size: 10pt;
+  color: #444;
+}
+
+.sig-extra {
+  font-size: 9pt;
+  color: #666;
+}
+
+/* ---- Footer band (inside the trimmed area) ---- */
+
+.letterhead-footer {
+  position: running(footer);
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18pt;
+  padding-top: 6pt;
+  border-top: 1pt solid rgb(0, 51, 102);
+  font-size: 8pt;
+  color: #555;
+}
+
+.foot-left, .foot-center, .foot-right {
+  flex: 1 1 0;
+}
+
+.foot-center {
+  text-align: center;
+}
+
+.foot-right {
+  text-align: right;
+}

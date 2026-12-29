@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<!-- visual-regression: text-extraction-oracle: skip -->
+<!-- Oracle opt-out: text-transform changes the glyphs on the page
+     (lowercase source -> uppercase render), so the rendered words no
+     longer match the HTML source words. Visual golden + Chrome cross-
+     check are the gate. -->
+<html>
+  <head>
+    <title>text_transform_uppercase</title>
+    <link rel="stylesheet" href="text_transform_uppercase.css">
+  </head>
+  <body>
+    <p>uppercase transforms every letter to its capital form.</p>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+<!-- visual-regression: text-extraction-oracle: skip — the `::first-letter` split breaks the opening word ("Once" → "O" + "nce") into two text runs, so the word-level extraction oracle would flag the first word of each paragraph. The pHash + pixel-diff golden is the meaningful signal for this fixture. -->
+<!DOCTYPE html>
+<html>
+  <head><title>first_letter_dropcap</title></head>
+  <body>
+    <h1>::first-letter drop cap (Issue 296)</h1>
+    <p class="drop">Once upon a time there was a paragraph whose opening
+       letter floated left as a multi-line drop cap, and the body text
+       wrapped neatly around its right edge until the cap's vertical
+       extent was exhausted, after which the lines resumed at the full
+       measure of the column. This is the canonical use of the
+       `::first-letter` pseudo-element.</p>
+    <p class="inline-first">Smaller first letter, no float: this paragraph
+       enlarges only its opening letter inline, leaving the rest of the
+       run at body size — a lighter typographic accent than a floated
+       drop cap.</p>
+  </body>
+</html>

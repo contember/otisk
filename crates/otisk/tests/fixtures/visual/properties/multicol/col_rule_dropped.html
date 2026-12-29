@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+  <head><title>col_rule_dropped</title><link rel="stylesheet" href="col_rule_dropped.css"></head>
+  <body>
+    <div class="cols">
+      <p>The container requests a column-rule between its two tracks. The
+      engine's CSS parser has no column-rule longhand or shorthand today,
+      so the declarations drop and no divider is painted.</p>
+      <p>Second paragraph fills the right track. The golden captures the
+      current (non-conformant) ruleless output.</p>
+      <p>Closing line.</p>
+    </div>
+  </body>
+</html>

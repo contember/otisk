@@ -1,0 +1,8 @@
+/* background shorthand × block — the full single-layer shorthand:
+   `<color> url(...) <position> / <size> <repeat>`. The shorthand
+   expands to background-color (#ddeeff), -image, -position (center),
+   -size (40pt 40pt via `/`), and -repeat (no-repeat). Pins that the
+   shorthand parser distributes every component onto the right longhand
+   (Issue 387 position/size `/` grammar inside the shorthand). */
+.box { width: 220pt; height: 100pt; color: #335; font: 12pt sans-serif;
+  background: #ddeeff url("assets/logo.png") center / 40pt 40pt no-repeat; }

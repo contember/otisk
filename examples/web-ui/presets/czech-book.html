@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head><title>Válka s mloky</title></head>
+<body>
+
+  <!-- Front matter: title page (page 1, @page :first suppresses header + folio) -->
+  <section class="title-page">
+    <div class="book-author-top">Karel Čapek</div>
+    <div class="book-title">Válka<br>s&nbsp;mloky</div>
+    <div class="book-rule"></div>
+    <div class="book-subtitle">Román</div>
+    <div class="book-imprint">František Borový &middot; Praha &middot; 1936</div>
+  </section>
+
+  <!-- Front matter: table of contents.
+       The engine auto-generates one entry per `otisk-toc` heading
+       (title pulled from the heading, folio resolved post-layout via
+       target-counter). The `<h2>` + part divider below are kept; entries
+       are appended after them. No chapter title or page number is typed
+       here — the chapter headings are the single source of truth. -->
+  <section class="toc" otisk-toc-list>
+    <h2>Obsah</h2>
+    <div class="toc-part">Kniha první &middot; Andrias Scheuchzeri</div>
+  </section>
+
+  <article class="chapter">
+    <h1 otisk-toc>Podivínství kapitána van Tocha</h1>
+    <div class="chapter-label">Kapitola první</div>
+    <div class="divider-row" role="separator"></div>
+
+    <p class="opening"><span class="lead-in">Kdybyste hledali</span> ostrůvek Tana Masa na mapě, našli byste jej právě na rovníku kousek na západ od Sumatry; ale kdybyste se zeptali na palubě lodi Kandong Bandoeng kapitána J. van Tocha, co to je tahle Tana Masa, před kterou právě zakotvil, nadával by chvíli a pak by vám řekl, že to je ta nejšpinavější díra v celých Sundských ostrovech, ještě mizernější než Tana Bala a přinejmenším tak zatracená jako Pini nebo Banjak; že jediný s odpuštěním člověk, který tam žije – nepočítáme-li ovšem tyhle všivé Bataky, je opilý obchodní agent, kříženec mezi Kubu a Portugalcem a ještě větší zloděj, pohan a prase než celý Kubu a celý běloch dohromady; a že je-li na světě něco zatraceného, pak je to zatracený život na téhle zatracené Tana Masa, pane. Načež byste se ho patrně zeptali, proč tu tedy spustil ty zatracené kotvy, jako by tu chtěl zůstat zatracené tři dny; i zafuněl by podrážděně a bručel by něco v tom smyslu, že Kandong Bandoeng by sem neplula jenom pro tu zatracenou kopru nebo palmový olej, to dá rozum, a ostatně po tom vám nic není, pane, já mám své zatracené rozkazy, pane, a vy buďte tak laskav, pane, a hleďte si svého. A nadával by tak rozsáhle a hojně, jak se sluší na staršího, ale na svůj věk stále ještě svěžího lodního kapitána.</p>
+    <p>Ale kdybyste místo všetečných otázek nechali kapitána J. van Tocha, aby si bručel a proklínal pro sebe, mohli byste se dovědět víc. Což není na něm vidět, že si potřebuje ulevit? Jen ho nechte, jeho roztrpčenost si najde cestu sama. „Tak se podívejte, pane,“ vyhrkne kapitán, „ti chlapi u nás v Amsterodamu, ti zatracení židi tam nahoře si vzpomenou, prý perly, člověče, ohlídněte se po nějakých perlách. Prý jsou teď lidi blázni po perlách a vůbec.“ Tu si kapitán rozhořčeně odplivne. „To se ví, ukládat tititi v perlách! To je z toho, že vy lidé pořád chcete nějaké války nebo co. Strach o peníze, to je to celé. A tomu se říká krize, pane.“ Kapitán J. van Toch maličko zaváhá, nemá-li se dát s vámi do řeči o národohospodářských otázkách; dnes se totiž o jiném nemluví. Jenže tady před Tana Masou je na to příliš horko a lenivo; i mávne kapitán van Toch rukou a brumlá: „Ono se řekne, perly! Pane, na Cejloně je mají vybrakované na pět let, na Formose je zakázali lovit – A tož prý, koukejte, kapitáne van Tochu, abyste našel nová loviště. Zajeďte na ty zatracené ostrůvky, třeba se na nich najdou celé lavice škeblí“ Kapitán pohrdavě zatroubí do blankytně modrého kapesníku.</p>
+    <p>„Ty krysy v Evropě si představují, že se tady dá ještě něco najít, o čem nikdo neví! Ježíšmarjá, jsou to moulové! Ještě že na mně nechtějí, abych se díval tady těm Batakům do rypáků, nesmrkají-li perly. Nová loviště! V Padangu je nový bordel, to ano, ale nová loviště? Pane, já tady ty všechny ostrovy znám jako své kalhoty… od Cejlonu až po ten zatracený Clipperton Island… Jestli si někdo myslí, že tu ještě něco najde, na čem by se dalo vydělat, tak šťastnou cestu, pane! Třicet let tady jezdím, a teď na mně ti pitomci chtějí, abych tu něco objevil!“ Kapitán van Toch se přímo dusí tímto urážejícím nárokem. „Ať sem pošlou nějakého zelenáče, ten jim toho objeví, že budou mrkat; ale žádat to na někom, kdo to tady zná jako kapitán J. van Toch… To račte uznat, pane.</p>
+    <p>V Evropě, tam by se dalo ještě ledacos objevit; ale tady – Sem přece lidé přijdou jen proto, aby čenichali, co se dá sežrat, a ani sežrat ne: co se dá kupovat a prodávat. Pane, kdyby v celých zatracených tropech bylo ještě něco, co by mělo dubbeltje ceny, tak budou u toho stát tři agenti a mávat usmrkaným kapesníkem na lodi sedmi států, aby zastavily. Tak je to, pane. Já to tu znám líp než koloniální úřad Jejího Veličenstva královny, račte prominout“ Kapitán van Toch usilovně přemáhá svůj spravedlivý hněv, což se mu po delším burácení podaří.</p>
+    <p>„Vidíte tamhle ty dva mizerné lenochy? To jsou lovci perel z Cejlonu, bůh mě netrestej, Singhalesové, jak je Hospodin stvořil; ale proč to dělal, to nevím. Tohle teď vozím s sebou, pane, a když někde najdu kousek pobřeží, na kterém není napsáno Agency nebo Baťa nebo Celní úřad, pouštím to do vody, aby to hledalo škeble. Ten menší darebák se potápí až osmdesát metrů hluboko; tuhle na Princových ostrovech vylovil z hloubky devadesáti metrů kliku od kinematografického aparátu, pane, ale perly, kdepak! Ani zdání! Ničemná chamraď, tihle Singhalesové.</p>
+    <p>Tak takovouhle zatracenou práci já mám, pane: dělat, jako bych nakupoval palmový olej, a přitom hledat nová loviště perlorodek. Snad ještě budou chtít, abych objevil nějakou panenskou pevninu, ne? To přece není práce pro poctivého obchodního kapitána, pane. J. van Toch není žádný prokletý dobrodruh, pane. Ne, pane.“ A tak dále; moře je veliké a oceán času nemá hranic; plivej do moře, člověče, a ono se nevzedme, spílej svému osudu, a nepohneš jím; a tak po mnoha přípravách a okolcích jsme konečně u toho, že kapitán holandské lodi Kandong Bandoeng J. van Toch vzdychaje a klna slézá do člunu, aby vystoupil v kampongu na Tana Masa a jednal s opilým křížencem mezi Kubu a Portugalcem o některých obchodních záležitostech.</p>
+    <p>„Sorry, Captain,“ řekl konečně kříženec mezi Kubu a Portugalcem, „ale tady, na Tana Masa, žádné mušle nerostou. Ti špinaví Batakové,“ děl s nesmírnou ošklivostí, „žerou i medúzy; jsou víc ve vodě než na zemi, ženské tu smrdí rybinou, to si nemůžete představit – co jsem to chtěl říci? Aha, vy jste se ptal na ženské.“</p>
+    <p>„A není tu někde kousek břehu,“ ptal se kapitán, „kde tihle Batakové nelezou do vody?“</p>
+    <p>Kříženec mezi Kubu a Portugalcem vrtěl hlavou. „Není, pane. Leda Devil Bay, ale to pro vás nic není.“</p>
+    <p>„Proč?“</p>
+    <p>„Protože… tam nikdo nesmí, pane. Mám vám nalít, kapitáne?“</p>
+    <p>„Thanks. Jsou tam žraloci?“</p>
+    <p>„Žraloci a vůbec,“ mumlal kříženec. „Špatné místo, pane. Batakové by neradi viděli, kdyby tam někdo lezl.“</p>
+    <p>„Proč?“</p>
+    <p>„…Jsou tam čerti, pane. Mořští čerti.“</p>
+    <p>„Co je to mořský čert? Ryba?“</p>
+    <p>„Žádná ryba,“ namítal vyhýbavě kříženec. „Prostě čert, pane. Podmořský čert. Batakové mu říkají tapa. Tapa. Oni tam prý mají své město, ti čerti. Mám vám nalít?“</p>
+    <p>„A jak vypadá… ten mořský čert?“</p>
+    <p>Kříženec mezi Kubu a Portugalcem pokrčil rameny. „Jako čert, pane. Já ho jednou viděl… totiž jenom jeho hlavu. Vracel jsem se po člunu od Cape Haarlem… a najednou to přede mnou vystrčilo z vody takovou palici.“</p>
+    <p>„No a? Čemu je to podobné?“</p>
+    <p>„Kotrbu to má… jako Batak, pane, ale docela holou.“</p>
+    <p>„Nebyl to opravdu Batak?“</p>
+    <p>„Nebyl, pane. Na tom místě žádný Batak přece nevleze do vody. A pak… ono to na mne mrkalo spodními víčky; pane.“ Kříženec se otřásl hrůzou. „Spodními víčky, která sahají přes celé oko. To je tapa.“</p>
+    <p>Kapitán J. van Toch otáčel tlustými prsty sklenici s palmovým vínem. „A nebyl jste opilý, co? Ožralý jste nebyl?“</p>
+    <p>„Byl, pane. Jinak bych tamtudy nevesloval. Batakové to nemají rádi, když někdo ty… čerty vyruší.“</p>
+    <p>Kapitán van Toch potřásl hlavou. „Člověče, žádní čerti nejsou. A kdyby byli, museli by vypadat jak Evropani. To byla snad nějaká ryba či co.“</p>
+    <p>„Ryba,“ koktal kříženec mezi Kubu a Portugalcem, „ryba nemá ruce, pane. Já nejsem žádný Batak, pane, já jsem chodil do školy v Badjoengu… možná že ještě umím desatero a jiné vědecky dokázané nauky; vzdělaný člověk přece pozná, co je čert a co je zvíře. Zeptejte se Bataků, pane.“</p>
+    <p>„To jsou černošské pověry,“ prohlásil kapitán s žoviální převahou vzdělaného muže. „Vědecky je to nesmysl. Čert přece nemůže žít ve vodě. Co by tam dělal? Nesmíš dát na tlachy domorodců, hochu. Někdo dal tomu zálivu jméno Čertův záliv, a od té doby se ho Batakové bojí. Tak je to,“ děl kapitán a uhodil tlustou dlaní do stolu. „Nic tam není, chlapče, to je přece vědecky jasné.“</p>
+    <p>„Je, pane,“ souhlasil kříženec, který chodil do školy v Badjoengu. „Ale žádný rozumný člověk nemá co hledat v Devil Bay.“</p>
+    <p>Kapitán J. van Toch zrudl. „Co?“ rozkřikl se. „Ty špinavý Kubu, ty si myslíš, že se budu bát tvých čertů? A to se podíváme,“ řekl, vstávaje v celé mohutnosti svých poctivých dvou set liber. „Já tady s tebou nebudu mařit svůj čas, když mám na starosti business. Ale to si pamatuj: v holandských koloniích žádní čerti nejsou; jsou-li nějací, tedy ve francouzských. Tam by mohli být. A teď mně zavolej starostu tady toho zatraceného kampongu.“</p>
+    <p>Řečeného hodnostáře nebylo nutno dlouho hledat; seděl na bobku vedle míšencova krámu a žvýkal cukrovou třtinu. Byl to nahý starší pán, ale daleko hubenější, než bývají starostové v Evropě. Kousek za ním, se zachováním náležité distance, seděla na bobku celá vesnice i s ženami a dětmi, zřejmě čekajíc, že bude filmována.</p>
+    <p>„Tak poslyš, hochu,“ oslovil ho kapitán van Toch malajsky (mohl jej oslovit také holandsky nebo anglicky, neboť ctihodný starý Batak neuměl slovo malajsky a celou řeč kapitánovu musel tlumočit do batačtiny kříženec mezi Kubu a Portugalcem; ale z nějakých důvodů považoval kapitán malajštinu za vhodnější). „Tak poslyš, hochu, já bych potřeboval několik velkých, silných, statečných chlapíků, aby šli se mnou na lov. Rozumíš, na lov.“</p>
+    <p>Míšenec to přeložil a starosta kýval hlavou, že jako rozumí; načež se obrátil k širšímu auditoriu a měl k němu řeč provázenou zřejmým úspěchem.</p>
+    <p>„Náčelník říká,“ tlumočil míšenec, „že celá vesnice půjde s tuanem kapitánem na lov, kam bude tuan chtít“</p>
+    <p>„Tak vidíš. Řekni jim teda, že půjdeme lovit škeble do Devil Bay.“</p>
+    <p>Následovalo asi čtvrthodinné rozčilené rokování, na kterém měla podíl celá vesnice, zejména staré ženy. Konečně se míšenec obrátil ke kapitánovi. „Říkají, pane, že do Devil Bay se nemůže jít“</p>
+    <p>Kapitán počal rudnout. „A proč ne?“</p>
+    <p>Míšenec krčil rameny. „Protože tam jsou tapa-tapa. Čerti, pane.“</p>
+    <p>Kapitán počal nabíhat do fialova. „Tak jim řekni, když nepůjdou… že jim vyrazím všechny zuby… že jim utrhám uši… že je pověsím… a že jim spálím ten zavšivený kampong, rozumíš?“</p>
+    <p>Míšenec to poctivě přeložil, načež opět následovala delší živá porada. Konečně se míšenec obrátil ke kapitánovi. „Říkají, pane, že si půjdou stěžovat do Padangu na policii, že jim tuan vyhrožoval. Na to prý jsou paragrafy. Starosta říká, že to tak nenechá.“</p>
+    <p>Kapitán J. van Toch počal modrat. „Tak mu řekni,“ zařval, „že je…“ A mluvil bez oddechu dobrých jedenáct minut.</p>
+    <p>Míšenec to přeložil, pokud mu stačila zásoba slov; a po nové, dlouhé sice, ale věcné úradě Bataků tlumočil kapitánovi: „Říkají, pane, že by tedy byli ochotni upustit od soudního stíhání, zaplatí-li tuan kapitán pokutu do rukou místních úřadů. Prý,“ zaváhal, „dvě stě rupií; ale to je trochu mnoho, pane. Nabídněte jim pět.“</p>
+    <p>Barva kapitána van Tocha se počala rozpadat v brunátné skvrny. Nejprve nabízel vyvraždění všech Bataků na světě, potom slevil na tři sta kopanců a konečně by se byl spokojil s tím, že vycpe starostu pro koloniální muzeum v Amsterodamu; naproti tomu Batakové šli ze dvou set rupií na železnou pumpu s kolem a nakonec setrvali na tom, aby kapitán dal starostovi z titulu pokuty benzínový zapalovač. („Dejte jim to, pane,“ domlouval kříženec mezi Kubu a Portugalcem, „já mám tři zapalovače na skladě, ale bez knotu.“) Takto byl obnoven mír na Tana Masa; ale kapitán J. van Toch věděl, že nyní je v sázce prestiž bílé rasy.</p>
+    <p>Odpoledne odrazil od holandské lodi Kandong Bandoeng člun, ve kterém byli přítomni zvláště: kapitán J. van Toch, Švéd Jensen, Islanďan Gudmundson, Fin Gillemainen a dva sinhálští lovci perel. Člun zamířil rovnou k zátoce Devil Bay.</p>
+    <p>Ve tři hodiny, když nastával vrchol odlivu, stál kapitán na břehu, člun křižoval asi sto metrů od pobřeží, aby dával pozor na žraloky, a oba sinhálští potápěči čekali s noži v ruce na znamení, aby skočili do vody.</p>
+    <p>„Tak, teď ty,“ kázal kapitán tomu delšímu naháči. Sinhálec skočil do vody, brodil se několik kroků a pak se propadl. Kapitán se díval na hodinky.</p>
+    <p>Za čtyři minuty a dvacet vteřin se vynořila asi šedesát metrů vlevo hnědá hlava; s podivným, zoufalým a přitom paralyzovaným chvatem se drápal Sinhálec na balvany, v jedné ruce nůž na odřezávání škeblí, v druhé ruce škebli perlorodky.</p>
+    <p>Kapitán se zamračil. „No, co je?“ řekl ostře.</p>
+    <p>Sinhálec ještě pořád klouzal po balvanech, hlasitě se zajíkaje hrůzou.</p>
+    <p>„Co se stalo?“ křičel kapitán.</p>
+    <p>„Sáhib, sáhib,“ vypravil ze sebe Sinhálec a klesl na břehu sípavě vydechuje. „Sáhib… sáhib…“</p>
+    <p>„Žraloci?“</p>
+    <p>„Djins,“ zaúpěl Sinhálec. „Čerti, pane. Tisíce, tisíce čertů!“ Zarýval si pěsti do očí. „Samí čerti, pane!“</p>
+    <p>„Ukaž tu škebli,“ kázal kapitán a otevřel ji nožem. Byla v ní malá, čistá perlička. „A víc jsi toho nenašel?“</p>
+    <p>Sinhálec vyňal ještě tři škeble z pytlíku, který měl pověšen na krku. „Jsou tam škeble, pane, ale ti čerti je hlídají… Dívali se na mne, když jsem je odřezával …“ Jeho chundelaté vlasy se naježily úděsem. „Sáhib, tady ne!“</p>
+    <p>Kapitán otevřel škeble; dvě byly prázdné a ve třetí byla perla jako hrách, kulatá jako kapka rtuti. Kapitán van Toch se díval střídavě na perlu a na Sinhálce zhrouceného na zemi.</p>
+    <p>„Ty,“ řekl váhavě, „nechtěl bys tam skočit ještě jednou?“</p>
+    <p>Sinhálec beze slova zavrtěl hlavou.</p>
+    <p>Kapitán J. van Toch pocítil na jazyku silnou chuť láteřit; ale k svému překvapení shledal, že mluví tiše a téměř měkce: „Neboj se, chlapče. A jak vypadají ti… čerti?“</p>
+    <p>„Jako malé děti,“ vydechl Sinhálec. „Mají ocas, pane, a jsou takhle vysocí,“ ukázal asi metr dvacet od země. „Stáli kolem mne a dívali se, co tam dělám… byl jich takový kruh…“ Sinhálec se roztřásl. „Sáhib, sáhib, tady ne!“</p>
+    <p>Kapitán van Toch přemýšlel. „A co, mrkají spodními víčky nebo jak?“</p>
+    <p>„Nevím, pane,“ chraptěl Sinhálec. „Je jich tam… deset tisíc!“</p>
+    <p>Kapitán se ohlédl po druhém Sinhálci; stál asi sto padesát metrů dál a lhostejně čekal s rukama založenýma na ramenou; pravda, když je člověk nahý, nemá kam jinam dát ruce než na svá vlastní ramena. Kapitán mu mlčky pokynul, a drobný Sinhálec skočil do vody. Za tři minuty a padesát vteřin se vynořil, drápaje se na balvany klouzajícíma rukama.</p>
+    <p>„Tak polez,“ křikl kapitán, ale pak se podíval pozorněji a už skákal po balvanech k těm zoufale tápajícím rukám; člověk by nevěřil, že takové těleso dovede tak skákat. V posledním okamžiku zachytil jednu ruku a supě tahal Sinhálce z vody. Potom ho položil na balvan a utíral si pot. Sinhálec ležel bez hnutí; měl jeden bérec odřený na kost, patrně o kámen, ale jinak byl celý. Kapitán mu nadzvedl víčko; bylo vidět jenom bělmo očí zvrácených v sloup. Neměl škeblí ani nože.</p>
+    <p>V tu chvíli zarejdoval člun s posádkou blíž ke břehu. „Pane,“ volal Švéd Jensen, „jsou tu žraloci. Budete lovit dál?“</p>
+    <p>„Ne,“ řekl kapitán. „Pojeďte sem sebrat ty dva.“</p>
+    <p>„Podívejte se, pane,“ upozorňoval Jensen, když se vraceli k lodi, „jak je tady najednou mělko. To jde odtud rovně až ke břehu,“ ukazoval šťouchaje veslem do vody. „Jako by tu byla pod vodou nějaká hráz.“</p>
+    <p>Teprve na lodi přišel malý Sinhálec k sobě; seděl s koleny pod bradou a třásl se na celém těle. Kapitán poslal lidi pryč a sedl si zeširoka rozkročen.</p>
+    <p>„Tak ven s tím,“ řekl. „Cos tam viděl?“</p>
+    <p>„Džiny, sáhib,“ šeptal malý Sinhálec; nyní se mu počala chvět i oční víčka a po celém těle mu vyrazily krupičky husí kůže.</p>
+    <p>Kapitán van Toch zachrchlal. „A… jak vypadají?“</p>
+    <p>„Jako… jako…“ V očích Sinhálcových se zase začal ukazovat proužek bělma. Kapitán J. van Toch mu s neočekávanou hbitostí zpolíčkoval obě tváře dlaní i hřbetem ruky, aby ho přivedl k sobě.</p>
+    <p>„Thanks, sáhib,“ vydechl malý Sinhálec a v bělmu jeho očí zase vypluly panenky.</p>
+    <p>„Už je dobře?“</p>
+    <p>„Ano, sáhib.“</p>
+    <p>„Byly tam škeble?“</p>
+    <p>„Ano, sáhib.“</p>
+    <p>Kapitán J. van Toch pokračoval v křížovém výslechu s nemalou trpělivostí a důkladností. Ano, jsou tam čerti. Kolik? Tisíce a tisíce. Jsou velcí asi jako desetileté dítě, pane, a skoro černí. Plovou ve vodě a na dně chodí po dvou. Po dvou, sáhib, jako vy nebo já, ale přitom kývají tělem, tak tak, pořád tak tak… Ano, pane, mají také ruce, jako lidé; ne, nemají žádné drápy, spíš je to jako dětské ruce. Ne, sáhib, nemají rohy ani chlupy. Ano, ocas mají, trochu jako ryba, ale bez ocasní ploutve. A velikou hlavu, kulatou jako Batakové. Ne, neříkali nic, pane, jenom to bylo, jako by mlaskali. Když Sinhálec odřezával mušle v hloubce asi šestnácti metrů, pocítil na zádech dotek jako malých studených prstů. Ohlédl se, a bylo jich kolem sta a sta. Sta a sta, pane, plovoucích i stojících na kamenech, a všichni se dívali, co tam Sinhálec dělá. Tu upustil nůž i škeble a snažil se vyplout nahoru. Přitom narazil na několik čertů, kteří pluli nad ním, a co bylo potom, to už neví, pane.</p>
+    <p>Kapitán J. van Toch se díval zamyšleně na třesoucího se malého potápěče. Ten hoch už nikdy nebude k ničemu, řekl si, pošlu ho z Padangu domů na Cejlon. Bruče a funě šel do své kabiny. Tam vysypal z papírového sáčku na stůl dvě perly. Jedna byla maličká jako zrnko písku a druhá jako hrách, lesknoucí se stříbřitě a do růžova. A kapitán holandské lodi zafrkal a vyňal ze skřínky svou irskou whisky.</p>
+    <p>K šesté hodině se dal znovu dovézt člunem do kampongu a rovnou k tomu kříženci mezi Kubu a Portugalcem. „Toddy,“ řekl, a to bylo jediné slovo, které promluvil; seděl na verandě z vlnitého plechu, držel v tlustých prstech sklenku z tlustého skla a pil a odplivoval a vejřil zpod huňatého obočí na žluté hubené slípky, které bůhvíco zobaly na špinavém a udupaném dvorku mezi palmami. Míšenec se chránil něco promluvit a jenom naléval. Pomalu se kapitánovy oči podlévaly krví a jeho prsty se začaly špatné ohýbat. Byl skoro soumrak, když vstal a povytáhl si kalhoty.</p>
+    <p>„Už jdete spát, kapitáne?“ ptal se zdvořile kříženec mezi čertem a ďáblem.</p>
+    <p>Kapitán zabodl do vzduchu prst. „A to bych se podíval,“ řekl, „že by byli na světě nějací čerti, které bych ještě neznal. Ty, kde je tady ten zatracený severozápad?“</p>
+    <p>„Tady,“ ukázal míšenec. „Kam jdete, pane?“</p>
+    <p>„Do pekla,“ zachrochtal kapitán J. van Toch. „Podívat se na Devil Bay.“</p>
+    <p>Tímto večerem se počalo podivínství kapitána J. van Tocha. Do kampongu se vrátil až s úsvitem; nepromluvil slova a dal se odvézt na loď, kde se zamkl ve své kabině až do večera. To ještě nebylo nikomu nápadné, neboť Kandong Bandoeng měla co nakládat z požehnání ostrova Tana Masa (kopra, pepř, kafr, gutaperča, palmový olej, tabák a pracovní síly); ale když dostal večer hlášení, že všechno zboží je uskladněno, zafuněl jenom a řekl: „Člun. Do kampongu.“ A vrátil se zase až s úsvitem. Švéd Jensen, který mu pomáhal na palubu, se ho jen tak ze zdvořilosti zeptal: „Tak dnes se jede dál, kapitáne?“ Kapitán se otočil, jako by ho píchl do zadnice. „Co ti je po tom?“ utrhl se. „Hleď si svých zatracených věcí!“ Po celý den ležela Kandong Bandoeng na kotvách ve vzdálenosti jednoho uzlu od pobřeží Tana Masa a nedělala nic. S večerem se vyvalil kapitán ze své kabiny a kázal: „Člun. Do kampongu.“ Malý Řek Zapatis se za ním díval jedním okem slepým a druhým šilhavým. „Mládenci,“ kokrhal, „buď tam má náš starý holku, nebo se dočista zbláznil.“ Švéd Jensen se zamračil. „Co ti je po tom?“ utrhl se na Zapatise. „Hleď si svých zatracených věcí!“ Potom s Islanďanem Gudmundsonem vzal malý člun a vesloval směrem k Devil Bay. Zůstali s člunem za balvany a čekali, co bude dál. V zátoce přecházel kapitán a zdálo se, že na někoho čeká; časem se zastavil a volal něco jako ts-ts-ts. „Koukej,“ řekl Gudmundson a ukazoval na moře, nyní oslnivě rudé a zlaté západem slunce. Jensen napočítal dvě, tři, čtyři, šest ploutví ostrých jako kosinka, které se táhly do Devil Bay. „Hergot,“ bručel Jensen, „tady je těch žraloků!“ Co chvíli se taková kosinka ponořila, nad vodou sebou švihl ocas a ve vodě to prudce zavířilo. Tu začal kapitán J. van Toch na břehu zuřivě poskakovat, chrlil ze sebe kletby a hrozil žralokům pěstí. Potom se udělal krátký tropický soumrak a nad ostrovem vyplul měsíc; Jensen zabral vesly a přiblížil se s člunem ke břehu až na jeden furlong. Kapitán nyní seděl na balvanu a dělal ts-ts-ts. Něco se kolem něho hýbalo, ale co, to se nedalo dobře rozeznat.</p>
+    <p>Vypadá to jako tuleni, myslel si Jensen, ale tuleni lezou jinak. Vynořovalo se to z vody mezi balvany a ťapalo to po břehu kolébavě jako pingvíni. Jensen tiše zavesloval a zastavil na půl furlongu od kapitána. Ano, kapitán něco povídá, ale co, tomu aby čert rozuměl; nejspíš je to malajsky nebo tamilsky. Rozkládá rukama, jako by něco házel těm tuleňům (ale nejsou to tuleni, ujišťoval se Jensen), a přitom brebentí čínsky nebo malajsky. V tu chvíli vyklouzlo Jensenovi z ruky zdvižené veslo a plesklo do vody.</p>
+    <p>Kapitán zvedl hlavu, vstal a šel asi třicet kroků k vodě; najednou to začalo blýskat a práskat; kapitán pálil z browningu směrem ke člunu. Skoro současně to v zálivu zašumělo, zavířilo, zapleskalo, jako kdyby tisíc tuleňů skákalo do vody; ale to už se Jensen a Gudmundson opřeli do vesel a hnali svůj člun za nejbližší roh, až to svištělo. Když se vrátili na loď, neřekli nikomu ani slova. Tihle Seveřani dovedou přece jen mlčet. K ránu se vrátil kapitán; byl zachmuřený a rozlícený, ale neřekl ani slovo. Jen když mu Jensen pomáhal na palubu, setkaly se dva páry modrých očí chladným a zkoumavým pohledem.</p>
+    <p>„Jensene,“ řekl kapitán.</p>
+    <p>„Ano, pane.“</p>
+    <p>„Dnes jedeme.“</p>
+    <p>„Ano, pane.“</p>
+    <p>„V Surabaji dostanete svou knížku.“</p>
+    <p>„Ano, pane.“</p>
+    <p>A dost. Toho dne Kandong Bandoeng odplula do Padangu. Z Padangu poslal kapitán J. van Toch své společnosti v Amsterodamu balíček pojištěný na tisíc dvě stě liber sterlingů. A současně telegrafickou žádost o roční dovolenou. Naléhavé zdravotní důvody a tak dále. Potom se potloukal po Padangu, až našel osobu, kterou hledal. Byl to divoch z Bornea, Dajak, kterého si občas najímali angličtí cestující jako lovce žraloků, pro tu podívanou; neboť Dajak pracoval ještě postaru, ozbrojen jenom dlouhým nožem. Byl to patrně lidožrout, ale měl svou pevnou taxu: pět liber za žraloka, krom stravy. Ostatně byl na něho hrozný pohled, neboť měl na obou rukou, na prsou i stehnech kůži sedřenou od žraločí kůže a nos i uši vyzdobené žraločími zuby. Říkalo se mu Shark.</p>
+    <p>S tímto Dajakem se kapitán J. van Toch odstěhoval na ostrov Tana Masa.</p>
+    <div class="dingbat-row" role="separator"></div>
+  </article>
+
+  <article class="chapter">
+    <h1 otisk-toc>Pan Golombek a pan Valenta</h1>
+    <div class="chapter-label">Kapitola druhá</div>
+    <div class="divider-row" role="separator"></div>
+
+    <p class="opening"><span class="lead-in">Bylo horké</span> redakční léto, kdy se nic, ale zhola nic neděje, kdy se nedělá politika a kdy není ani žádná evropská situace; a přece i v tuto dobu čtenáři novin, ležící v agónii nudy na březích vod nebo v řídkém stínu stromů, zdemoralizovaní vedrem, přírodou, venkovským klidem a vůbec zdravým a prostým životem na dovolené, čekají s denně zklamávanou nadějí, že aspoň v těch novinách bude něco nového a osvěžujícího, nějaká vražda nebo válka nebo zemětřesení, zkrátka Něco; a když to tam není, tlukou novinami a roztrpčeně prohlašují, že v těch novinách nic, ale docela Nic není a že to vůbec nestojí za čtení a že už to nebudou odebírat.</p>
+    <p>A zatím v redakci sedí pět nebo šest opuštěných lidí, neboť ostatní kolegové jsou také na dovolené, kde tlukou rozhořčeně novinami a stěžují se, že teď v těch novinách nic, ale docela Nic není. A ze sazárny vyjde pan metér a povídá vyčítavě: „Páni, páni, ještě nemáme na zítřek úvodník.“</p>
+    <p>„Tak tam třeba dejte… ten článek… o hospodářské situaci v Bulharsku,“ míní jeden z opuštěných pánů.</p>
+    <p>Pan metér těžce vzdychne: „Ale kdo to má číst, pane redaktore? Už zase v celém listě nebude Nic ke Čtení.“</p>
+    <p>Šest opuštěných pánů zvedne oči ke stropu, jako by tam bylo možno objevit Něco ke Čtení.</p>
+    <p>„Kdyby se takhle Něco stalo,“ navrhuje jeden neurčitě. „Nebo mít… nějakou… zajímavou reportáž,“ nadhazuje druhý.</p>
+    <p>„O čem?“</p>
+    <p>„To nevím.“</p>
+    <p>„Nebo vymyslet… nějaký nový vitamin,“ bručí třetí.</p>
+    <p>„Teď v létě?“ namítá čtvrtý. „Člověče, vitaminy, to jsou vzdělané věci, to se hodí spíš na podzim“</p>
+    <p>„Ježíši, to je horko,“ zívne pátý. „Mělo by to být něco z polárních končin.“</p>
+    <p>„Ale co?“</p>
+    <p>„Tak. Něco jako byl ten Eskymo Welzl. Umrzlé prsty, věčný led a takové věci.“</p>
+    <p>„To se řekne,“ povídá šestý. „Ale kde to vzít?“</p>
+    <p>V redakci se rozhostilo beznadějné ticho.</p>
+    <p>„Já byl v neděli v Jevíčku…,“ ozval se váhavě pan metér.</p>
+    <p>„No a?</p>
+    <p>„On prý tam je na dovolené nějaký kapitán Vantoch. Prý se tam narodil, v tom Jevíčku.“</p>
+    <p>„Jaký Vantoch?“</p>
+    <p>„Takový tlustý. Prý má být námořním kapitánem, ten Vantoch. říkali, že tam někde lovil perly.“</p>
+    <p>Pan Golombek se podíval na pana Valentu.</p>
+    <p>„A kde je lovil?“</p>
+    <p>„Na Sumatře… a na Celebesu… vůbec tam někde. Prý tam měl být živ třicet let.“</p>
+    <p>„Člověče, to je nápad,“ řekl pan Valenta. „To by mohla být prima reportáž. Golombku, pojedeme?“</p>
+    <p>„No, můžeme to zkusit,“ mínil pan Golombek a slezl se stolu, na němž seděl.</p>
+    <p>„Tamten pán to je,“ řekl hostinský v Jevíčku.</p>
+    <p>V zahradě u stolu seděl tlustý, široce rozkročený pán v bílé čepici, pil pivo a zamyšleně čmáral tlustým ukazovákem po stole. Oba páni k němu zamířili.</p>
+    <p>„Redaktor Valenta.“</p>
+    <p>„Redaktor Golombek.“</p>
+    <p>Tlustý pán zvedl oči. „What? Co?“</p>
+    <p>„Já jsem redaktor Valenta.“</p>
+    <p>„A já redaktor Golombek.“</p>
+    <p>Tlustý pán důstojně povstal. „Captain van Toch. Very glad. Sedněte si, chlapci.“</p>
+    <p>Oba páni ochotně přisedli a položili před sebe psací bloky.</p>
+    <p>„A co si dáte pít, hoši?“</p>
+    <p>„Malinovku,“ řekl pan Valenta.</p>
+    <p>„Malinovku?“ opakoval kapitán nedůvěřivě. „A proč? Hospodo, přineste jim pivo. – Tak co vy vlastně chcete,“ řekl a opřel se lokty o stůl.</p>
+    <p>„Je to pravda, pane Vantochu, že jste se tady narodil?“</p>
+    <p>„Ja. Narodil.“</p>
+    <p>„Prosím vás, jak jste se dostal na moře?“</p>
+    <p>„Tož, via Hamburg.“</p>
+    <p>„A jak dlouho už jste kapitánem?“</p>
+    <p>„Dvacet let, chlapče. Papíry mám tady,“ řekl důtklivě klepaje na svou náprsní kapsu. „Možu ukázat“</p>
+    <p>Pan Golombek měl chuť podívat se, jak vypadají kapitánské papíry, ale potlačil ji. „A to jste, pane kapitáne, za těch dvacet let poznal pořádný kus světa, že?“</p>
+    <p>„Ja. Tož kus. Ja.“</p>
+    <p>„A co všechno?“</p>
+    <p>„Jáva. Borneo. Philippines. Fidji Islands. Solomon Islands. Carolines. Samoa. Damned Clipperton Island. A lot of damned islands, chlapče. Proč?“</p>
+    <p>„Jen tak, že je to zajímavé. My bychom od vás rádi slyšeli víc, víte?“</p>
+    <p>„Ja. Tož jen tak, že?“ Kapitán na ně upřel své bledě modré oči. „Tak vy jste od p??lís, jako od policie, ne?“</p>
+    <p>„Nejsme, pane kapitáne. My jsme od novin.“</p>
+    <p>„A tak, od novin. Reporters, co? Tož pište: Captain J. van Toch, kapitán lodi Kandong Bandoeng -“</p>
+    <p>„Jak?</p>
+    <p>„Kandong Bandoeng, přístav Surabaja. Účel cesty: vacances – jak se to řekne?“</p>
+    <p>„Dovolená.“</p>
+    <p>„Ja, sakra, dovolená. Tož tak to dejte do těch novinek, kdo připlul. A teď už schovejte ten notes, mládenci. Your health.“</p>
+    <p>„Pane Vantochu, my jsme za vámi přišli, abyste nám vypravoval něco ze svého života.“</p>
+    <p>„A proč?“</p>
+    <p>„Napíšeme to do novin. To lidi moc zajímá, číst o dalekých ostrovech a co tam všechno viděl a zažil jejich krajan, Čech, rodák z Jevíčka“</p>
+    <p>Kapitán zakýval hlavou. „To je pravda. Chlapče, já jsem jediný Captain z celého Jevíčka. Tož to ano. Prý je odtud taky jeden kapitán od… od… od houpaček, ale já myslím,“ dodával důvěrně, „že to není pravý Captain. To se měří podle tonáže, víš?“</p>
+    <p>„A jakou tonáž měla ta vaše loď?“</p>
+    <p>„Dvanáct tisíc tons, mládenče.“</p>
+    <p>„To jste byl veliký kapitán, že?“</p>
+    <p>„Ja, veliký,“ řekl kapitán důstojně. „Hoši, máte peníze?“</p>
+    <p>Oba páni se na sebe podívali trochu nejistě. „Máme, ale málo. Potřebujete snad, kapitáne?“</p>
+    <p>„Ja. Tož to bych potřeboval.“</p>
+    <p>„Tak vidíte. Budete-li nám hodně vypravovat, my to napíšeme pro noviny, a vy za to dostanete peníze.“</p>
+    <p>„Kolik?“</p>
+    <p>„Třeba i… nějaký tisíc,“ řekl štědře pan Golombek.</p>
+    <p>„V pounds of sterling?“</p>
+    <p>„Ne, jenom v korunách.“</p>
+    <p>Kapitán van Toch zavrtěl hlavou. „Tož to ne. To já mám sám, mládenče,“ vylovil z kapsy u kalhot tlustý svazek bankovek. „See?“ Potom se opřel lokty o stůl a naklonil se k oběma pánům. „Páni, já bych měl pro vás big business. Jak se to řekne?“</p>
+    <p>„Veliký kšeft“</p>
+    <p>„Ja. Veliké kšeft. A to byste mně museli dát patnáct… tož počkejte, patnáct šestnáct millions korun. Tak co?“</p>
+    <p>Oba páni se na sebe znovu nejistě podívali. Redaktoři totiž mají své zkušenosti s nejpodivnějšími druhy bláznů, podvodníků a vynálezců.</p>
+    <p>„Počkat,“ řekl kapitán, „něco vám možu ukázat.“ Lovil tlustými prsty v kapsičce u vesty, vytáhl něco a položil to na stůl. Bylo to pět růžových perel ve velikosti třešňových pecek. „Rozumíte vy perlám?“</p>
+    <p>„Co to může stát?“ vydechl pan Valenta.</p>
+    <p>„Ja, lots of money, chlapče. Ale já to nosím jen… na ukázku, jako vzorek. Tak co, šli byste s sebou?“ ptal se podávaje přes stůl svou širokou dlaň.</p>
+    <p>Pan Golombek vzdychl. „Pane Vantochu, tolik peněz“</p>
+    <p>„Halt,“ přerušil ho kapitán. „Já vím, ty mě neznáš; ale zeptej se na Captain van Tocha v Surabaja, v Batavia, v Padang nebo kde chceš. Jdi a zeptej se, a každý ti řekne, ja, Captain van Toch, he is as good as his word.“</p>
+    <p>„Pane Vantochu, my vám věříme,“ protestoval pan Golombek, „ale“</p>
+    <p>„Počkej,“ kázal kapitán. „Já vím, ty nechceš dát svy krásny peníze jen tak; to já tě chválím, hochu. Ale ty je dáš na loď, see? Ty koupíš tu loď, ty budeš ten ship-owner a možeš jet s sebou; ja, to možeš, abys viděl, jak tě na ní hospodařím. Ale ty peníze, co tam uděláme, ty budou fifty-fifty. To je poctivé business, ne?“</p>
+    <p>„Ale pane Vantochu,“ vyhrkl konečně pan Golombek trochu stísněně, „vždyť my tolik peněz nemáme!“</p>
+    <p>„Ja, to teda je jiná,“ řekl kapitán. „Sorry. Tož já nevím, páni, proč jste za mnou přišli.“</p>
+    <p>„Abyste nám vypravoval, kapitáne. Vy přece musíte mít tolik zkušeností -“</p>
+    <p>„Ja, to mám, chlapče. Zatraceny zkušenosti já mám.“</p>
+    <p>„Prožil jste někdy ztroskotání lodi?“</p>
+    <p>„What? Jako ship-wrecking? A to ne. Co ty si myslíš! Když mně dáš dobrou loď, tak se jí nemože nic stát. Však se možeš zeptat v Amsterdam na moje references. Jdi a zeptej se.“</p>
+    <p>„A co takhle domorodci – poznal jste tam domorodce?“</p>
+    <p>Kapitán van Toch potřásl hlavou. „To není nic pro vzdělany lidi. To já nebudu povídat“</p>
+    <p>„Tak nám vypravujte něco jiného.“</p>
+    <p>„Ja, vypravovat,“ bručel kapitán nedůvěřivě. „A vy to potom prodáte nějaký Company a ta tam pošle svy lodě. Já tě řeknu, my lad, lidi jsou veliky zloději. A největší zloději jsou ty bankers v Colombo.“</p>
+    <p>„Býval jste často v Kolombu?“</p>
+    <p>„Ja, často. A v Bangkok taky, a v Manila – Mládenci,“ děl náhle, „já bych věděl o jedny lodi. Moc šikovná loď, a za ty peníze laciná. Ona leží v Rotterdam. Pojďte se na ni podívat. Tož Rotterdam, to je hned tady,“ ukazoval palcem přes rameno. „Teď jsou lodě hrozně laciny, hoši. Jako stary železo. Ona je stará jenom šest let a je na Diesel motor. Chcete se na ni podívat?“</p>
+    <p>„Nemůžeme, pane Vantochu.“</p>
+    <p>„Tož vy jste divny lidi,“ vzdychl kapitán a hlučně se vysmrkal do blankytně modrého kapesníku. „A nevíte vy tady o někom, kdo by chcel koupit nějakou loď?“</p>
+    <p>„Tady v Jevíčku?“</p>
+    <p>„Ja, tady, nebo někde kolem. Já bych chcel, aby ten veliké kšeft přišel sem, do my country.“</p>
+    <p>„To je od vás hezké, kapitáne -“</p>
+    <p>„Ja. Oni ti druzí jsou moc velky zloději. A nemají peníze. Vy jako od newspapers musíte znát ty velky lidi tady, takovy ty bankers a ship-owners, jak se řekne, loděpány, ne?“</p>
+    <p>„Loďaře. To neznáme, pane Vantochu.“</p>
+    <p>„Tož to je škoda,“ zasmušil se kapitán.</p>
+    <p>Pan Golombek si na něco vzpomněl. „Neznáte snad pana Bondyho?“</p>
+    <p>„Bondy? Bondy?“ přemítal kapitán van Toch. „Počkej, to jméno bych jako měl znát. Bondy. Ja, v London je nějaké Bond Street, a tam jsou živí tuze bohaty lidi. Nemá on nějaké kšeft na tom Bond Street, ten pan Bondy?“</p>
+    <p>„Ne, on je v Praze, ale narodil se myslím tady v Jevíčku.“</p>
+    <p>„A sakra,“ zahlaholil kapitán radostně, „to máš pravdu, chlapče. Ten, co měl na rynku střižné krám. Ja, Bondy – jak on se jmenoval? Max. Max Bondy. Tak on má teď kšeft v Praze?“</p>
+    <p>„Ne, to asi byl jeho otec. Tenhle Bondy se jmenuje G. H. Prezident G. H. Bondy, kapitáne.“</p>
+    <p>„G. H.,“ kroutil hlavou kapitán. „G. H., tady nebyl žádné G. H. Ledaže by to byl Gustl Bondy, – ale to nebyl žádné prezident. Gustl byl takové pihaté židáček. Tož to nemože být on.“</p>
+    <p>„To bude on, pane Vantochu. Vždyť to jsou leta, co jste ho neviděl.“</p>
+    <p>„Ja, to máš pravdu. To jsou leta,“ souhlasil kapitán. „Čtyřicet let, hochu. To može být, že ten Gustl už bude veliké. A co on je.</p>
+    <p>„On je prezident správní rady MEAS, víte, co je ta veliká továrna na kotle a takové věci, no, a předseda asi dvaceti společností a kartelů – Moc velký pán, pane Vantochu. Říkají mu kapitán našeho průmyslu.“</p>
+    <p>„Kapitán?“ podivil se Captain van Toch. „Tož to já nejsem jediné kapitán z Jevíčka! Sakra, tak on Gustl je taky Captain. To bych se s ním měl sejít. A má on peníze?“</p>
+    <p>„No jej. Hrůzu peněz, pane Vantochu. Ten bude mít svých pár set miliónů. Nejbohatší člověk u nás.“</p>
+    <p>Kapitán van Toch hluboce zvážněl. „A taky Captain. To tě děkuju, chlapče. Tož to já za ním popluju, za tym Bondy. Ja, Gustl Bondy, I know. Takové židáček to byl. A teď je to Captain G. H. Bondy. Jaja, to to utíká,“ vzdychl melancholicky.</p>
+    <p>„Pane kapitáne, my už budeme muset jít, aby nám neujel večerní vlak -“</p>
+    <p>„Tož to já vás doprovodím do přístavu,“ děl kapitán a počal zvedat kotvy. „Moc rád, že jste přijeli, páni. Já znám jednoho redaktora v Surabaja, dobré hoch, ja, a good friend of mine. Ohromné ožrala, mládenci. Kdybyste chtěli, já bych vám našel místo u novin v Surabaja. Ne? No, jak chcete.“</p>
+    <p>A když už se vlak rozjížděl, mával kapitán van Toch pomalu a slavnostně ohromným modrým kapesníkem. Přitom mu vypadla jedna veliká, nepravidelná perla do písku. Perla, kterou nikdo nikdy nenašel.</p>
+    <div class="dingbat-row" role="separator"></div>
+  </article>
+
+  <article class="chapter">
+    <h1 otisk-toc>G. H. Bondy a jeho krajan</h1>
+    <div class="chapter-label">Kapitola třetí</div>
+    <div class="divider-row" role="separator"></div>
+
+    <p class="opening"><span class="lead-in">Jak známo,</span> čím větší pán, tím míň toho má napsáno na tabulce u svých dveří. Takový starý pan Max Bondy v Jevíčku musel mít nad krámem, po stranách dveří i na oknech velkými písmeny vymalováno, že tu je Max Bondy, obchod všeho druhu střižným zbožím, výbavy pro nevěsty, véby, ručníky, utěrky, ubrusy a povlaky, kartouny a grádly, Ia sukna, hedvábí, záclony, lambrekýny, pozamentérie a veškeré šicí potřeby. Založeno roku 1885. – Jeho syn, G. H. Bondy, kapitán průmyslu, prezident společnosti MEAS, komerční rada, burzovní rada, místopředseda Svazu průmyslníků, Consulado de la República Ecuador, člen mnoha správních rad atd. atd., má na svém domě už jenom malou černou skleněnou tabulku se zlatým nápisem</p>
+    <div class="sign">BONDY</div>
+    <p class="after-sign">Nic víc. Jenom Bondy. Ať jiní píší na svá vrata Julius Bondy, zástupce firmy General Motors, nebo MUDr. Ervín Bondy, nebo S. Bondy a spol.; ale je jen jediný Bondy, který je prostě Bondy beze všech bližších podrobností. (Myslím, že papež má na svých vratech napsáno prostě Pius, a žádný titul ani číslo. A Bůh nemá žádnou tabulku na nebi ani na zemi. To už musíš, člověče, poznat sám, že On tu bydlí. Ale to sem teď nepatří a budiž to dotčeno jen mimochodem.)</p>
+    <p>Před tou skleněnou tabulkou se jednoho žhoucího dne zastavil pán v bílé námořnické čapce a utíral si modrým kapesníkem mohutný zával šíje. Zatraceně vznešený dům, myslel si a poněkud nejistě zatáhl za mosazný knoflík zvonku.</p>
+    <p>Ve dveřích se objevil vrátný Povondra, změřil očima tlustého pána od bot až po zlaté prýmky čepice a řekl rezervovaně: „Prosím?“</p>
+    <p>„Tož, chlapče,“ hlaholil pán, „bydlí tady nějaké pan Bondy?“</p>
+    <p>„Přejete si?“ ptal se mrazivě pan Povondra.</p>
+    <p>„Řeknite mu, že by s ním chcel mluvit Captain van Toch ze Surabaja. Ja,“ vzpomněl si, „tady je kartička.“ A podal panu Povondrovi vizitku, na níž byla vyražena kotva a tištěno jméno:</p>
+    <div class="card">
+      <div class="card-name">CAPTAIN J. VAN TOCH</div>
+      <div class="card-line">E. I. &amp; P. L. Co S. Kandong Bandoeng</div>
+      <div class="card-line">Surabaya Naval Club</div>
+    </div>
+    <p class="after-sign">Pan Povondra naklonil hlavu a váhal. Mám mu říci, že pan Bondy není doma? Nebo že lituju, ale pan Bondy má zrovna důležitou konferenci? Jsou návštěvy, které je třeba ohlásit, a jiné, jež správný portýr vyřizuje sám. Pan Povondra cítil trapné selhání instinktu, jímž se v takových případech řídil; ten tlustý pán jaksi nezapadal do obvyklých tříd neohlášených návštěv, nezdál se být ani obchodním zástupcem, ani funkcionářem dobročinného spolku. Zatím kapitán van Toch funí a utírá si kapesníkem pleš; přitom tak bezelstně mrká bledě modrýma očima – Pan Povondra se náhle rozhodl vzít na sebe celou odpovědnost. „Račte dál,“ řekl, „já vás u pana rady ohlásím.“</p>
+    <p>Captain J. van Toch si utírá modrým kapesníkem čelo a dívá se po předsíni. Sakra, má to ten Gustl zařízeno; vždyť je to jako saloon na těch shipech, co plujou z Rotterdam do Batavia. Hrůzu peněz to muselo stát. A takové to byl pihaté židáček, diví se kapitán.</p>
+    <p>Zatím G. H. Bondy prohlíží ve své pracovně zamyšleně vizitku kapitánovu. „Co tu chce?“ ptá se podezíravě.</p>
+    <p>„Nevím prosím,“ mumlá uctivě pan Povondra.</p>
+    <p>Pan Bondy ještě pořád drží v ruce tu vizitku. Vyražená lodní kotva. Captain J. van Toch, Surabaya – kde vlastně je Surabaja? Není to někde na Jávě? Na pana Bondyho to zadýchlo dálkou. Kandong Bandoeng, to zní jako údery gongu. Surabaja. A zrovna dnes je takový tropický den. Surabaja. „Tak ho sem přiveďte,“ káže pan Bondy.</p>
+    <p>Ve dveřích stojí mohutný muž v kapitánské čepici a salutuje. G. H. Bondymu jde v ústrety. „Very glad to meet you, Captain. Please, come in.“</p>
+    <p>„Nazdar, nazdárek, pane Bondy,“ provolává radostně Captain.</p>
+    <p>„Vy jste Čech?“ diví se pan Bondy.</p>
+    <p>„Ja, Čech. Dyť my se známe, pane Bondy. Z Jevíčka. Krupař Vantoch, do you remember?“</p>
+    <p>„Pravda, pravda,“ raduje se hlučně G. H. Bondy, ale přitom pociťuje cosi jako zklamání. (Tak on to není Holanďan!) „Krupař Vantoch, na rynku, že? Ani jste se nezměnil, pane Vantochu! Pořád ten starý! Tak co, jak vám jde krupařství?“</p>
+    <p>„Thanks,“ děl kapitán zdvořile. „Tatík už dávno šel, jak se to řekne –“</p>
+    <p>„Zemřel? Ale ale! Pravda, vy musíte být jeho syn…“ Oči pana Bondyho oživly náhlou vzpomínkou. „Člověče drahá, nejste vy ten Vantoch, co se se mnou v Jevíčku prával, když jsme byli kluci?“</p>
+    <p>„Ja, to budu já, pane Bondy,“ souhlasil kapitán vážně. „Však mě proto dali z domu do Moravsky Ostravy.“</p>
+    <p>„Často jsme se prali. Ale vy jste býval silnější než já,“ uznával pan Bondy sportovně.</p>
+    <p>„Ja, to jsem byl. Tož vy jste býval takové slabé židáček, pane Bondy. A moc jste dostával na prdel. Moc.“</p>
+    <p>„Dostával, to je pravda,“ rozpomínal se G. H. Bondy pohnutě. „A posaďte se, krajane! To jste hodný, že jste si na mne vzpomněl! Kde jste se tu vzal?“</p>
+    <p>Kapitán van Toch se důstojně usadil do koženého křesla a čepici položil na zem. „Já tu beru svy prázdniny, pane Bondy. Tož tak, že. That’s so.“</p>
+    <p>„Pamatujete se,“ nořil se do vzpomínek pan Bondy, „jak jste za mnou křičel: Žide, žide, čert si pro tě přijde –?“</p>
+    <p>„Ja,“ děl kapitán a zatroubil dojatě do modrého kapesníku. „Ach ja. To byly krásny časy, chlapče. Tož co je to platny, utíká to. Teď jsme obá stary lidi a oba Captains.“</p>
+    <p>„Pravda, vy jste kapitán,“ připomněl si pan Bondy. „Kdo by si to byl pomyslel! Captain of Long Distances – říká se to tak, že?“</p>
+    <p>„Yah, sir. A highseaer. East India and Pacific Lines, sir.“</p>
+    <p>„Krásné povolání,“ vzdychl pan Bondy. „Hned bych s vámi měnil, kapitáne. Musíte mi o sobě vypravovat.“</p>
+    <p>„Tož to ja,“ ožil kapitán. „Já bych vám chcel něco vypravovat, pane Bondy. Moc zajímavá věc, mládenče.“ Kapitán van Toch se neklidně rozhlížel.</p>
+    <p>„Hledáte něco, kapitáne?“</p>
+    <p>„Ja. Ty nepiješ žádny pivo, pane Bondy? Já ti dostal takovou žízeň cestou ze Surabaja.“ Kapitán se počal hrabat v rozsáhlé kapse kalhot a vyndal modrý kapesník, plátěný pytlík s něčím, pytlík s tabákem, nůž, kompas a svazek bankovek. „Já bych si poslal někoho pro pivo. Třeba toho stewarda, co mě vedl tady do ty kabiny.“</p>
+    <p>Pan Bondy zazvonil. „Nechte to, kapitáne. Zapalte si zatím nějaký doutník –“</p>
+    <p>Kapitán vzal doutník s červenou a zlatou páskou a čichl k němu. „To je tabák z Lombok. Tam jsou velky zloději, co je to platny.“ Načež k zděšení pana Bondyho rozmačkal drahocenný doutník v mohutné hrsti a nasypal si tabákovou drť do lulky. „Ja, Lombok. Nebo Sumba.“</p>
+    <p>Zatím se ve dveřích nehlasně zjevil pan Povondra.</p>
+    <p>„Přineste nějaké pivo,“ kázal pan Bondy.</p>
+    <p>Pan Povondra zvedl obočí. „Pivo? A kolik?“</p>
+    <p>„A gallon,“ broukl kapitán a zašlápl ohořelou sirku do koberce. „V Aden bylo hrozně horko, chlapče. – Tož já mám takovy novinky, pane Bondy. Ze Sunda Islands, see? Tam by se dal dělat báječné kšeft, pane. A big business. Ale to by se musela povídat celá, jak se to řekne, story, ne?“</p>
+    <p>„Povídka.“</p>
+    <p>„Ja. Tož taková povídačka, pane. Počkat.“ Kapitán obrátil k stropu své pomněnkové oči. „Já teď nevím, kde vzít ten začátek.“</p>
+    <p>(Zase nějaký obchod, pomyslel si G. H. Bondy. Bože, jaká otrava! Bude mně povídat, že by mohl dovážet šicí stroje na Tasmánii nebo parní kotle a špendlíky na Fidži. Báječný obchod, já vím. Na to jsem vám dobrý. U čerta, já přece nejsem žádný kramář. Já jsem fantasta. Já jsem svým způsobem básník. Povídej mi, námořníku Sindibáde, o Surabaji nebo o Fénixových ostrovech. Nepřitáhla tě Magnetová hora, neunesl tě do svého hnízda pták Noh? Nevracíš se s nákladem perel, skořice a bezoáru? Nu tak, člověče, začni lhát!)</p>
+    <p>„Tak já bych začal s tym šcórem,“ ohlásil kapitán.</p>
+    <p>„S jakým ščórem?“ podivil se komerční rada Bondy.</p>
+    <p>„No, s tema štírama. Jak se to řekne, lizards.“</p>
+    <p>„Ještěrky?“</p>
+    <p>„Ja, sakra, ještěrkove. Takovy ještěrkove jsou tam, pane Bondy.“</p>
+    <p>„Kde?“</p>
+    <p>„Na jednom takovym ostrově. To já nemůžu jmenovat, chlapče. To je moc veliké secret, worth of millions.“ Kapitán van Toch si utřel kapesníkem čelo. „Tak sakra, kde je to pivo?“</p>
+    <p>„Hned přijde, kapitáne.“</p>
+    <p>„Ja. Tož dobrá. Abyste věděl, pane Bondy, to jsou moc mily a hodny zvířata, ty ještěrkove. Já je znám, chlapče.“ Kapitán plácl prudce do stolu. „A že by to byli čerti, to je lež. A damned lie, sir. To spíš vy jste čert a já jsem čert, já, Captain van Toch, pane. To mně možete věřit.“</p>
+    <p>G. H. Bondy se lekl. Delirium, řekl si. Kde je ten zatracený Povondra?</p>
+    <p>„Ono jich tam je několik tisíc, tech ještěrků, ale oni je moc žrali ty – sakra, ty, jak se jim tady říká, sharks.“</p>
+    <p>„Žraloci?“</p>
+    <p>„Ja, žraloci. Proto jsou ty ještěrkove tak vzácny, pane, a jenom na tom jednom místě, v tom zálivu, co já nemožu jmenovat.“</p>
+    <p>„To tedy ty ještěrky žijí v moři?“</p>
+    <p>„Ja, v moři. Jenom v noci lezou na břeh, ale za chvílu zase musijou do vody.“</p>
+    <p>„A jak vypadají?“ (Pan Bondy se snažil získat čas, než se vrátí ten zatracený Povondra.)</p>
+    <p>„No, velky by byly jako tuleně, ale když ťapkají po zadních tlapičkách, tak jsou tak vysoky,“ ukazoval kapitán. „Že by byly hezky, to nejsou. Oni nemají na sobě žádny ty šlupky.“</p>
+    <p>„Šupiny?“</p>
+    <p>„Ja, šlupiny. Dočista jsou holy, pane Bondy, jako nějaké žaby nebo takové ty salamanders. A ty jejich přední tlapičky, to ti je jako pracičky od děcek, ale prsty mají jenom čtyři. Tož takovy ubožáčkove,“ dodával kapitán soucitně. „Ale moc chytry a mily zvířata, pane Bondy.“ Kapitán se svezl na bobek a jal se v této pozici kolébavě přešlapovat. „Takhle oni ťapkají, ty ještěrkove.“</p>
+    <p>Kapitán se namáhal uvést své mohutné tělo v dřepu do vlnivého pohybu; přitom držel ruce před sebou jako panáčkující a prosící pes a upíral na pana Bondyho pomněnkové oči, které se zdály žadonit o sympatii. G. H. Bondy byl tím prudce dojat a jaksi lidsky zahanben. Ke všemu se objevil ve dveřích tichý pan Povondra se džbánem piva a zvedl pohoršeně obočí, pohlížeje na nedůstojné počínání kapitánovo.</p>
+    <p>„Dejte sem to pivo a jděte pryč,“ vyhrkl pan Bondy honem.</p>
+    <p>Kapitán se zvedl a supěl. „Tož takovy to jsou zvířátka, pane Bondy. Your health,“ řekl a napil se. „Pivo tu máš dobry, chlapče. Tož pravda, takový dům, jako máš ty –„ Kapitán si utřel kníry.</p>
+    <p>„A jak jste ty ještěrky našel, kapitáne?“</p>
+    <p>„To je právě ta povídačka, pane Bondy. Tož to přišlo tak, že jsem lovil perle na Tana Masa –„ Kapitán se zarazil. „Nebo tam někde. Ja, to byl nějaké jiné ostrov, ale to je zatím můj secret, mládenče. Lidi jsou veliky zloději, pane Bondy, a člověk si musí dat pozor na hubu. A když tam ty dva zatraceny Singhales řezali pod vodou ty shells od těch perel –“</p>
+    <p>„Škeble?“</p>
+    <p>„Ja. Takovy ty škeble, co se drží na kamenech fest jako židovská víra a musejí se odříznout nožem. Tož při tom se ty ještěrkove na ty Singhales koukali, a ty Singhales si mysleli, že to jsou mořsky čerti. To je moc nevzdělany lid, ty Singhales a Bataks. Tož prý, že tam jsou čerti. Ja.“ Kapitán zatroubil mocně do kapesníku. „To víš, chlapče, to člověku nedá. Já nevím, jestli jsme jen my Češi takové zvědavé národ, ale kde jsem potkal našeho krajana, tak všude musel do všeho strčit svůj nos, aby jako poznal, co za tým je. Já myslím, že to je tím, že my Češi nechceme v nic věřit. Tož jsem si vzal do svy stary hloupy hlavy, že se na ty čerty musím podívat blíž. Taky jsem byl ožhralé, pravda, ale to bylo proto, že jsem měl pořád ve svy hlavě ty hloupy čerty. Ono tam dole na equator je ledacos možny, člověče. Tak jsem se šel večer podívat na ten Devil Bay –“</p>
+    <p>Pan Bondy se pokusil představit si tropickou zátoku vroubenou skalami a pralesem. „No a?“</p>
+    <p>„Tož tam sedím a dělám ts-ts-ts, aby jako ty čerti přišli. A chlapče, za chvílu vylezl z moře jeden takové ještěrka, postavil se na zadní nožičky a kroutil celým tělem. A dělá na mě ts-ts-ts. Kdybych nebyl ožhralé, tak bych třeba po tom střelil; ale já byl, kamaráde, nalité jako Angličan, a tož říkám, pocem, ty, pocem, tapa-boy, já tě nechcu ublížit.“</p>
+    <p>„To jste s ním mluvil česky?“</p>
+    <p>„Ne, malajsky. Tam se nejvíce mluví malayan, chlapče. On nic, jen tak přešlapuje a kroutí se, jako když se děcko stydí. A kolem ve vodě bylo pár set těch ještěrků a vystrkovali z vody svy tlamičky a koukali po mně. A já, tož pravda, byl jsem ožhralé, tož jsem si sedl na bobek a začal jsem se kroutit jako ten ještěrka, aby se mě jako nebáli. A pak vylezl z vody druhé ještěrka, velké asi jako desetileté kluk, a začal taky tak ťapkat. A v přední tlapičce držel takovou tu perlovou škeblu.“ Kapitán se napil. „Nazdar, pane Bondy. Pravda, já byl dočista nalité, a tož mu povídám, ty chytráku, ty jako chceš, abych ti tu škeblu otevřel, ja? Tak pocem, já ti to možu svym nožem otevřít. Ale on nic, furt si netroufal. Tak jsem se začal znovu tak kroutit, jako bych byl malá holčička, když se před někým stydí. Tož on přiťapkal blíž, a já k němu pomalu natahuju ruku a vemu tu škeblu z jeho nožičky. Tož pravda, strach jsme měli obá, to si možeš myslet, pane Bondy; ale já byl opilé, pravda. Tak jsem vzal svůj nůž a tu škeblu jsem otevřel; hmátnu prstem, není-li tam perla, ale nebyla tam, jenom ten škaredé sopel, jako ten slizovaté mollusc, co v těch škeblách žije. Tak na, povídám, ts-ts-ts, sežer si to, když chceš. A hodím mu tu otevřenou škeblu. To bys koukal, chlapče, jak on ji vylízal. To musí být pro ty ještěrky náramné titbit, jak se to řekne?“</p>
+    <p>„Lahůdka.“</p>
+    <p>„Ja, lahůdka. Jenomže se, chudáčkove maly, nemožou do těch tvrdych škvořápek těma prstičkama dostat. To je těžké život, ja.“ Kapitán se napil. „Já jsem si to potom rozložil ve svy hlavě, mládenče. Když ty ještěrkove viděli, jak ty Singhales řežou ty škeble, tak oni si asi řekli, aha, to oni je žerou, a chceli se podívat, jak je ty Singhales budou otvírat. On takové Singhales vypadá ve vodě dost podobně jako ještěrka, ale takové ještěrka je chytřejší než Singhales nebo Batak, protože se chce něco naučit. A Batak se nikdy nenaučí nic než samy zlodějství,“ dodal kapitán J. van Toch rozhořčeně. „A když jsem na tom břehu dělal ts-ts-ts a kroutil se jako ještěrka, tak si mysleli, že jsem třeba nějaké veliké salamander. Proto se ani moc nebáli a přišli ke mně, abych jim otevřel tu škeblu. Takovy to jsou moudry a důvěřivy zvířata.“ Kapitán van Toch se začervenal. „Když jsem se s nima víc seznámil, pane Bondy, tak jsem se svlíkal do naha, abych byl víc jako oni, takové holé abych byl; ale jim bylo pořád divny, že mám takovy chlupaty prsa a takovy ty věci. Ja.“ Kapitán si přejel kapesníkem zbrunátnělou šíji. „Ale já nevím, jestli ti to není moc dlouhy, pane Bondy.“</p>
+    <p>G. H. Bondy byl okouzlen. „Ne, není. Jen povídejte dál, kapitáne.“</p>
+    <p>„Tož ja, to já možu. Když ten ještěrka vylízal tu škeblu, tak na to ty druhy koukali a lezli na břeh. Některy taky měli škeble v tlapičkách – to je dost divny, chlapče, že je dovedli od těch cliffs utrhnout takovýma dětenčíma pracičkama bez palců. Chvílu se styděli, a pak si ty škeble nechali z tlapiček vzít. Tož pravda, nebyly to samy škeble od perel, takovy všelijaky neřád to byl, ty plany ústřice a tak, ale ty jsem házel do vody a povídám, to ne, děti, tohle nemá žádnou cenu, to já vám svym nožem otvírat nebudu. Ale když to byla perlová škebla, tak jsem ji svym nožem otevřel a máknul jsem, jestli tam není perla. A tu škeblu jsem jim dal k vylízání. To už kolem dokola sedělo pár set těch lizards a koukali se, jak já to otvírám. A některy to zkoušeli sami, jako rozundat tu škeblu nějakou takovou škvořepinkou, co tam ležela. Tož to mně bylo divny, chlapče. Žádny zvíře neumí zacházet s instruments; co je to platny, zvíře, to je halt jenom příroda. Pravda, v Buitenzorg jsem viděl opici, co dovedla otevřít nožem takové ten tin, tu škatuli s konzervou; ale opice, to už není žádny pořádny zvíře, pane. Pravda, divny mně to bylo.“ Kapitán se napil. „Za tu noc, pane Bondy, jsem našel v těch shells nějakých osumnáct perel. Byly tam maličky i větší, a tři byly jako pecka, pane Bondy. Jako pecka.“ Kapitán van Toch kýval vážně hlavou. „Když jsem se ráno vracel na tu svou loď, tak jsem si říkal, Captain van Toch, vždyť se ti to jen zdálo, sir, byl jsi ožhralé, pane, a tak; ale co je to platny, tady v ty kapsičce jsem měl těch osumnáct perel. Ja.“</p>
+    <p>„To je nejlepší povídka,“ vydechl pan Bondy, „kterou jsem kdy slyšel.“</p>
+    <p>„Tak vidíš, chlapče,“ děl kapitán potěšeně. „Přes den jsem si to rozložil ve svy hlavě. Já budu ty ještěrky – ochočit, ne? ja, ochočit a cvičit, a oni mně budou nosit ty pearl-shells. Tam jich musí být hrůza, těch škeblí v tom Devil Bay. Tak jsem tam ten večer šel znovu, ale o něco dřív. Když začne zapadat slunce, tak ty ještěrkove vystrkují z vody svy papule, tuhle, tamhle, až jich je plno. Já sedím na břehu a dělám ts-ts-ts. Najednou koukám, žralok, jen jeho ploutev mu kouká z vody. Pak to tak ve vodě zaplácalo, a jeden ještěrka byl pryč. Já jsem těch žraloků napočítal dvanáct, jak se při tom západu slunce táhli do toho Devil Bay. Pane Bondy, ty potvory mně za jeden večer sežraly přes dvacet mých ještěrků,“ vyhrkl kapitán a zuřivě se vysmrkal. „Ja, přes dvacet! To dá rozum, takové nahé ještěrka s těma tlapičkama se jim neubrání. Člověk by byl brečel, když na to koukal. To bys musel vidět, chlapče…“</p>
+    <p>Kapitán se zamyslil. „Já mám totiž moc rád zvířata, člověče,“ řekl konečně a zvedl blankytné oči ke G. H. Bondymu. „Já nevím, jak vy se na to koukáte, Captain Bondy –“</p>
+    <p>Pan Bondy pokývl na znamení souhlasu.</p>
+    <p>„Tož to je dobře,“ potěšil se kapitán van Toch. „Oni jsou moc hodny a moudry, ty tapa-boys; když jim člověk něco povídá, tak dávají pozor, jako když poslouchá pes svyho pána. A nejvíc ty jejich dětinsky ručičky – víš, chlapče, já jsem stary chlap a rodinu žádnou nemám… Ja, stary člověk je tuze sám,“ bručel kapitán přemáhaje své pohnutí. „Hrozně mily jsou ty ještěrkove, co je to platny. Jen kdyby ty žraloci je tak nežrali! Když jsem po nich, jako po těch sharks, házel kamínkama, tak oni taky začali házet, ty tapa-boys. Ty tomu nebudeš věřit, pane Bondy. Tož pravda, daleko nedohodili, protože mají ručičky tuze krátky. Ale divny je to, člověče. Když jste tak šikovny, hoši, povídám, tak zkuste tady tím mym nožem otevřít nějakou tu škeblu. A položím ten nůž na zem. Oni se chvílu ostýchali, a pak jeden to zkusí a strká špičku nože mezi ty škvořápky. To musíš páčit, povídám, páčit, see? takhle tím nožem zakroutit, a je to. A on to pořád prubuje, chudáček, až to ruplo a ta škebla se otevřela. Tak vidíš, povídám. Vždyť ono to není tak těžky. Když to dovede takové pohan Batak nebo Singhales, tak aby to neuměl tapa-boy, no ne? – Já těm ještěrkům přece nebudu povídat, pane Bondy, že je to báječné marvel a div, když takovy zvíře tohle dokáže. Ale teď to možu říct, já byl – já byl – no, dočista thunderstruck.“</p>
+    <p>„Jako u vidění,“ napověděl pan Bondy.</p>
+    <p>„Ja, richtik. Jako u vidění. Tož to mně tak vrtalo hlavou, že jsem tam s tou mou lodí zůstal ležet ještě jeden den. A večer zas do toho Devil Bay a zas jsem se koukal, jak ty sharks žerou ty my ještěrky. Tu noc jsem přisahal, chlapce, že to tak nenechám. Taky jim jsem dal svy čestny slovo, pane Bondy. Tapa-boys, Captain J. van Toch vám tady pod tema strašnejma hvězdama slibuje, že vám pomože.“</p>
+    <div class="dingbat-row" role="separator"></div>
+  </article>
+
+</body>
+</html>

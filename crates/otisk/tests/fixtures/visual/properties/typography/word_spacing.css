@@ -1,0 +1,5 @@
+/* word_spacing: a positive `word-spacing` (8pt) adds advance to every
+   U+0020 word gap only (not inter-letter). Pins the word-gap-only
+   tracking path, distinct from `letter-spacing`. */
+body { font-size: 18pt; }
+p { word-spacing: 8pt; }

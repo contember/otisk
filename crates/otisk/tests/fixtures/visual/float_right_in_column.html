@@ -1,0 +1,19 @@
+<!-- visual-regression: text-extraction-oracle: skip — body text has many fi/fl ligatures that mangle the ToUnicode roundtrip. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>float_right_in_column</title></head>
+  <body>
+    <h1>Right float inside multi-column (Issue 136)</h1>
+    <div class="cols">
+      <div class="logo"></div>
+      <p>The second column wraps around the small right float on
+         its right side. Lines whose y-range overlaps the float are
+         narrowed so glyphs stay clear of the float's left edge;
+         lines below the float resume at the full column width. The
+         first column proceeds independently from the float at its
+         natural column origin, unaffected by the right-side
+         narrowing.</p>
+    </div>
+  </body>
+</html>

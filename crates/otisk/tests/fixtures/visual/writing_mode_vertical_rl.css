@@ -1,0 +1,9 @@
+/* Issue 111 — `writing-mode: vertical-rl` (CSS Writing Modes 3 §3.1).
+   Phase 5 ships the property surface end-to-end (parse + cascade +
+   computed value + inherit). The PDF emit pass does NOT yet rotate the
+   page content stream (DEVIATIONS 111.A); the fixture exists to pin
+   the parser + cascade path against a real render so the regression
+   gate fires if a future change inadvertently widens the visual surface
+   or breaks the cascade plumbing. */
+body { font-size: 16pt; writing-mode: vertical-rl; }
+p { padding: 12pt; }

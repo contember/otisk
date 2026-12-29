@@ -1,0 +1,9 @@
+/* caption-side: bottom — the caption box stacks BELOW the row grid; the
+   trailing paragraph pins that the wrapper's reserved height includes
+   the caption so following flow content does not overlap it (mirrors
+   the top-level `table_caption_bottom` regression in minimal form). */
+body { font-size: 12pt; }
+table { border-collapse: collapse; caption-side: bottom; }
+caption { font-weight: bold; padding: 4pt; }
+td { border: 1pt solid #333; padding: 4pt; }
+p { margin-top: 8pt; }

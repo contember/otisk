@@ -1,0 +1,12 @@
+<!-- visual-regression: text-extraction-oracle: skip — abs-pos overlay confuses pdftotext reading order; this fixture exercises layout, not glyph rendering. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>width_absolute_shrink_to_fit</title></head>
+  <body>
+    <div class="container">
+      <p>Static body of the positioned container.</p>
+      <div class="pinned">Short text content.</div>
+    </div>
+  </body>
+</html>

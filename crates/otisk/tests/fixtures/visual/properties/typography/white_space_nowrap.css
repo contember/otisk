@@ -1,0 +1,10 @@
+/* white_space_nowrap: `white-space: nowrap` suppresses soft wrapping —
+   the line stays on one row and overflows the 160pt box rather than
+   breaking. The border makes the box edge (and the overflow past it)
+   visible. */
+body { font-size: 12pt; }
+.ws {
+  width: 160pt;
+  white-space: nowrap;
+  border: 1pt solid #406080;
+}

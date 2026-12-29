@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- reference-renderer: weasyprint -->
+<html>
+<head><title>Running header fixture (Issue 52)</title></head>
+<body>
+  <h1>Chapter One — Origins</h1>
+  <p>Body of chapter one. The header above this page should read
+  "Chapter One — Origins" because `h1` declares
+  <code>string-set: chapter content()</code> and the `@top-left`
+  margin box renders <code>string(chapter)</code>.</p>
+
+  <h1 class="brk">Chapter Two — Growth</h1>
+  <p>Body of chapter two. The page break before this h1 means the
+  header on this page now reads "Chapter Two — Growth" — the
+  string-set value rolls forward when the new h1 captures it.</p>
+
+  <h1 class="brk">Chapter Three — Closure</h1>
+  <p>Body of chapter three. Final page header reads
+  "Chapter Three — Closure". The post-layout running-string fold
+  picks the latest-seen string-set value at-or-before each page.</p>
+</body>
+</html>

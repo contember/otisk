@@ -1,0 +1,59 @@
+/* Issue 135 — endnote follow-ups: opportunistic packing + per-section
+ * grouping + `::endnote-call` superscript glyph.
+ *
+ * Closes Phase 6 DEVIATIONS 109.B (packing), 109.C (call glyph), and
+ * 109.D (`@endnotes { range: section }`).
+ *
+ * Two `<section>` elements each carry their own endnote(s). With
+ * `@endnotes { range: section }`, the page-flow loop emits ONE
+ * endnotes block per section (rather than one shared block at the
+ * document end). Each block packs onto its section's last page when
+ * the cumulative body height fits — Issue 135's opportunistic-packing
+ * pass. At each `flow-into: endnotes` source position, a superscript
+ * decimal glyph (the ::endnote-call) paints in the body line.
+ */
+
+body { font-size: 12pt; color: black; margin: 0; }
+
+h1 {
+    font-size: 18pt;
+    margin: 0 0 12pt 0;
+    color: rgb(0, 51, 102);
+}
+
+h2 {
+    font-size: 14pt;
+    margin: 12pt 0 6pt 0;
+    color: rgb(0, 51, 102);
+}
+
+p {
+    font-size: 12pt;
+    margin: 0 0 8pt 0;
+}
+
+section {
+    /* No special section styling — Issue 135's per-section endnotes
+     * are driven entirely by the `<section>` element type, not by a
+     * CSS class. */
+    margin: 0 0 16pt 0;
+}
+
+code {
+    font-family: monospace;
+    font-size: 10pt;
+}
+
+/* `.en` asides are removed from normal flow at their source position;
+ * a synthetic `::endnote-call` superscript glyph still paints in
+ * their place (Issue 135). */
+.en { flow-into: endnotes; }
+
+/* `range: section` partitions endnotes by `<section>` ancestor. Each
+ * section's endnotes render in a dedicated block. */
+@endnotes {
+    border-top: 0.5pt solid black;
+    padding-top: 4pt;
+    font-size: 9pt;
+    range: section;
+}

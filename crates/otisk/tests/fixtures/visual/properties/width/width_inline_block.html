@@ -1,0 +1,9 @@
+<!-- visual-regression: text-extraction-oracle: skip — fixture text contains "inline-block" which pdftotext extracts as a single token, splitting it from the expected per-word match. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>width_inline_block</title></head>
+  <body>
+    <p>Before <span class="chip">explicit-width inline-block</span> and after.</p>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+/* transform: rotate(30deg) about the default 50% 50% origin (CSS
+ * Transforms 1 §3, §5). The CTM envelope rotates the box and its text
+ * around the box centre. */
+.stage { width: 300pt; height: 160pt; background-color: #f4f4f4; }
+.box {
+  width: 160pt;
+  height: 60pt;
+  margin: 50pt auto 0;
+  background-color: #7bbf6a;
+  color: #14330c;
+  font-size: 16pt;
+  text-align: center;
+  transform: rotate(30deg);
+}

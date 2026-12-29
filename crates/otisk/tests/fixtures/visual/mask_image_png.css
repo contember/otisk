@@ -1,0 +1,38 @@
+/* mask_image_png: Issue 234 (M3) — a single-layer `mask-mode: luminance`
+   mask over a raster image, on the PDF path (an `/ExtGState /SMask`
+   `/S /Luminosity` group whose `/CS` is `/DeviceGray`) and in the raster
+   preview (a `tiny_skia::Mask` built by the same
+   `otisk_image::coverage_plane`).
+
+   `mask-mode: luminance` is declared, not left at `match-source`: the
+   initial value resolves against the *source kind*, and for a raster
+   source that is `alpha` (measured against Chrome — CSS Masking 1 §4.3),
+   under which this opaque black-and-white ramp would mask nothing at all.
+   The declaration is what both renderers need to read the artwork as
+   coverage, so it is also what a real stylesheet has to say. `no-repeat` +
+   `100% 100%` pin the ramp to the border box so the fade is a pure
+   function of x and the engine-vs-Chrome comparison is not about tiling.
+
+   The second row proves the mask is attached to the element's composited
+   result, not to its image: a background colour and a border fade too. */
+body { font-size: 12pt; margin: 0; padding: 0; }
+h1 { margin-top: 0; margin-bottom: 12pt; font-size: 16pt; }
+p { margin-top: 6pt; margin-bottom: 8pt; }
+.row { margin-bottom: 4pt; }
+/* Sized in CSS, not with the HTML `width` / `height` attributes: this
+   engine does not apply those presentational hints, so the attributes
+   would leave the banner at the JPEG's 32x16 px intrinsic size. */
+.row img { display: block; width: 160pt; height: 80pt; margin-bottom: 6pt; }
+.masked {
+  mask-image: url(assets/mask_ramp.png);
+  mask-mode: luminance;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  mask-position: 0 0;
+}
+.panel {
+  width: 340pt;
+  height: 60pt;
+  background-color: #1b4d8f;
+  border: 4pt solid #d94f2b;
+}

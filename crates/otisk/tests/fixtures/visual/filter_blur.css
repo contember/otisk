@@ -1,0 +1,15 @@
+/* filter_blur: CSS `filter: blur()` (Filter Effects 1 §12.1), compared
+   with Chrome. A solid square, a rounded card with a child, a blurred box
+   inside `opacity`, a bordered box with `mix-blend-mode` and two blurs in
+   one list (σ = √(a² + b²)), blurred text, and an unblurred box. */
+body { margin: 0; font: 12pt sans-serif; }
+.row { display: flex; gap: 40pt; margin: 40pt 30pt; align-items: center; }
+.box { width: 100pt; height: 80pt; }
+.solid { background: #1a1a1a; filter: blur(6pt); }
+.card { border-radius: 16pt; background: #2050d0; padding: 20pt; box-sizing: border-box; filter: blur(3pt); }
+.dot { width: 30pt; height: 30pt; border-radius: 15pt; background: #f0c020; }
+.fade { opacity: 0.5; }
+.soft { background: #c02020; filter: blur(10pt); }
+.blend { background: #20a040; mix-blend-mode: multiply; filter: blur(2pt) blur(2pt); border-top: 20pt solid #8030c0; }
+.text { margin: 0; width: 100pt; font-size: 20pt; font-weight: bold; color: #202020; filter: blur(1.5pt); }
+.sharp { background: #1a1a1a; }

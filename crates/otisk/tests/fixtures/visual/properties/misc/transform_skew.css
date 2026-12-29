@@ -1,0 +1,16 @@
+/* ENGINE-REFERENCE: transform: skewX(20deg) (CSS Transforms 1 §12).
+ *
+ * The parser lowers skewX(a) to matrix(1, 0, tan(a), 1, 0, 0), so the box
+ * paints as a parallelogram whose vertical edges lean right going down,
+ * as in a browser. The golden pins that render; there is no Chrome twin. */
+.stage { width: 300pt; height: 130pt; background-color: #f4f4f4; }
+.box {
+  width: 150pt;
+  height: 55pt;
+  margin: 40pt auto 0;
+  background-color: #d8b13a;
+  color: #3a2e06;
+  font-size: 15pt;
+  text-align: center;
+  transform: skewX(20deg);
+}

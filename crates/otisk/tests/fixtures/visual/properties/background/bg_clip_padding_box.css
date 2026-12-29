@@ -1,0 +1,6 @@
+/* background-clip × block — `padding-box` clips the fill to the padding
+   edge: the green fill stops at the inner edge of the border, so the
+   dashed border has page-white showing through its gaps rather than the
+   fill (contrast with the default `border-box`). */
+.box { width: 220pt; height: 60pt; padding: 18pt; border: 4pt dashed #333; box-sizing: border-box;
+  background-color: #2e8b57; background-clip: padding-box; color: #fff; font: 13pt sans-serif; }

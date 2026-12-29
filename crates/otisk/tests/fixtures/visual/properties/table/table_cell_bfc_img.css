@@ -1,0 +1,10 @@
+/* display: table-cell establishing a BFC (Issue 259) holding a replaced
+   <img> (Issue 270). Two `display: table-cell` boxes inside a
+   `display: table-row` / `display: table`: the first contains a 60×60
+   image, the second text. The image cell must size to its replaced
+   content + padding and the row must align both cells. Pins the CSS-table
+   display-value path (anonymous table box) with a replaced child. */
+body { font-size: 12pt; }
+.row { display: table; border-collapse: collapse; }
+.cell { display: table-cell; border: 1pt solid #333; padding: 6pt; vertical-align: middle; }
+img { display: block; }

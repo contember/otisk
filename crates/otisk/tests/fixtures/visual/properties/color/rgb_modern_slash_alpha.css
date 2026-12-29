@@ -1,0 +1,4 @@
+/* rgb_modern_slash_alpha: modern `rgb(R G B / A)` — the `/` separates
+   the alpha component (CSS Color 4 §4.1). Alpha → ExtGState `/ca`. */
+.backdrop { background-color: gold; width: 240pt; padding: 12pt; }
+.panel { width: 200pt; height: 48pt; background-color: rgb(34 68 102 / 0.5); color: white; font: 13pt sans-serif; padding: 8pt; }

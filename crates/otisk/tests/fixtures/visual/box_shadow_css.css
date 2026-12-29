@@ -1,0 +1,14 @@
+/* box_shadow_css: `box-shadow` as CSS Backgrounds 3 §7.1 draws it,
+   compared with Chrome. A soft translucent drop shadow on a rounded box
+   (Gaussian σ = blur / 2, rgba alpha), a rounded spread ring, a sharp and
+   a blurred `inset` shadow, a `color-mix(… transparent)` colour, and an
+   outer shadow under a translucent box (cut out of the border box). */
+body { margin: 0; font: 12pt sans-serif; }
+.row { display: flex; gap: 40pt; margin: 30pt 20pt; }
+.box { width: 120pt; height: 80pt; background: #ffffff; }
+.drop { border-radius: 12pt; background: #2aea5b; box-shadow: 0 9pt 15pt rgba(0, 0, 0, 0.35); }
+.ring { border-radius: 16pt; box-shadow: 0 0 0 8pt #1f5fbf; }
+.inset { box-shadow: inset 0 0 0 10pt #c03030; }
+.inset-blur { border-radius: 10pt; box-shadow: inset 4pt 6pt 14pt rgba(0, 0, 0, 0.55); }
+.mix { box-shadow: 0 0 18pt 4pt color-mix(in srgb, #ff0000 50%, transparent); }
+.cut { background: rgba(0, 0, 255, 0.15); box-shadow: 8pt 8pt 0 0 #000000; }

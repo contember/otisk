@@ -1,0 +1,5 @@
+/* list_style_position_inside: `inside` leaves the marker in the inline
+   flow (no negative text-indent); wrapped lines start at the padding
+   edge under the marker. Contrast with the default `outside`. */
+body { font-size: 13pt; }
+ol { list-style-position: inside; margin: 0; padding-left: 28pt; width: 240pt; }

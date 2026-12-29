@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+  Issue 433-B — a full custom veraPDF *validation profile* for PDF/X-4
+  (ISO 15930-7:2010), authored in veraPDF's native ValidationProfile
+  schema and run via `verapdf -p xtask/pdfx4-profile.xml -f <pdf>`.
+
+  ## Why this exists (the end state of Issue 433)
+
+  Issue 433   — a PDF/A-4 (`-f 4`) *proxy* gate with an allow-list of the
+                six documented PDF/A-4-vs-PDF/X-4 contradictions. NEGATIVE:
+                "every PDF/A-4 rule we fail is a known contradiction".
+  Issue 433-A — a Schematron *Policy* over the feature-extraction report
+                (xtask/pdfx4.policy.sch). POSITIVE, but only over the
+                handful of descriptors the feature report surfaces; the
+                trailer /Info reference, /PieceInfo absence and the page
+                transparency-group blend space stay byte-pinned in
+                crates/otisk/tests/pdfx4_strict_conformance.rs.
+  Issue 433-B — THIS profile. A real veraPDF validation profile that runs
+                over the *full parsed object model* (the same model the
+                built-in PDF/A profiles use), so it sees everything the
+                feature-report Policy could not: containsInfo /
+                containsPieceInfo on CosDocument, the six Info keys
+                (including Trapped) via CosInfo.keysString, the
+                OutputIntent /S, and the page transparency group. It
+                asserts ISO 15930-7 DIRECTLY with zero false positives — no
+                PDF/A-4 contradictions to allow-list, because it never
+                asserts a single PDF/A-only rule.
+
+  ## How `-p` runs this
+
+  `verapdf -p <profile> -f <pdf>` loads THIS profile and runs ONLY its
+  rules (it does not also run the built-in PDF/A-4 rule set). A conformant
+  PDF/X-4 file therefore reports isCompliant="true" with failedRules="0".
+  The `flavour` attribute below is a syntactically-valid enum token; it
+  does not pull in any built-in rules when `-p` is used.
+
+  ## What each rule asserts (validated on brand_brochure + spike-pdfx4
+     against the live object model — see docs/verapdf.md):
+
+    CosDocument 6.2.2/1  — header %PDF-1.4..1.7  (X-4 forbids 2.0)
+    CosDocument 6.2.6/1  — trailer carries an /Info reference
+    CosInfo     6.2.6/2  — Info dict carries the six mandated descriptors
+    PDOutputIntent 6.2.4/1 — OutputIntent subtype /S /GTS_PDFX + DestOutputProfile
+    ICCOutputProfile 6.2.4/2 — DestOutputProfile colour model is CMYK
+    MainXMPPackage 6.2.4/3 — XMP carries NO pdfaid: PDF/A claim
+    PDPage 6.2.5/1 — any page with transparency defines a group blend space
+
+  ## What this profile DELIBERATELY does NOT assert (DEVIATIONS Issue 107)
+
+  The five PDF/A-4-vs-PDF/X-4 contradictions are absent by construction —
+  this is the whole point of authoring an X-4-native profile:
+    * NO "%PDF-2.n" header rule          (X-4 mandates 1.x; we assert 1.x)
+    * NO "Info forbidden w/o PieceInfo"  (X-4 REQUIRES Info)
+    * NO "Info shall only contain ModDate" (X-4 mandates six descriptors)
+    * NO "DeviceCMYK needs a GTS_PDFA1 OutputIntent" (DeviceCMYK is permitted
+      under an X-4 /S /GTS_PDFX intent — we simply do not forbid it)
+    * NO "XMP must carry pdfaid:"        (X-4 uses pdfxid:, not pdfaid:)
+
+  Keep in sync with DEVIATIONS Issue 107 / 433-B + docs/verapdf.md.
+-->
+<profile xmlns="http://www.verapdf.org/ValidationProfile" flavour="PDFA_4">
+    <details creator="otisk (Issue 433-B)" created="2026-06-13T00:00:00.000Z">
+        <name>PDF/X-4 (ISO 15930-7:2010) direct validation profile</name>
+        <description>otisk-authored veraPDF validation profile asserting ISO 15930-7 directly, with no PDF/A-4 contradictions. See xtask/pdfx4-profile.xml header + docs/verapdf.md.</description>
+    </details>
+    <hash></hash>
+    <rules>
+
+        <!-- =============================================================
+             1. Header — ISO 15930-7 §6.2.2 mandates PDF 1.4/1.5/1.6/1.7
+                beginning at byte 0. PDF/A-4 asserts the OPPOSITE
+                (%PDF-2.n), so a real X-4 profile must replace, not inherit,
+                that rule. `header` is the raw "%PDF-1.x" string.
+             ============================================================= -->
+        <rule object="CosDocument">
+            <id specification="ISO_15930_7" clause="6.2.2" testNumber="1"/>
+            <description>The file header shall begin at byte zero and be "%PDF-1.n" where n is 4, 5, 6 or 7 (ISO 15930-7:2010, 6.2.2 / PDF reference 1.4-1.7).</description>
+            <test>headerOffset == 0 &amp;&amp; /^%PDF-1\.[4-7]$/.test(header)</test>
+            <error>
+                <message>[PDFX4-HEADER] File header "%1" (offset %2) is not "%PDF-1.n" with n in 4..7, as ISO 15930-7 6.2.2 requires.</message>
+                <arguments>
+                    <argument>header</argument>
+                    <argument>headerOffset</argument>
+                </arguments>
+            </error>
+            <references>
+                <reference specification="ISO 15930-7:2010" clause="6.2.2"/>
+            </references>
+        </rule>
+
+        <!-- =============================================================
+             2. Trailer /Info reference — ISO 15930-7 §6.2.6 mandates the
+                document information dictionary, referenced from the
+                trailer. PDF/A-4 forbids /Info unless /PieceInfo is present;
+                X-4 has no such coupling, so we assert containsInfo only.
+             ============================================================= -->
+        <rule object="CosDocument">
+            <id specification="ISO_15930_7" clause="6.2.6" testNumber="1"/>
+            <description>The trailer dictionary shall reference a document information dictionary (ISO 15930-7:2010, 6.2.6). No /PieceInfo coupling is imposed (that is a PDF/A-only restriction).</description>
+            <test>containsInfo == true</test>
+            <error>
+                <message>[PDFX4-INFO] The trailer does not reference a document information dictionary, which ISO 15930-7 6.2.6 mandates.</message>
+                <arguments/>
+            </error>
+            <references>
+                <reference specification="ISO 15930-7:2010" clause="6.2.6"/>
+            </references>
+        </rule>
+
+        <!-- =============================================================
+             3. Info descriptors — ISO 15930-7 §6.2.6 mandates Title,
+                Creator, Producer, CreationDate, ModDate and Trapped.
+                PDF/A-4 forbids every key but ModDate — the exact inverse —
+                so this is an X-4-native rule.
+
+                Five of the six descriptors are exposed as dedicated model
+                String properties on CosInfo (Title/Creator/Producer/
+                CreationDate/ModDate), asserted directly below as
+                non-null. Trapped has NO dedicated model getter (PDF/A
+                never checks it), and substring/regex/indexOf search over
+                CosInfo.keysString is unreliable in veraPDF's expression
+                engine (model String properties only compare correctly via
+                a direct `==`; values derived via .split/.substring/.test
+                do not — see docs/verapdf.md "veraPDF expression
+                engine quirks"). Trapped's presence is therefore asserted
+                structurally in rule 3b: the Info dict holds EXACTLY the
+                six mandated keys (`size == 6`). Five named + a size of six
+                pins the sixth slot to Trapped without a fragile string
+                search. (Dropping any named key flips its `!= null` to
+                false; dropping Trapped drops `size` to 5 — both FAIL.)
+             ============================================================= -->
+        <rule object="CosInfo">
+            <id specification="ISO_15930_7" clause="6.2.6" testNumber="2"/>
+            <description>The document information dictionary shall contain the Title, Creator, Producer, CreationDate and ModDate entries (ISO 15930-7:2010, 6.2.6). Trapped is asserted by the companion size rule 6.2.6 t3.</description>
+            <test>Title != null &amp;&amp; Creator != null &amp;&amp; Producer != null &amp;&amp; CreationDate != null &amp;&amp; ModDate != null</test>
+            <error>
+                <message>[PDFX4-INFO] The document information dictionary is missing one or more mandated descriptors (Title="%1", Creator="%2", Producer="%3", CreationDate="%4", ModDate="%5"); ISO 15930-7 6.2.6 requires all of them.</message>
+                <arguments>
+                    <argument>Title</argument>
+                    <argument>Creator</argument>
+                    <argument>Producer</argument>
+                    <argument>CreationDate</argument>
+                    <argument>ModDate</argument>
+                </arguments>
+            </error>
+            <references>
+                <reference specification="ISO 15930-7:2010" clause="6.2.6"/>
+            </references>
+        </rule>
+
+        <!-- 3b. Exactly six Info keys — pins the sixth (Trapped) given the
+                 five named keys of rule 3. ISO 15930-7 §6.2.6. -->
+        <rule object="CosInfo">
+            <id specification="ISO_15930_7" clause="6.2.6" testNumber="3"/>
+            <description>The document information dictionary shall contain exactly the six mandated descriptors — together with rule 6.2.6 t2 this pins the sixth key to Trapped (ISO 15930-7:2010, 6.2.6).</description>
+            <test>size == 6</test>
+            <error>
+                <message>[PDFX4-INFO] The document information dictionary holds %1 entries; ISO 15930-7 6.2.6 mandates exactly six (Title, Creator, Producer, CreationDate, ModDate, Trapped). A count other than six means the Trapped descriptor — or another mandated key — is missing or a stray key is present.</message>
+                <arguments>
+                    <argument>size</argument>
+                </arguments>
+            </error>
+            <references>
+                <reference specification="ISO 15930-7:2010" clause="6.2.6"/>
+            </references>
+        </rule>
+
+        <!-- =============================================================
+             4. OutputIntent — ISO 15930-7 §6.2.4 mandates a PDF/X output
+                intent with subtype /S /GTS_PDFX and an embedded
+                DestOutputProfile (ICC stream). PDF/A-4 only recognises
+                /GTS_PDFA1, so the X-4 intent is invisible to it.
+             ============================================================= -->
+        <rule object="PDOutputIntent">
+            <id specification="ISO_15930_7" clause="6.2.4" testNumber="1"/>
+            <description>A PDF/X output intent shall have subtype S = GTS_PDFX and reference an embedded DestOutputProfile ICC stream (ISO 15930-7:2010, 6.2.4).</description>
+            <test>S == "GTS_PDFX" &amp;&amp; destOutputProfileIndirect != null</test>
+            <error>
+                <message>[PDFX4-OUTPUTINTENT] OutputIntent has subtype "%1" / DestOutputProfile ref "%2"; ISO 15930-7 6.2.4 requires S = GTS_PDFX with an embedded DestOutputProfile.</message>
+                <arguments>
+                    <argument>S</argument>
+                    <argument>destOutputProfileIndirect</argument>
+                </arguments>
+            </error>
+            <references>
+                <reference specification="ISO 15930-7:2010" clause="6.2.4"/>
+            </references>
+        </rule>
+
+        <!-- =============================================================
+             5. DestOutputProfile colour model — the ICC stream the X-4
+                OutputIntent points at must be a CMYK printer profile for
+                this engine's print output intent (ISO 15930-7 §6.2.4).
+                ICCOutputProfile is the model object for that very stream,
+                so colorSpace here is the embedded profile's data space.
+             ============================================================= -->
+        <rule object="ICCOutputProfile">
+            <id specification="ISO_15930_7" clause="6.2.4" testNumber="2"/>
+            <description>The DestOutputProfile referenced by the PDF/X output intent shall be a CMYK device colour profile (ISO 15930-7:2010, 6.2.4; this engine's print intent is CMYK).</description>
+            <test>colorSpace == "CMYK"</test>
+            <error>
+                <message>[PDFX4-DESTPROFILE] The OutputIntent DestOutputProfile colour model is "%1"; ISO 15930-7 6.2.4 requires a CMYK device profile for this engine's print output intent.</message>
+                <arguments>
+                    <argument>colorSpace</argument>
+                </arguments>
+            </error>
+            <references>
+                <reference specification="ISO 15930-7:2010" clause="6.2.4"/>
+            </references>
+        </rule>
+
+        <!-- =============================================================
+             6. XMP — no PDF/A claim. ISO 15930-7 uses the NPES pdfxid:
+                schema; a PDF/X-4 file must NOT also claim PDF/A via the
+                pdfaid: schema (the two carry mutually-contradictory rule
+                sets — DEVIATIONS Issue 107.C). containsPDFAIdentification
+                is the model's signal that a pdfaid: block is present.
+                (The positive pdfxid:GTS_PDFXVersion claim is asserted by
+                the 433-A Policy / byte-pins; veraPDF's object model exposes
+                no pdfxid accessor, so it is not re-checked here.)
+             ============================================================= -->
+        <rule object="MainXMPPackage">
+            <id specification="ISO_15930_7" clause="6.2.4" testNumber="3"/>
+            <description>The XMP metadata shall not carry a PDF/A identification (pdfaid:) block — a PDF/X-4 file claims conformance via the pdfxid: schema only (ISO 15930-7:2010, 6.2.4; DEVIATIONS Issue 107.C).</description>
+            <test>containsPDFAIdentification == false</test>
+            <error>
+                <message>[PDFX4-XMP] XMP carries a pdfaid: PDF/A identification block; a PDF/X-4 file must claim conformance via pdfxid: only and must not assert PDF/A.</message>
+                <arguments/>
+            </error>
+            <references>
+                <reference specification="ISO 15930-7:2010" clause="6.2.4"/>
+            </references>
+        </rule>
+
+        <!-- =============================================================
+             7. Transparency group blend space — ISO 15930-7 §6.2.5: a page
+                that uses transparency must define the blending colour space
+                of its group. We assert per-page: a page either uses no
+                transparency, or it carries a group colour space
+                (containsGroupCS). A page with NO group (e.g. the spike's
+                single opaque page) passes vacuously.
+             ============================================================= -->
+        <rule object="PDPage">
+            <id specification="ISO_15930_7" clause="6.2.5" testNumber="1"/>
+            <description>A page that uses transparency shall define the blending colour space of its transparency group (ISO 15930-7:2010, 6.2.5).</description>
+            <test>containsTransparency == false || containsGroupCS == true</test>
+            <error>
+                <message>[PDFX4-TRANSPARENCY] Page %1 uses transparency but does not define its transparency group's blending colour space, which ISO 15930-7 6.2.5 requires.</message>
+                <arguments>
+                    <argument>pageNumber</argument>
+                </arguments>
+            </error>
+            <references>
+                <reference specification="ISO 15930-7:2010" clause="6.2.5"/>
+            </references>
+        </rule>
+
+    </rules>
+</profile>

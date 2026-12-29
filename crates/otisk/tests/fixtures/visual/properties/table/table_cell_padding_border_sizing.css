@@ -1,0 +1,8 @@
+/* cell padding + border included in cell box sizing (Issue 168/374) —
+   a generous 14pt padding and a 3pt border must both enlarge each
+   cell's box so neither the text nor the border line is clipped, and
+   the column width accounts for padding+border on top of content. Pins
+   the content + padding + border accumulation per cell. */
+body { font-size: 12pt; }
+table { border-collapse: separate; border-spacing: 0; }
+td { border: 3pt solid #1437a6; padding: 14pt; background: #eef; }

@@ -1,0 +1,46 @@
+[package]
+# Vendored copy of the resvg 0.47.0 release from crates.io, unchanged but for
+# this manifest. It takes the types of `usvg`, so it has to be built on our
+# copy of that (`crates/usvg/`), and a `[patch]` would not reach a project that
+# depends on the engine. The package has a name of its own; the library keeps
+# `resvg`. See `NOTICE` for attribution.
+name = "otisk-resvg"
+version = "0.47.0"
+edition = "2024"
+rust-version.workspace = true
+license = "Apache-2.0 OR MIT"
+publish = false
+description = "Vendored copy of resvg 0.47.0 (github.com/linebender/resvg), an SVG rendering library."
+repository = "https://github.com/linebender/resvg"
+
+[lib]
+name = "resvg"
+bench = false
+doctest = false
+
+[features]
+# As upstream, but for the command-line tool, which is not vendored.
+default = ["text", "system-fonts", "memmap-fonts", "raster-images"]
+text = ["usvg/text"]
+system-fonts = ["usvg/system-fonts"]
+memmap-fonts = ["usvg/memmap-fonts"]
+raster-images = ["dep:gif", "dep:image-webp", "dep:zune-jpeg"]
+
+[dependencies]
+gif = { version = "0.14.1", optional = true }
+image-webp = { version = "0.2.4", optional = true }
+log = "0.4"
+rgb = "0.8"
+svgtypes = "0.16.1"
+tiny-skia = "0.12.0"
+usvg = { workspace = true }
+zune-jpeg = { version = "0.5.8", optional = true }
+
+# The sources stay as upstream has them: a trait of `rgb` they use is
+# deprecated, and one of its methods has the name of an unstable one.
+[lints.rust]
+deprecated = "allow"
+unstable_name_collisions = "allow"
+
+[lints.clippy]
+all = { level = "allow", priority = -1 }

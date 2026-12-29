@@ -1,0 +1,4 @@
+/* color_mix_oklch: `color-mix(in oklch, red, blue)` interpolates in
+   OKLCH (perceptual; Issue 132) — a more saturated transition than the
+   sRGB mix. Pins the OKLCH (shorter-hue default) branch of mix_colors. */
+.panel { width: 240pt; height: 48pt; background-color: color-mix(in oklch, red, blue); color: white; font: 14pt sans-serif; padding: 8pt; }

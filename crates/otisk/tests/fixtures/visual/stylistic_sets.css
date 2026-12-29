@@ -1,0 +1,17 @@
+/* Issue 83 — stylistic sets ss01..ss20 + character variants cv01..cv99.
+ *
+ * Three paragraphs share the same content but differ in their
+ * font-feature settings. The bundled Noto Sans Regular (assets/font.ttf)
+ * has an `ss04` lookup that substitutes the default `I` and `J` glyphs
+ * with stylistic alternates. The first paragraph is the baseline (no
+ * feature toggles); the second declares `font-feature-settings: "ss04" 1`
+ * and the third reaches the same lookup through CSS Fonts 4's
+ * `font-variant-alternates: styleset(4)`. The two latter paragraphs
+ * render `IJ` with the alternate glyph form; the first uses the default.
+ * The visual diff between the first and the latter two pins the
+ * stylistic-set toggle reaching the rustybuzz feature array.
+ */
+body { font-size: 12pt; }
+p { margin-top: 0.5em; margin-bottom: 0.5em; }
+p.ss04 { font-feature-settings: "ss04" 1; }
+p.fvalts { font-variant-alternates: styleset(4); }

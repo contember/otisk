@@ -1,0 +1,6 @@
+/* device_cmyk_solid: `device-cmyk(0 1 1 0)` (Issue 262) — a solid
+   CMYK fill. Under the default sRGB output profile the engine renders
+   the naive CMYK->sRGB preview (1-c)*(1-k) = red. ENGINE-REFERENCE:
+   Chrome has no CMYK colour support, so there is no Chrome oracle;
+   the golden pins the engine's preview rendering. */
+.panel { width: 240pt; height: 48pt; background-color: device-cmyk(0 1 1 0); color: white; font: 14pt sans-serif; padding: 8pt; }

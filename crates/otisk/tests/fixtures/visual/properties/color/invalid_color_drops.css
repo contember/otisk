@@ -1,0 +1,5 @@
+/* invalid_color_drops: an invalid colour token makes the whole
+   declaration invalid, so it is dropped and the cascade keeps the
+   prior `background-color: green` (CSS error recovery / Issue 386).
+   The panel must render GREEN, not the bogus value. */
+.panel { width: 240pt; height: 48pt; background-color: green; background-color: notacolor; color: white; font: 14pt sans-serif; padding: 8pt; }

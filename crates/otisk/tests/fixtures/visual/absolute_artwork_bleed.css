@@ -1,0 +1,21 @@
+/* absolute_artwork_bleed: two page-sized sheets with absolutely
+ * positioned artwork that reaches into the bleed. The band stays at the
+ * foot of page 1 and nothing of it shows on page 2; the cover, border and
+ * text included, is whole on page 2 and nothing of it shows on page 1. */
+@page { size: 120mm 80mm; margin: 0; bleed: 4mm; marks: crop; }
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 12pt; }
+h1 { margin: 0; padding: 10mm 10mm 4mm; font-size: 20pt; color: #800020; }
+p { margin: 0 10mm; }
+.sheet { position: relative; width: 120mm; height: 80mm; }
+.sheet + .sheet { break-before: page; }
+.foot {
+  position: absolute; left: -4mm; bottom: -4mm; width: 128mm; height: 20mm;
+  background: #ffb000;
+}
+.cover {
+  position: absolute; left: -4mm; top: -4mm; width: 128mm; height: 88mm;
+  background: teal; border: 2mm solid navy;
+}
+.last { position: absolute; left: 4mm; bottom: 8mm; color: white; }
+.over { position: relative; color: white; }

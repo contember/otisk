@@ -1,0 +1,153 @@
+[package]
+name = "otisk-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+rust-version.workspace = true
+description = "otisk-server: HTTP service wrapping the otisk PDF/X-4 engine (content-addressed assets + POST /render)"
+
+# A long-running HTTP service that is host-native only: axum/tokio/hyper do
+# NOT compile for `wasm32-unknown-unknown`, so this crate is kept out of the
+# WASM build. The CI `build-wasm` job excludes it with
+# `--exclude otisk-server` (see .github/workflows/ci.yml); a plain host
+# `cargo build` does build it, as one of the root `default-members`.
+
+# The crate is BOTH a library (so integration tests can `oneshot` the router
+# without a real socket, via `otisk_server::build_app`) and a binary (the
+# long-running server). `main.rs` is a thin wrapper over the lib's `serve`.
+[lib]
+name = "otisk_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "otisk-server"
+path = "src/main.rs"
+
+[features]
+# The default build pulls no cloud SDK: the in-memory and durable-disk
+# backends have no external dependency.
+default = []
+# `s3`: the object-store (S3/R2) backend, and the only cloud-SDK dependency.
+# With it, `OTISK_STORE_BACKEND=s3` constructs an `AmazonS3`-backed store (a
+# custom endpoint points it at Cloudflare R2 in prod, MinIO in test); without
+# it, selecting `s3` is a hard startup error.
+s3 = ["dep:object_store"]
+
+[dependencies]
+# The in-workspace engine, called in-process. No version constraint: always
+# built against the engine next to it in this repository.
+#
+# `raster-preview` is on unconditionally, not behind a server feature:
+# `POST /render` advertises `png`/`jpeg` in its `415` body and in
+# `docs/http-api.md`, and a build that advertised them without being able to
+# produce them would give a plausible, wrong answer. This crate is not part of
+# the WASM build, so the bundle budget is unaffected.
+otisk = { path = "../otisk", features = ["raster-preview"] }
+
+# PNG / JPEG encoders for the raster output formats. Same version and
+# features the engine already links, so this adds no crate to the graph. This
+# crate only ever encodes, from an RGBA8 buffer the engine produced.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+# CRC-32 for the stored ZIP a multi-page raster answers with (GH #199). Already
+# in the graph through `png`, so this adds no crate.
+crc32fast = "1"
+
+# axum: the HTTP framework. `tokio` brings the multi-threaded runtime + the
+# blocking pool we offload the synchronous, CPU-bound render onto via
+# `spawn_blocking`. `tower` / `tower-http` give us the request-id + trace
+# middleware and the `oneshot` test harness.
+# axum 0.8 uses the `{param}` path-capture syntax (0.7 used `:param`). The
+# server's only path param is the asset `{sha256}`.
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync", "time", "net"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["trace", "request-id", "util"] }
+
+# The outbound HTTP client for async-job callbacks. `hyper` + `hyper-util` +
+# `http-body-util` are already in the graph as axum's own transport; naming
+# them here only turns on hyper's `client` feature and hyper-util's `tokio`
+# adapter. reqwest / ureq are not used: `ureq` is blocking, and both bring a
+# TLS stack and a connection pool the server does not otherwise want.
+#
+# The low-level client is also what makes the SSRF containment hold: we call
+# `TcpStream::connect(validated_addr)`, so the connection is pinned to the
+# address the egress policy approved (no second DNS lookup, so no rebinding
+# window); there is no redirect machinery to disable; and the response read is
+# bounded by our own loop. The cost is that no TLS stack is linked, so
+# callback URLs are `http://` only; an `https://` URL is refused at submit
+# rather than silently downgraded (see `callback.rs`).
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+
+# JSON request/response shapes for `POST /render` and the structured error
+# bodies. The structs derive `Deserialize` / `Serialize` and axum does the
+# (de)serialisation; `serde_json` also serialises the callback notification
+# body in `src/callback.rs`. axum already depends on both.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Structured logging. `tracing-subscriber` reads `RUST_LOG` / `OTISK_LOG`
+# via the env filter so operators tune verbosity without a redeploy.
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Content-addressing: hash the uploaded asset body and compare to the path
+# key. `sha2` 0.10 is the line otisk-box-tree already uses. Lower-hex
+# formatting of the digest is a small local helper (`hash.rs`) rather than a
+# dependency.
+sha2 = "0.10"
+
+# `bytes::Bytes` is axum's body type and lets the store hold asset payloads
+# behind cheap refcounted clones: the same buffer is shared between the store,
+# the pin set and the per-request resolver population.
+bytes = "1"
+
+# `#[async_trait]` boxes the `AssetStore` trait's futures so the trait stays
+# dyn-compatible: the store is async (for the object-store backend) and is
+# consumed as `Arc<dyn AssetStore>`, and native `async fn` in traits is not
+# object-safe.
+async-trait = "0.1"
+
+# Constant-time equality for the bearer-token check: the presented token is
+# compared against the configured set via fixed-length SHA-256 digests with
+# `ConstantTimeEq`, so a mismatch leaks no timing signal.
+subtle = "2"
+
+# OS CSPRNG for unguessable async-job ids (`jobs::JobId`): ids appear in
+# `Location` headers/logs, so they must not be enumerable.
+getrandom = "0.3"
+
+# A bounded MPMC channel for the async render-job queue (`jobs.rs`). Both ends
+# are cheaply cloneable, so every worker holds its own receiver and pulls
+# concurrently, and the channel stays open as long as any receiver survives.
+async-channel = "2"
+
+# The object-store (S3/R2) backend's only dependency, gated behind the `s3`
+# feature so the default build stays cloud-SDK-free. The `aws`
+# feature pulls `AmazonS3`/`AmazonS3Builder`; a custom endpoint points it at
+# Cloudflare R2 (prod) or MinIO (integration test). One `ObjectStore` trait
+# unifies memory/disk/s3, so the default test suite exercises the SAME backend
+# code against `object_store::memory::InMemory`, with no live S3.
+object_store = { version = "0.13", features = ["aws"], optional = true }
+
+[dev-dependencies]
+# The `s3` backend's 503-vs-404 test implements a fault-injecting
+# `object_store::ObjectStore`, whose `list` returns a
+# `futures::stream::BoxStream`.
+futures = "0.3"
+# Parse the rendered PDF in tests to confirm it is a structurally valid
+# document (matches the inspection style of the otisk test suite).
+lopdf = { workspace = true }
+# The HTTP-surface snapshot gate (`tests/http_surface.rs`) parses this crate's
+# `src/` tree and enumerates the wire surface from it: the route table in
+# `build_app`, the `ApiError` code/status maps, and the fields of every serde
+# type that reaches the wire. Same version and features as the Rust-surface
+# snapshot in `crates/otisk/tests/public_api.rs`.
+syn = { version = "2.0", features = ["full", "visit"] }
+
+[lints]
+workspace = true

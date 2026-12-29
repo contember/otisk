@@ -1,0 +1,10 @@
+/* hyphens_manual: `hyphens: manual` (the initial value) breaks long
+   words ONLY at authored U+00AD soft hyphens (&shy;), never
+   algorithmically. The narrow measure forces a break at a soft hyphen
+   with a visible "-" at the line end. Distinct from the existing
+   `hyphenated_paragraph` (hyphens: auto) fixture. */
+body { font-size: 14pt; }
+p {
+  width: 200pt;
+  hyphens: manual;
+}

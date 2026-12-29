@@ -1,0 +1,24 @@
+# `cross` configuration — Issue 471 (aarch64 release binaries).
+#
+# `cross` runs the compiler inside a target-toolchain container, and by default
+# passes through only a whitelist of environment variables. Anything the build
+# reads from the environment must be named here or it is silently EMPTY inside
+# the container.
+#
+# That matters more than it looks. `otisk`'s `ENGINE_VERSION` /`ENGINE_BUILD`
+# are `option_env!` lookups resolved at compile time, and `option_env!` yields
+# `Some("")` for a variable set to the empty string — which the constants
+# deliberately treat as absent. So a missing passthrough does not fail the
+# build: it produces a binary that quietly reports `<cargo-version>+dev` and
+# `unknown`.
+#
+# v1.6.1 shipped exactly that failure by a different route (the `binaries` job
+# never received the build args at all): a fully green publish pipeline next to
+# an artifact that could not say what it was. The publish workflow now asserts
+# the stamp landed, so a regression here fails the release rather than shipping
+# quietly — this file is the fix, and that assertion is the backstop.
+[build.env]
+passthrough = [
+    "OTISK_RELEASE_VERSION",
+    "OTISK_BUILD_SHA",
+]

@@ -1,0 +1,44 @@
+{
+  "name": "@otisk/preview",
+  "//version": "Placeholder. CI overwrites `version` from the git tag (vX.Y.Z -> X.Y.Z) before `npm publish`; see .github/workflows/publish.yml. npm versions are immutable, so the published version is whatever tag triggered the release.",
+  "version": "0.0.0-managed-by-ci",
+  "//description": "Issue 483 / 489: built `--no-default-features --features raster-preview,document-pdf`. It exports the canvas preview and `render_document_pdf`, an sRGB PDF/A-2b document, but not `render_pdf`, so it cannot make a CMYK PDF/X-4 print master. Print masters come from otisk-server / the otisk CLI. The colour code is the same on both targets; the split is about which files the package offers.",
+  "description": "Browser bindings for the otisk PDF engine: render_page_rgba / page_count for HTML5-canvas previews, and render_document_pdf for sRGB PDF/A-2b documents (wasm-bindgen). For CMYK / PDF/X-4 print output use otisk-server.",
+  "keywords": [
+    "otisk",
+    "preview",
+    "wasm",
+    "canvas",
+    "pdf",
+    "pdf-a",
+    "typesetting"
+  ],
+  "//license": "Apache-2.0 obliges us to ship its text and our NOTICE; THIRD-PARTY-NOTICES.md carries the notices of the components and data compiled into the bundle, the MPL-2.0 source pointer included.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/contember/otisk#readme",
+  "bugs": "https://github.com/contember/otisk/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/contember/otisk.git",
+    "directory": "crates/otisk-wasm"
+  },
+  "type": "module",
+  "main": "otisk_wasm.js",
+  "types": "otisk_wasm.d.ts",
+  "files": [
+    "otisk_wasm_bg.wasm",
+    "otisk_wasm.js",
+    "otisk_wasm.d.ts",
+    "LICENSE",
+    "NOTICE",
+    "THIRD-PARTY-NOTICES.md",
+    "README.md",
+    "examples/node.mjs"
+  ],
+  "sideEffects": [
+    "./snippets/*"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

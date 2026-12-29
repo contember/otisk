@@ -1,0 +1,19 @@
+/* ENGINE-REFERENCE: `blur()` is drawn, `grayscale()` is still dropped.
+ *
+ * `filter: blur()` is applied (the box is a blurred group; in the PDF an
+ * image with a soft mask, so its text is not extractable), while
+ * `grayscale()` and the other colour filters parse and are stored on the
+ * computed style (Issue 241) but are not applied: the box keeps full
+ * colour saturation. This golden pins that render; there is no Chrome
+ * twin because Chrome would also desaturate. See `filter_blur` for the
+ * Chrome-compared blur. */
+.box {
+  width: 180pt;
+  height: 80pt;
+  background-color: #2f7fbf;
+  color: #fff;
+  font-size: 18pt;
+  text-align: center;
+  line-height: 80pt;
+  filter: blur(3px) grayscale(80%);
+}

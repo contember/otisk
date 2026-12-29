@@ -1,0 +1,9 @@
+/* Issue 438 — CSS Grid via the taffy-grid bridge. Explicit line
+ * placement (`grid-column` / `grid-row`): A at column 1 / row 1, C at
+ * column 2 / row 1, and B spanning columns 1..3 on row 2. Chrome-cross-
+ * checked (see CHROME_REF_FIXTURES). */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; background-color: #f6efe6; padding: 10pt; }
+.cell { height: 40pt; background-color: #efc99c; color: #402510; font-size: 16pt; }
+.a { grid-column: 1; grid-row: 1; }
+.b { grid-column: 1 / 3; grid-row: 2; }
+.c { grid-column: 2; grid-row: 1; }

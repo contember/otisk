@@ -1,0 +1,13 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+/* The mask hides the left half and lets the right half through, so where
+   the visible half lands shows whether the mask turned with the element. */
+.m {
+  position: absolute; left: 100pt; top: 90pt; width: 200pt; height: 100pt;
+  background-color: #ff0000;
+  mask-image: url(halves.png);
+  mask-mode: luminance;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  transform: rotate(35deg);
+}

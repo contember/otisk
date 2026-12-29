@@ -1,0 +1,12 @@
+/* margin_auto: horizontal centering of a fixed-width block via
+   `margin: 0 auto`. Exercises CSS 2.1 §10.3.3 used-value resolution
+   for `auto` horizontal margins (equal split of remaining inline
+   space between left and right). */
+body { font-size: 12pt; }
+.box {
+  width: 200pt;
+  margin: 0 auto;
+  background-color: #e0ffe0;
+  border: 1pt solid #40c040;
+  padding: 8pt;
+}

@@ -1,0 +1,6 @@
+/* Issue 45 — EN + AR bidi paragraph. The Arabic run is shaped RTL via
+   rustybuzz; the bundled font has no Arabic glyph coverage so the
+   Arabic codepoints render as `.notdef` rectangles, but the bidi
+   pipeline still pulls them through. */
+body { font-size: 16pt; }
+p { padding: 24pt; }

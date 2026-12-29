@@ -1,0 +1,7 @@
+/* Issue 446 — `conic-gradient(from <angle>, …)`. The sweep starts at
+   90deg (3 o'clock) instead of 12 o'clock, rotating the whole ramp a
+   quarter turn clockwise. Exercises the `from <angle>` arm of the
+   parser + the `from_deg` rotation in the PostScript function. */
+.box { width: 200pt; height: 200pt;
+  background-image: conic-gradient(from 90deg, #f0c020, #1f8f3a, #2e5bd8, #f0c020);
+  color: #fff; font: 14pt sans-serif; }

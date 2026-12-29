@@ -1,0 +1,14 @@
+/* margin_per_side: independent margin via the four longhand
+   properties. Asymmetric values catch side-swap bugs (top↔bottom,
+   left↔right) that a uniform shorthand hides. The .anchor wrapper has
+   a visible border so the box's offset from each anchor edge is
+   measurable. */
+body { font-size: 12pt; }
+.anchor { border: 1pt solid #888; }
+.box {
+  margin-top:    10pt;
+  margin-right:  40pt;
+  margin-bottom: 30pt;
+  margin-left:   20pt;
+  background-color: #e0e0ff;
+}

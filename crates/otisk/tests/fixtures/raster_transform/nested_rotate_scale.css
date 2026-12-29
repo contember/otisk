@@ -1,0 +1,13 @@
+@page { size: 400pt 300pt; margin: 0 }
+body { margin: 0 }
+.outer {
+  position: absolute; left: 100pt; top: 70pt; width: 200pt; height: 150pt;
+  background-color: #ff0000;
+  transform: rotate(20deg);
+}
+.inner {
+  margin: 20pt; width: 80pt; height: 40pt;
+  background-color: #0000ff;
+  transform: translate(20pt, 10pt) scale(1.5);
+  transform-origin: 0 0;
+}

@@ -1,0 +1,27 @@
+<!-- visual-regression: text-extraction-oracle: skip — the lorem-ipsum body has fi/fl ligatures that the ToUnicode decomposition mangles below the threshold. -->
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>float_gallery_row</title></head>
+  <body>
+    <h1>Float gallery row (Issue 334)</h1>
+    <p class="lead">Three left-floated tiles share one band; the fourth
+       does not fit and wraps below the shortest tile of the band. The
+       body paragraph starts beside the FIRST tile and narrows around
+       the combined band.</p>
+    <div class="tile a">A</div>
+    <div class="tile b">B</div>
+    <div class="tile c">C</div>
+    <div class="tile d">D</div>
+    <p class="body">Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+       Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
+       nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
+       reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+       pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
+       culpa qui officia deserunt mollit anim id est laborum.</p>
+    <p class="cleared">Cleared paragraph: `clear: both` advances past
+       the bottom of every tile in the gallery, including the wrapped
+       fourth one.</p>
+  </body>
+</html>

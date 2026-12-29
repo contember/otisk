@@ -1,0 +1,12 @@
+/* Issue 399 — Czech-book shape: justified narrow column, lang="cs"
+   (keep locale → long K-P path). The justify stretch makes any
+   double-wide collapsed gap (the pre-399 per-segment whitespace
+   collapse) visibly shift every following word, so the golden pins
+   the cross-boundary single-Glue collapse plus the Issue 306/309
+   keeps (`v` never line-final, `10 kg` / `250 mm` / `25 %` never
+   split). */
+body { font-size: 12pt; }
+p {
+  width: 220pt;
+  text-align: justify;
+}

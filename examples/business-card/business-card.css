@@ -1,0 +1,189 @@
+/* Bundled font faces — engine + Chrome both load the same bytes via this @font-face,
+ * so side-by-side comparison via xtask/regen-example-chrome.sh isn't muddied by
+ * system-font drift. Update via the bundled files at assets/ if regenerating. */
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSans-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 700;
+  src: url("assets/NotoSans-Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  src: url("assets/NotoSans-VariableFont_wdth_wght.ttf") format("truetype-variations");
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansArabic-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans CJK JP";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansCJKjp-Regular-subset.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Noto Sans Hebrew";
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/NotoSansHebrew-Regular.ttf") format("truetype");
+}
+
+/* Business card — Phase C example #1.
+ *
+ * Print-ready 3.5 in x 2 in (88.9 mm x 50.8 mm) double-sided business
+ * card. Two sections (`card-front` / `card-back`) sit on two
+ * single-card pages — `break-before: page` forces the front /
+ * back split.
+ *
+ * Exercises:
+ *   - Custom @page { size: ... } in inches (smallest page size in
+ *     the gallery — 3.5in x 2in instead of the A4 default).
+ *   - @page { bleed: 3mm; marks: crop cross; } — print-shop bleed +
+ *     crop ticks (TrimBox vs. MediaBox).
+ *   - break-before: page — front + back as two distinct pages.
+ *   - Mixed bold weight via the bundled Noto Sans Regular + Bold.
+ *   - Solid-fill background that extends to the bleed edge on the
+ *     front; subtle accent-rule on the back.
+ *
+ * Differentiation from `letterhead` (Phase B): both share the bleed
+ * + crop-marks surface, but business-card uses the smallest practical
+ * page size and a two-sided structure rather than full A4
+ * correspondence.
+ *
+ * Cross-ref: docs/tutorial.md §3 (page geometry — non-A4 sizes),
+ * §8 (multi-page + @page).
+ */
+
+@page {
+  size: 3.5in 2in;
+  margin: 5mm 6mm 5mm 6mm;
+  bleed: 3mm;
+  marks: crop cross;
+}
+
+body {
+  font-family: "Noto Sans", sans-serif;
+  font-size: 8pt;
+  color: #111;
+  margin: 0;
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* ---- Front ---- */
+
+.card-front {
+  /* Full-bleed navy background: the colour must run PAST the trim line
+   * into the 3 mm bleed so the guillotine never leaves a white sliver.
+   * Two things are needed (see docs/tutorial.md §3):
+   *   1. `width: auto` (overriding `.card`'s `width: 100%`) so the box
+   *      STRETCHES to fill its margin box. A definite width can only be
+   *      shifted by negative margins, not widened, so it cannot bleed
+   *      on both sides at once.
+   *   2. Negative top + side margins 3 mm LARGER than the @page margins
+   *      (5 mm / 6 mm): they cancel the page margin AND reach a further
+   *      3 mm to the bleed edge (the MediaBox boundary at -8.5 pt).
+   * margin-bottom stays 0 — the front card's content does not reach
+   * the bottom trim edge. The padding on the bled sides is 3 mm larger
+   * than the margin pull-out (9 mm vs the 6 mm page margin) so the
+   * TEXT stays at its original safe inset from the trim while only the
+   * background extends into the bleed — content position is unchanged,
+   * just the navy fill grows outward. */
+  width: auto;
+  margin: -8mm -9mm 0 -9mm;
+  padding: 9mm 9mm 4mm 9mm;
+  background-color: rgb(0, 51, 102);
+  color: white;
+}
+
+.card-front .brand-mark {
+  font-size: 16pt;
+  font-weight: bold;
+  letter-spacing: 2pt;
+}
+
+.card-front .brand-rule {
+  height: 0.5pt;
+  background-color: rgba(255, 255, 255, 0.55);
+  margin: 4pt 0 6pt 0;
+  width: 28pt;
+}
+
+.card-front .name {
+  font-size: 11pt;
+  font-weight: bold;
+  margin-top: 7pt;
+}
+
+.card-front .role {
+  font-size: 8pt;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 0;
+}
+
+.card-front .tag {
+  font-size: 6.5pt;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 4pt;
+  font-style: italic;
+}
+
+/* ---- Back — break to a fresh page ---- */
+
+.card-back {
+  break-before: page;
+  padding: 2pt;
+  border-top: 2pt solid rgb(0, 51, 102);
+  padding-top: 8pt;
+}
+
+.back-label {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+  color: rgb(0, 51, 102);
+  margin-bottom: 6pt;
+  font-weight: bold;
+}
+
+.contact-row {
+  font-size: 8pt;
+  line-height: 1.4;
+  margin-bottom: 2pt;
+}
+
+.contact-key {
+  display: inline-block;
+  width: 38pt;
+  color: #777;
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+}
+
+.contact-val {
+  color: #111;
+}
+
+.back-footer {
+  font-size: 6.5pt;
+  color: #777;
+  margin-top: 6pt;
+  border-top: 0.25pt solid #ccc;
+  padding-top: 4pt;
+}

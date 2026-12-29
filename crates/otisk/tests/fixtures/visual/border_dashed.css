@@ -1,0 +1,31 @@
+/* border_dashed: Issue 40 — dashed / dotted / double border styles
+   via PDF `d` (set dash pattern) operator + LineCapStyle::RoundCap
+   for dotted. */
+body { font-size: 12pt; }
+h1 { margin-top: 0; margin-bottom: 12pt; }
+.dashed {
+  width: 220pt;
+  height: 30pt;
+  padding: 6pt;
+  margin-bottom: 12pt;
+  border-width: 2pt;
+  border-style: dashed;
+  border-color: rgb(0, 0, 0);
+}
+.dotted {
+  width: 220pt;
+  height: 30pt;
+  padding: 6pt;
+  margin-bottom: 12pt;
+  border-width: 3pt;
+  border-style: dotted;
+  border-color: rgb(102, 102, 102);
+}
+.double {
+  width: 220pt;
+  height: 30pt;
+  padding: 6pt;
+  border-width: 6pt;
+  border-style: double;
+  border-color: rgb(0, 0, 0);
+}

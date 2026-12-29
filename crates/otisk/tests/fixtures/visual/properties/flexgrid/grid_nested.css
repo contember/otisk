@@ -1,0 +1,7 @@
+/* Issue 438 — CSS Grid via the taffy-grid bridge. A grid nested inside
+ * a grid item: the outer two-column grid holds an outer cell and an
+ * inner grid container; the inner container lays its own two items into
+ * a two-column track. Chrome-cross-checked (see CHROME_REF_FIXTURES). */
+.outer { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; background-color: #f6efe6; padding: 10pt; }
+.inner { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt; background-color: #e7d3b3; padding: 6pt; }
+.cell { height: 36pt; background-color: #efc99c; color: #402510; font-size: 14pt; }

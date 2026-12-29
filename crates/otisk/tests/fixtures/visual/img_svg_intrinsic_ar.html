@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- reference-renderer: chrome -->
+<html>
+  <head><title>img_svg_intrinsic_ar</title></head>
+  <body>
+    <h1>SVG intrinsic aspect ratio (Issue 385)</h1>
+    <p>The SVG below declares <code>width="160"</code> + <code>viewBox="0 0 200 100"</code>
+       but NO <code>height</code> attribute, and the <code>&lt;img&gt;</code> sets no CSS
+       width/height. CSS intrinsic sizing derives the height from the viewBox aspect
+       ratio (2:1) → 160&times;80. usvg's SVG-spec sizing would stretch it to 160&times;100.</p>
+    <img src="assets/ar-band.svg">
+    <p>The band above must be exactly half as tall as it is wide (the diagonal hits
+       the bottom-right corner; the orange circle is round, not an ellipse).</p>
+  </body>
+</html>
