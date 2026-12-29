@@ -359,13 +359,17 @@ jobs:
           wasm=$(features otisk-wasm | tr '\n' ' ')
           echo "features: $wasm$otisk"
           cargo build -p otisk-wasm --features "$wasm$otisk" --target wasm32-unknown-unknown --locked
-      # Issue 489: the exact feature set the publish job ships as
-      # `@otisk/preview`. The steps above build defaults and everything; this
-      # combination (no `pdf-export`) was otherwise first compiled at release
-      # time. `issue_483_preview_bundle_surface.rs` fails if this list stops
+      # Issue 489: the exact feature sets the publish job ships as
+      # `@otisk/preview` and `@otisk/preview/slim`. The steps above build
+      # defaults and everything; these combinations (no `pdf-export`) were
+      # otherwise first compiled at release time.
+      # `issue_483_preview_bundle_surface.rs` fails if these lists stop
       # matching publish.yml's.
-      - name: cargo build the published @otisk/preview feature set
-        run: cargo build -p otisk-wasm --no-default-features --features raster-preview,document-pdf --target wasm32-unknown-unknown --locked
+      - name: cargo build the published @otisk/preview feature sets
+        run: |
+          set -euo pipefail
+          cargo build -p otisk-wasm --no-default-features --features raster-preview,document-pdf --target wasm32-unknown-unknown --locked
+          cargo build -p otisk-wasm --no-default-features --features raster-preview,document-pdf,external-data --target wasm32-unknown-unknown --locked
 
   # GH #81: the declared MSRV (workspace `rust-version`) checked on that exact
   # toolchain. Every other job runs rolling stable, so a dependency bump that

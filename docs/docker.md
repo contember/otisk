@@ -207,7 +207,11 @@ on every `main` push. It builds with
 overlays the committed `crates/otisk-wasm/npm/package.json` manifest (the
 `@otisk/preview` identity, since wasm-pack regenerates the manifest from the
 `otisk-wasm` crate name), stamps the version from the tag (`vX.Y.Z` → `X.Y.Z`),
-and runs `npm publish --access public`.
+and runs `npm publish --access public`. Before that it builds the package's
+second module, `@otisk/preview/slim` (the same features plus `external-data`,
+into `pkg/slim`), adds its entry and data files with
+`crates/otisk-wasm/npm/assemble-slim.sh`, and tests the assembled package in
+Node.
 
 `--no-default-features` is load-bearing (Issue 483). Without it the default
 feature set comes along, `pdf-export` turns on, and the published package
