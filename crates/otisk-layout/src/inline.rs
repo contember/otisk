@@ -3305,11 +3305,7 @@ fn shape_slice_with_face(
     let upem = f32::from(face_wrapper.face.units_per_em());
     let scale = segment.style.font_size / upem;
 
-    let mut buf = rustybuzz::UnicodeBuffer::new();
-    buf.push_str(slice);
-    buf.set_direction(direction);
     let script = pick_rustybuzz_script(slice, direction);
-    buf.set_script(script);
     let features: Vec<rustybuzz::Feature> = build_feature_pairs(&segment.style, script)
         .into_iter()
         .map(|(tag, value)| rustybuzz::Feature::new(ttf_parser::Tag::from_bytes(&tag), value, ..))
@@ -3335,11 +3331,15 @@ fn shape_slice_with_face(
     // (attacker-controllable `@font-face`) bytes. Degrade gracefully —
     // skip shaping this run — rather than panic and abort the render.
     let glyph_buf = if eff_axes.is_empty() {
-        let Some(rb_face) = face_wrapper.rb_face() else {
+        let Some(shaped) = face_wrapper.shape(slice, direction, script, features) else {
             return Vec::new();
         };
-        rustybuzz::shape(rb_face, &features, buf)
+        shaped
     } else {
+        let mut buf = rustybuzz::UnicodeBuffer::new();
+        buf.push_str(slice);
+        buf.set_direction(direction);
+        buf.set_script(script);
         // Issue 375 — re-open the SAME collection face the loader
         // selected (`face_index` is 0 for standalone fonts, byte-identical
         // to the pre-375 path).
