@@ -34,11 +34,11 @@ then bump to:
 
 ```toml
 [dependencies]
-engine = "1.0"
+engine = { git = "…", tag = "v1.0.0" }
 ```
 
-(The crate is on crates.io as of v1.0; pre-1.0 builds are
-git-tagged but not published.)
+(The crates are not on crates.io. This repository has the tags from
+v3.7.0 on; earlier versions were released from a private one.)
 
 `cargo build` will surface every breaking change as a compile
 error or deprecation warning. Walk the errors with this document
@@ -1960,7 +1960,7 @@ If you pin PDF or raster bytes, take new baselines.
 |---|---|
 | CSS nested more than 64 levels (parentheses or at-rule blocks) | the render fails with `ResourceLimit` |
 | A selector with more than 256 combinators | the render fails with `ResourceLimit` |
-| An SVG nested more than 64 levels, in a loop, too much work, or over 64 MiB when unpacked | the SVG is left out, warning `W0020` |
+| An SVG nested more than 64 levels, in a loop, with a selector of more than 256 combinators, too much work, or over 64 MiB when unpacked | the SVG is left out, warning `W0020` |
 
 CSS written by hand stays far below this; look at generated CSS and SVGs.
 `--strict` turns `W0020` into a failed build. The other way round, `W0033`
@@ -1981,6 +1981,56 @@ an SVG takes. Render such documents in a process with limits of its own.
 
 ### 16.3 Rust code
 
+If you only build an `Engine` and call `render`, nothing here concerns you.
+Three changes can stop other code from compiling. They are in a minor under
+the exception in [`docs/versioning.md`](./versioning.md) §2.3.
+
+**The fragments in `InlineLayout.inline_block_fragments` are in an `Arc`.**
+Wrap what you put in, and clone what you take out to own it:
+
+```rust
+// 3.6
+layout.inline_block_fragments.insert(id, fragment);
+let owned: Option<InlineBlockFragment> = layout.inline_block_fragments.remove(&id);
+
+// 3.7
+layout.inline_block_fragments.insert(id, Arc::new(fragment));
+let owned: Option<InlineBlockFragment> =
+    layout.inline_block_fragments.remove(&id).map(Arc::unwrap_or_clone);
+```
+
+**`Stylesheet` has two new fields.** Fill the rest from the default:
+
+```rust
+// 3.6: every field named
+let sheet = Stylesheet { rules, /* … */ custom_properties };
+
+// 3.7
+let sheet = Stylesheet { rules, ..Default::default() };
+```
+
+If you parse a stylesheet yourself, check both fields afterwards: when one of
+them is `true`, the sheet is incomplete and should not be rendered.
+
+**The `usvg` types in `otisk::svg` come from `otisk-usvg`.** The engine now
+has its own copies of `usvg` and `resvg`, named `otisk-usvg` and
+`otisk-resvg`, and their types are not those of the published crates. If you
+work with `SvgDocument.tree` or with what `build_options` returns, change the
+dependency; the library is still called `usvg`, so your code stays the same:
+
+```toml
+# 3.6
+usvg = "0.47"
+
+# 3.7
+usvg = { package = "otisk-usvg", git = "https://github.com/contember/otisk", tag = "v3.7.0" }
+```
+
+The same goes for `resvg` (`package = "otisk-resvg"`) if you render such a
+tree with it.
+
+All the changes:
+
 | Item | Note |
 |---|---|
 | `Stylesheet.{nests_too_deep, selector_too_long}` | new fields: break a struct literal |
@@ -1989,11 +2039,14 @@ an SVG takes. Render such documents in a process with limits of its own.
 | `otisk_style::css::nesting::{MAX_CSS_NESTING, MAX_SELECTOR_COMBINATORS, nests_too_deep, has_too_many_combinators}` | the limits, to check CSS before a render |
 | `EngineInlineMeasurer::{with_deadline, timed_out}`, `InlineMeasurer::out_of_time`, `LayoutDeadline` | the time limit inside layout; the trait method has a default |
 
-The engine's `usvg` and `resvg` are now its own packages, `otisk-usvg` and
-`otisk-resvg`. Their types are not those of the published crates. If you pass
-`usvg::Options` or a `usvg::Tree` to `otisk-svg`, take them from
-`otisk-usvg`. `otisk_svg::build_options` without a resolver no longer opens
-an image's `href` as a file: use `build_options_with_resolver`.
+`otisk_svg::build_options`, which takes no resolver, no longer opens an
+image's `href` as a file: use `build_options_with_resolver`.
+
+The crates are not on crates.io. Point the git dependency at the tag:
+
+```toml
+otisk = { git = "https://github.com/contember/otisk", tag = "v3.7.0" }
+```
 
 **Do this:** change the image address, move the server and the preview to
 3.7.0 in one step, compare the documents of §16.1, and look for new `W0020`

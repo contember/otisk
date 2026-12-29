@@ -509,7 +509,7 @@ the sentence exists and that somebody had to write it.
 This section is about the **Rust crate surface**. The HTTP surface's
 definition of breaking is the same rule pointed at a wire protocol —
 §1.5.1 — and it carries a weaker cadence: there, a break may ship in a
-minor.
+minor. Here a break waits for a major, except in the cases of §2.3.
 
 A change is **breaking** if it would fail to compile or change the
 runtime semantics of code that previously compiled against the
@@ -567,6 +567,37 @@ exercise the migration guide before the production tag.
 
 A "free" major bump — one that ships no behaviour change and only
 asserts the contract — is allowed (and is exactly what v1.0 is).
+
+### 2.3 When a formally breaking change ships in a minor
+
+`otisk` re-exports the crates it is made of, so §2 also covers types that
+only the engine itself uses, such as the parsed stylesheet or the result of
+inline layout. A change there is formally breaking even when nobody who
+renders documents can notice it. Such a change may ship in a minor when all
+of this holds:
+
+- It is one of these:
+  - a field added to a struct, or a variant added to an enum, that is not
+    `#[non_exhaustive]`;
+  - a changed type of an internal item that a fix or a feature needs;
+  - a new limit that refuses input the engine cannot render safely, set far
+    above what documents use.
+- `Engine` and its builder, `RenderOptions`, `RenderResult`, the asset
+  resolvers and the exports of `@otisk/preview` keep their names and
+  signatures. Apart from such a limit, they keep their meaning too.
+- Nothing is removed or renamed. That goes through §6 and a major.
+- The change is listed under `Breaking` in the CHANGELOG with the old and the
+  new form, and [`docs/migration.md`](./migration.md) says what to do.
+
+Any other breaking change waits for a major.
+
+This is weaker than strict SemVer, and it is deliberate: the crates are not
+published on crates.io, and a major for every such change would make the
+major number say nothing. 3.7.0 is the first release under this rule. Earlier
+minors shipped such changes before it was written down; the notes of 3.4.0 to
+3.6.0 name them in the introduction, not under `Breaking`. If your Rust code
+works with the engine's internal types, depend on an exact tag and read
+`Breaking` before you move to another one.
 
 ---
 
@@ -798,3 +829,6 @@ In [GitHub Issues](https://github.com/contember/otisk/issues). A bug
 report needs the smallest HTML + CSS that shows the bug, the PDF you
 got and what you expected instead, and the engine version. A fixed bug
 gets a test, so it cannot come back silently.
+
+A vulnerability does not go into an issue: [`SECURITY.md`](../SECURITY.md)
+says how to report it privately.

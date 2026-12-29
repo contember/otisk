@@ -69,8 +69,16 @@ Tags produced by the `docker` and `docker-server` jobs in
 | Trigger                | Tags                                                        |
 |------------------------|------------------------------------------------------------|
 | push to `main`         | `latest`, `sha-<short>`                                     |
-| push of a `vX.Y.Z` tag | `X.Y.Z`, `X.Y`, `sha-<short>`                               |
-| `workflow_dispatch`    | `sha-<short>`                                               |
+| push of a `vX.Y.Z` tag | `X.Y.Z`, `X.Y`, `latest`, `sha-<short>`                     |
+| `workflow_dispatch`    | `sha-<short>`; from `main` also `latest`                    |
+
+`latest` is whatever was built last, a release or a commit on `main`. Pin a
+version for anything that has to stay the same:
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/contember/otisk:3.7.0 \
+  render page.html page.css --out page.pdf
+```
 
 ### Visibility
 
@@ -115,9 +123,9 @@ container; without it they arrive empty and the binary silently reports
 
 ```console
 $ otisk --version
-otisk 1.6.2
+otisk 3.7.0
 $ otisk-server --version
-otisk-server 1.6.2 (9f3c1ab…)
+otisk-server 3.7.0 (9f3c1ab…)
 ```
 
 Both report `ENGINE_VERSION`, the same constant `/healthz` and the WASM
@@ -161,12 +169,13 @@ tar xzf "otisk-server-$VER-aarch64-linux-musl.tar.gz"
 ## Releases
 
 [`.github/workflows/publish.yml`](../.github/workflows/publish.yml) is the single
-coordinated release workflow. A `v*` git tag publishes **both** release artifacts
-together, at the same version:
+coordinated release workflow. A `v*` git tag publishes everything together, at
+the same version:
 
-- the versioned Docker image to ghcr (`docker` job), and
+- the two Docker images to ghcr (`docker` and `docker-server` jobs),
 - the raster-preview WASM bundle to public npm as
-  [`@otisk/preview`](https://www.npmjs.com/package/@otisk/preview) (`wasm` job).
+  [`@otisk/preview`](https://www.npmjs.com/package/@otisk/preview) (`wasm` job),
+- the Linux binaries to the GitHub Release (`binaries` job).
 
 Cut a release:
 
@@ -174,8 +183,10 @@ Cut a release:
 git tag v1.2.3 && git push origin v1.2.3
 ```
 
-This produces `ghcr.io/contember/otisk:1.2.3` (plus `1.2` / `sha-<short>`)
-**and** `@otisk/preview@1.2.3` on npm.
+This produces `ghcr.io/contember/otisk:1.2.3` and
+`ghcr.io/contember/otisk-server:1.2.3` (plus `1.2`, `latest` and
+`sha-<short>`), `@otisk/preview@1.2.3` on npm, and the binaries on the
+releases page.
 
 ### The jobs
 

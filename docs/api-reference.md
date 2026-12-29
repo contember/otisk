@@ -39,7 +39,7 @@ placeholder.
 
 ```toml
 [dependencies]
-otisk = { git = "https://github.com/contember/otisk" }
+otisk = { git = "https://github.com/contember/otisk", tag = "v3.7.0" }
 ```
 
 The crate is pure Rust, has no system-library dependencies (no libpng,
