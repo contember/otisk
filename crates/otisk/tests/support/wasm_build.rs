@@ -18,7 +18,14 @@ use std::process::Command;
 /// every subsequent run on the same checkout is near-instant because
 /// the recursive cargo's own incremental cache lives at
 /// `target/otisk-wasm-parity/`.
+#[allow(dead_code)] // `wasm_slim` names its features itself.
 pub fn build_parity_wasm(workspace_root: &Path) -> PathBuf {
+    build_wasm(workspace_root, "parity_export")
+}
+
+/// [`build_parity_wasm`] with other features. The next build puts its module
+/// at the same path, so read one before asking for another.
+pub fn build_wasm(workspace_root: &Path, features: &str) -> PathBuf {
     let target_dir = workspace_root.join("target").join("otisk-wasm-parity");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
     let mut command = Command::new(&cargo);
@@ -43,7 +50,7 @@ pub fn build_parity_wasm(workspace_root: &Path) -> PathBuf {
         // exactly one entry point: the raw C-ABI `render_pdf_raw`.
         .arg("--no-default-features")
         .arg("--features")
-        .arg("parity_export")
+        .arg(features)
         .arg("--target-dir")
         .arg(&target_dir)
         .current_dir(workspace_root)
@@ -51,7 +58,7 @@ pub fn build_parity_wasm(workspace_root: &Path) -> PathBuf {
         .expect("failed to invoke cargo for WASM build");
     assert!(
         status.success(),
-        "cargo build (wasm32) for otisk-wasm --features parity_export failed",
+        "cargo build (wasm32) for otisk-wasm --features {features} failed",
     );
     target_dir
         .join("wasm32-unknown-unknown")

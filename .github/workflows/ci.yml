@@ -672,10 +672,12 @@ jobs:
         uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
           key: wasm-parity-linux
-      - name: cargo test -p otisk --features wasm_parity --test wasm_parity
+      # `wasm_slim` compares the build without data files (`@otisk/preview/slim`)
+      # with the full one.
+      - name: cargo test -p otisk --features wasm_parity --test wasm_parity --test wasm_slim
         run: |
           cargo test -p otisk --features wasm_parity --locked \
-            --test wasm_parity -- --nocapture
+            --test wasm_parity --test wasm_slim -- --nocapture
 
   # Coverage-guided fuzzing (see fuzz/README.md).
   #
