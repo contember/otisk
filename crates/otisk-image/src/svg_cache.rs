@@ -25,8 +25,8 @@
 //! records every href it asked for and what came back. A hit re-resolves
 //! those hrefs and is used only when every answer is unchanged; otherwise
 //! the SVG is parsed again and the entry replaced. Parsing without a
-//! resolver is never cached: usvg then reads hrefs from the filesystem,
-//! which no key could cover.
+//! resolver is not cached: there are no answers to record, and hrefs then
+//! resolve to nothing.
 //!
 //! ## Memory
 //!
@@ -384,7 +384,7 @@ mod tests {
             &tree_of(MARKUP, &cascade, Some(&changed))
         ));
 
-        // Without a resolver usvg reads hrefs itself: never cached.
+        // Without a resolver nothing is cached.
         let bare = tree_of(MARKUP, &cascade, None);
         assert!(!Arc::ptr_eq(&bare, &tree_of(MARKUP, &cascade, None)));
     }
