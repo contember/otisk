@@ -89,6 +89,11 @@ struct PlanKey {
 /// script and each set of features.
 const MAX_PLANS: usize = 16;
 
+/// The longest feature list a kept plan may have. A plan holds its whole list,
+/// `font-feature-settings` has no length limit, and the bundled faces live as
+/// long as the process, so a plan with a longer list is dropped after its run.
+const MAX_KEPT_FEATURES: usize = 64;
+
 impl FontFace {
     /// A face to register where the bundled font `item` belongs while its
     /// file is missing. It keeps a render going so that the render can name
@@ -149,11 +154,13 @@ impl FontFace {
                 None,
                 &key.features,
             ));
-            let mut plans = plans();
-            if plans.len() >= MAX_PLANS {
-                plans.clear();
+            if key.features.len() <= MAX_KEPT_FEATURES {
+                let mut plans = plans();
+                if plans.len() >= MAX_PLANS {
+                    plans.clear();
+                }
+                plans.push((key, Arc::clone(&plan)));
             }
-            plans.push((key, Arc::clone(&plan)));
             plan
         });
         let mut buffer = rustybuzz::UnicodeBuffer::new();
@@ -734,6 +741,41 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// The length of a feature list is up to the document, so a long one must
+    /// not stay in the face. It still has to take effect.
+    #[test]
+    fn a_plan_with_a_long_feature_list_is_not_kept() {
+        use rustybuzz::{script, Direction, Feature};
+        let font = FontFace::from_static(crate::cache::DEFAULT_FONT_BYTES).expect("parses");
+        let feature = |tag: &[u8; 4], value| {
+            Feature::new(rustybuzz::ttf_parser::Tag::from_bytes(tag), value, ..)
+        };
+        // Kerning off, then tags the font does not have.
+        let list = |len: usize| {
+            let unknown = (b'!'..=b'~').map(|c| feature(&[b'Z', b'Z', b'Z', c], 1));
+            let list: Vec<_> = std::iter::once(feature(b"kern", 0))
+                .chain(unknown)
+                .take(len)
+                .collect();
+            assert_eq!(list.len(), len);
+            list
+        };
+        let advances = |features| {
+            let shaped = font
+                .shape("AVATAR", Direction::LeftToRight, script::LATIN, features)
+                .expect("shapes");
+            let positions = shaped.glyph_positions().iter();
+            positions.map(|p| p.x_advance).collect::<Vec<_>>()
+        };
+        let kept = || font.plans.lock().expect("not poisoned").len();
+
+        let long = advances(list(MAX_KEPT_FEATURES + 1));
+        assert_eq!(kept(), 0);
+        assert_eq!(long, advances(list(MAX_KEPT_FEATURES)));
+        assert_eq!(kept(), 1);
+        assert_ne!(long, advances(vec![]), "the font kerns this text");
     }
 
     /// A malformed TrueType-Collection header that makes `ttf-parser`

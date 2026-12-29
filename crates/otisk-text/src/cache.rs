@@ -818,8 +818,9 @@ pub(crate) fn canonical_axes_bytes(axes: &std::collections::BTreeMap<[u8; 4], f3
 /// re-read 1.3 MB of fonts each time and, until GH #187, leaked a copy of
 /// each one, which is most of what a long-lived `@otisk/preview` lost per
 /// render. Sharing the faces also shares each face's cached rustybuzz
-/// face across renders. A face is immutable once parsed (its one lazy
-/// field is a `OnceLock`), so sharing it changes no output.
+/// face and shape plans across renders. That changes no output: the
+/// rustybuzz face depends only on the font, and a plan only on the font
+/// and the key it is looked up by.
 ///
 /// In a build that leaves its data out, a font the host has not supplied yet
 /// is a stand-in ([`FontFace::stand_in`]), and the next render after
