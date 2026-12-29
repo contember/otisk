@@ -177,6 +177,27 @@ impl Guest {
         self.answer(written)
     }
 
+    /// A PDF with the FOGRA39 output intent, which the npm package cannot
+    /// make and an `external-data` build with `pdf-export` can.
+    fn render_fogra39(&mut self, document: &Document) -> Result<Vec<u8>, String> {
+        let mut offset = 0;
+        let (html, html_len) = self.put(&mut offset, document.html.as_bytes());
+        let (out, cap) = (self.out(), OUTPUT_CAP as i32);
+        let written = self
+            .instance
+            .get_typed_func::<(i32, i32, i32, i32, f32, i32, i32, u32, i32, i32), i32>(
+                &mut self.store,
+                "render_pdf_raw_with_assets_and_profile",
+            )
+            .expect("the PDF export with a profile")
+            .call(
+                &mut self.store,
+                (html, html_len, html, 0, 5.0, html, 0, 1, out, cap),
+            )
+            .map_err(|trap| format!("trap: {trap:#}"))?;
+        self.answer(written)
+    }
+
     fn supply(&mut self, name: &str, bytes: &[u8]) -> Result<(), String> {
         let mut offset = 0;
         let (name, name_len) = self.put(&mut offset, name.as_bytes());
@@ -543,6 +564,69 @@ fn a_wrong_file_is_refused_and_the_instance_goes_on() {
         pdf,
         Guest::new(&modules().full).render(&document, Output::Pdf)
     );
+}
+
+/// A failed render must leave nothing made with a stand-in for a later one on
+/// the same instance.
+///
+/// The first document records the default font as missing with its first SVG,
+/// so what its second one reads is not recorded any more, and usvg finds that
+/// text's glyphs in the document's own font. The second document is that SVG
+/// alone.
+#[test]
+fn an_svg_laid_out_with_a_stand_in_is_not_reused() {
+    let first = "<svg width='200' height='40'><text x='5' y='20' font-family='Noto Sans' \
+                 font-size='12'>First</text></svg>";
+    let second = "<svg width='200' height='40'><text x='5' y='20' \
+                  font-family='Noto Sans Variable' font-size='12'>Second</text></svg>";
+    let document = |name: &str, body: &str| {
+        let font = "<style>@font-face { font-family: Brand; src: url(brand.ttf) } \
+                    body { font-family: Brand }</style>";
+        let mut document = Document::inline(name, &format!("{font}{body}"));
+        let brand = data_file(DataItem::Bold).to_vec();
+        document.assets.push(("brand.ttf".to_owned(), brand));
+        document
+    };
+    let both = document("both", &format!("{first}{second}"));
+    let alone = document("alone", second);
+    for output in OUTPUTS {
+        let mut guest = Guest::new(&modules().slim);
+        let error = guest.render(&both, output).expect_err("missing");
+        let missing = missing_in(&error).expect("names the files");
+        assert!(missing.contains(&DataItem::Regular), "{missing:?}");
+
+        let error = guest.render(&alone, output).map(|bytes| bytes.len());
+        let missing = missing_in(&error.expect_err("the font is still missing"));
+        let missing = missing.expect("names the files");
+        assert!(missing.contains(&DataItem::Variable), "{missing:?}");
+        for item in missing {
+            guest
+                .supply(item.name(), data_file(item))
+                .expect("accepted");
+        }
+        let full = Guest::new(&modules().full).render(&alone, output);
+        assert!(full.is_ok() && guest.render(&alone, output) == full);
+    }
+}
+
+/// The output intent's profile is compressed once per process, so a render
+/// that lacks it must not get that far.
+#[test]
+fn a_missing_output_intent_profile_is_not_kept() {
+    let document = Document::inline("plain", "<p>Text</p>");
+    let mut guest = Guest::new(&modules().slim);
+    // All but the profile, so that nothing else stops the first attempt.
+    let regular = DataItem::Regular;
+    guest
+        .supply(regular.name(), data_file(regular))
+        .expect("accepted");
+    let error = guest.render_fogra39(&document).expect_err("missing");
+    assert_eq!(missing_in(&error), Some(vec![DataItem::Fogra39]));
+    guest
+        .supply(DataItem::Fogra39.name(), data_file(DataItem::Fogra39))
+        .expect("accepted");
+    let full = Guest::new(&modules().full).render_fogra39(&document);
+    assert!(full.is_ok() && guest.render_fogra39(&document) == full);
 }
 
 /// Every HTML file under `dir`, with the stylesheet beside it and the files

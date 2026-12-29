@@ -21,7 +21,7 @@ pub mod cache;
 pub mod data;
 pub mod data_url;
 
-//`HttpResolver` is a blocking socket client, so it cannot exist in
+// `HttpResolver` is a blocking socket client, so it cannot exist in
 // a browser. On wasm the module is swapped for a stub that fails the build
 // with a message naming that constraint. The target condition must match the
 // one that drops `ureq` in Cargo.toml.

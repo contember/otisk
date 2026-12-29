@@ -162,7 +162,13 @@
 [cfg=raster-preview] pub struct otisk_page::raster::RasterPage
 [cfg=raster-preview] pub variant otisk_page::raster::Backdrop::Paper
 [cfg=raster-preview] pub variant otisk_page::raster::Backdrop::Transparent
+[hidden] pub const otisk_asset::data::STAND_IN_PREFIX: &str
 [hidden] pub field otisk_layout::inline::LineFragment.natural_width_pt
+[hidden] pub fn otisk_asset::data::any_missing() -> bool
+[hidden] pub fn otisk_asset::data::bytes(DataItem, &[u8]) -> Option<&[u8]>
+[hidden] pub fn otisk_asset::data::count_stand_in_read()
+[hidden] pub fn otisk_asset::data::missing_reads() -> u32
+[hidden] pub fn otisk_asset::data::record_missing(DataItem)
 [hidden] pub fn otisk_page::assemble::layout_document_probed(&BoxArena, PageSize, Margins, PageBase, &dyn FontProvider, u32, &BTreeMap<BoxId, LinkTarget>, &BTreeMap<BoxId, String>, &[otisk_box_tree::HeadingEntry], &[otisk_box_tree::FootnoteEntry], &[otisk_box_tree::EndnoteEntry], &[otisk_box_tree::FloatEntry], &[otisk_style::css::ParsedPageRule], Option<&otisk_style::css::ParsedEndnotesAtRule>, bool, bool, bool, Option<&AssembleDeadline>, Option<&mut LayoutProbe>) -> Result<Document, AssembleTimeout>
 [hidden] pub method otisk_page::layout_probe::LayoutProbe::new(&BoxArena, impl IntoIterator<Item = BoxId>) -> Self
 [hidden] pub method otisk_page::layout_probe::LayoutProbe::resolve(&self, &BoxArena, &Document, usize) -> Option<BTreeMap<BoxId, MeasuredBox>>
@@ -210,7 +216,6 @@ pub const otisk::ENGINE_VERSION: &str
 pub const otisk::FONT_DIR_ERROR_PATH_CAP: usize
 pub const otisk_asset::cache::DEFAULT_MAX_ENTRIES: usize
 pub const otisk_asset::data::LEFT_OUT: bool
-pub const otisk_asset::data::STAND_IN_PREFIX: &str
 pub const otisk_asset::data_url::DEFAULT_MAX_DATA_URL_BYTES: usize
 pub const otisk_asset::data_url::URL_DIAG_PREFIX: usize
 pub const otisk_box_tree::build::DEFAULT_FOLIO_PLACEHOLDER_DIGITS: usize
@@ -1770,10 +1775,6 @@ pub field otisk_text::loader::LoadedFace.weight
 pub fn otisk::color_bridge::build_color_profile_registry(&Stylesheet, &dyn AssetResolver) -> (BTreeMap<String, IccProfile>, Vec<ColorProfileLoadFailure>)
 pub fn otisk::color_bridge::build_spot_color_registry(&Stylesheet, &IccProfileRegistry) -> SpotColorRegistry
 pub fn otisk_asset::cache::mime_hint(&str) -> Option<MimeHint>
-pub fn otisk_asset::data::any_missing() -> bool
-pub fn otisk_asset::data::bytes(DataItem, &[u8]) -> Option<&[u8]>
-pub fn otisk_asset::data::missing_reads() -> u32
-pub fn otisk_asset::data::record_missing(DataItem)
 pub fn otisk_asset::data::supply(&str, &[u8]) -> Result<(), SupplyError>
 pub fn otisk_asset::data::watch<T>(impl FnOnce() -> T) -> (T, Vec<DataItem>)
 pub fn otisk_asset::data_url::decode_data_url(&str, usize) -> Result<Vec<u8>, DataUrlError>

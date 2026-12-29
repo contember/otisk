@@ -27,6 +27,7 @@ pub const LEFT_OUT: bool = cfg!(all(feature = "external-data", target_arch = "wa
 /// Starts the PostScript name of a missing font in an SVG font database.
 /// Code that walks every face skips the ones named so: reading their bytes
 /// would count as needing the font.
+#[doc(hidden)]
 pub const STAND_IN_PREFIX: &str = "otisk-missing:";
 
 /// One data file a host can supply.
@@ -174,7 +175,7 @@ static SUPPLIED: [OnceLock<&'static [u8]>; DataItem::ALL.len()] =
 /// Items recorded since the innermost [`watch`] began, one bit each.
 static MISSING: AtomicU32 = AtomicU32::new(0);
 
-/// How many times an item was recorded, ever. See [`missing_reads`].
+/// How many times a stand-in was read, ever. See [`missing_reads`].
 static MISSING_READS: AtomicU32 = AtomicU32::new(0);
 
 /// Hand over the file called `name`. It is checked first, and kept for the
@@ -197,6 +198,7 @@ pub fn supply(name: &str, bytes: &[u8]) -> Result<(), SupplyError> {
 /// The bytes of `item`: `bundled` in a build that carries its data,
 /// otherwise what the host supplied, or `None` when it has not yet. `None`
 /// is not recorded; a caller about to use the item calls [`record_missing`].
+#[doc(hidden)]
 #[must_use]
 #[inline]
 pub fn bytes(item: DataItem, bundled: &'static [u8]) -> Option<&'static [u8]> {
@@ -208,23 +210,33 @@ pub fn bytes(item: DataItem, bundled: &'static [u8]) -> Option<&'static [u8]> {
 }
 
 /// Note that the running render needed `item` and did not have it.
+#[doc(hidden)]
 pub fn record_missing(item: DataItem) {
     MISSING.fetch_or(item.bit(), Ordering::Relaxed);
+    count_stand_in_read();
+}
+
+/// Note that a stand-in was read, for [`missing_reads`] only. For a render
+/// that has already failed and cannot tell whether it needed the item.
+#[doc(hidden)]
+pub fn count_stand_in_read() {
     MISSING_READS.fetch_add(1, Ordering::Relaxed);
 }
 
 /// `true` once the running render has recorded a missing item. It can no
 /// longer succeed, so from then on a wrong guess about what else it needs
 /// costs a download or a retry, never a wrong page.
+#[doc(hidden)]
 #[must_use]
 #[inline]
 pub fn any_missing() -> bool {
     LEFT_OUT && MISSING.load(Ordering::Relaxed) != 0
 }
 
-/// A counter that moves whenever an item is recorded, also one recorded
-/// before. A cache compares it around a computation to learn whether the
-/// result was made with a stand-in.
+/// A counter that moves whenever a stand-in is read, recorded or not. A cache
+/// compares it around a computation to learn whether the result was made with
+/// one.
+#[doc(hidden)]
 #[must_use]
 pub fn missing_reads() -> u32 {
     MISSING_READS.load(Ordering::Relaxed)

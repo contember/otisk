@@ -974,8 +974,11 @@ impl AsRef<[u8]> for MissingFontData {
         // Looking for a character the chosen font lacks, usvg opens every
         // face in turn. When the chosen font is missing that says nothing
         // about the others, so then only the default faces are recorded.
+        // The text laid out with this one is still wrong, whoever reads it.
         if !data::any_missing() || matches!(self.item, DataItem::Regular | DataItem::Bold) {
             data::record_missing(self.item);
+        } else {
+            data::count_stand_in_read();
         }
         self.stand_in.bytes.as_slice()
     }

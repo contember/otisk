@@ -1168,12 +1168,18 @@ fn render_document(
         None,
     )?;
 
-    // Only a PDF embeds the images' profiles. A bundled FOGRA39 whose file
-    // is missing is in the pool without bytes.
-    if arena
-        .icc_pool
-        .iter()
-        .any(|profile| profile.bytes.is_empty())
+    // Only a PDF embeds profiles: the images' (a bundled FOGRA39 whose file
+    // is missing is in the pool without bytes) and the output intent's, which
+    // the emitter compresses once per process and so must never see empty.
+    let intent_is_missing = options.color_profile == crate::options::ColorProfile::Fogra39
+        && crate::color::IccProfile::fogra39()
+            .bytes_or_empty()
+            .is_empty();
+    if intent_is_missing
+        || arena
+            .icc_pool
+            .iter()
+            .any(|profile| profile.bytes.is_empty())
     {
         otisk_asset::data::record_missing(otisk_asset::data::DataItem::Fogra39);
     }
