@@ -2387,6 +2387,7 @@ pub method otisk_text::face::FontFace::parse_indexed(Vec<u8>, u32) -> Result<Sel
 pub method otisk_text::face::FontFace::rb_face(&self) -> Option<&rustybuzz::Face>
 pub method otisk_text::face::FontFace::scale_factor(&self, f32) -> Option<f32>
 pub method otisk_text::face::FontFace::scale_metric_pt(&self, f32, f32) -> Option<f32>
+pub method otisk_text::face::FontFace::shape(&self, &str, rustybuzz::Direction, rustybuzz::Script, Vec<rustybuzz::Feature>) -> Option<rustybuzz::GlyphBuffer>
 pub method otisk_text::face::FontFace::subscript_offset_pt(&self, f32) -> Option<f32>
 pub method otisk_text::face::FontFace::superscript_offset_pt(&self, f32) -> Option<f32>
 pub method otisk_text::face::FontFace::validate(&[u8], u32) -> Result<(), FontError>

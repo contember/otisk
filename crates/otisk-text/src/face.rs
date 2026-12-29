@@ -73,7 +73,26 @@ pub struct FontFace {
     /// leaves its data out and the host has not supplied that file yet. See
     /// [`Self::stand_in`].
     missing: Option<DataItem>,
+    /// The shape plans [`Self::shape`] has made for [`Self::rb_face`].
+    plans: Mutex<Vec<(PlanKey, Arc<rustybuzz::ShapePlan>)>>,
 }
+
+/// All a shape plan depends on besides the face.
+#[derive(Clone, PartialEq)]
+struct PlanKey {
+    direction: rustybuzz::Direction,
+    script: rustybuzz::Script,
+    features: Vec<rustybuzz::Feature>,
+}
+
+/// How many plans a face keeps. A document uses a few per face: one for each
+/// script and each set of features.
+const MAX_PLANS: usize = 16;
+
+/// The longest feature list a kept plan may have. A plan holds its whole list,
+/// `font-feature-settings` has no length limit, and the bundled faces live as
+/// long as the process, so a plan with a longer list is dropped after its run.
+const MAX_KEPT_FEATURES: usize = 64;
 
 impl FontFace {
     /// A face to register where the bundled font `item` belongs while its
@@ -99,6 +118,56 @@ impl FontFace {
     /// The bundled font this face stands in for, if it is a stand-in.
     pub(crate) fn missing(&self) -> Option<DataItem> {
         self.missing
+    }
+
+    /// Shape `text` with the face at its default variation coordinates: what
+    /// `rustybuzz::shape` returns, with the plan kept for the next run of the
+    /// same direction, script and features. Runs are short, so making a plan
+    /// for each would be a noticeable part of shaping them.
+    ///
+    /// `None` when rustybuzz rejects the font. `features` have to apply to
+    /// the whole text, and `direction` cannot be `Invalid`.
+    #[must_use]
+    pub fn shape(
+        &self,
+        text: &str,
+        direction: rustybuzz::Direction,
+        script: rustybuzz::Script,
+        features: Vec<rustybuzz::Feature>,
+    ) -> Option<rustybuzz::GlyphBuffer> {
+        let face = self.rb_face()?;
+        let key = PlanKey {
+            direction,
+            script,
+            features,
+        };
+        let plans = || self.plans.lock().unwrap_or_else(PoisonError::into_inner);
+        let known = plans()
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, plan)| Arc::clone(plan));
+        let plan = known.unwrap_or_else(|| {
+            let plan = Arc::new(rustybuzz::ShapePlan::new(
+                face,
+                direction,
+                Some(script),
+                None,
+                &key.features,
+            ));
+            if key.features.len() <= MAX_KEPT_FEATURES {
+                let mut plans = plans();
+                if plans.len() >= MAX_PLANS {
+                    plans.clear();
+                }
+                plans.push((key, Arc::clone(&plan)));
+            }
+            plan
+        });
+        let mut buffer = rustybuzz::UnicodeBuffer::new();
+        buffer.push_str(text);
+        buffer.set_direction(direction);
+        buffer.set_script(script);
+        Some(rustybuzz::shape_with_plan(face, &plan, buffer))
     }
 
     /// Parse `bytes` as a TTF/OTF font, verify the OS/2 embedding policy,
@@ -164,6 +233,7 @@ impl FontFace {
             face_index,
             rb_face: OnceLock::new(),
             missing: None,
+            plans: Mutex::default(),
         })
     }
 
@@ -608,6 +678,105 @@ fn check_permissions(face: &ttf_parser::Face<'_>) -> Result<(), FontError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A kept plan must never serve a run it was not made for: every
+    /// combination, in an order that mixes them and overflows the cache,
+    /// shapes as `rustybuzz::shape` does.
+    #[test]
+    fn shaping_with_kept_plans_matches_shaping_without() {
+        use rustybuzz::{script, Direction, Feature};
+        let fonts = [
+            crate::cache::DEFAULT_FONT_BYTES,
+            crate::cache::ARABIC_FONT_BYTES,
+        ]
+        .map(|bytes| FontFace::from_static(bytes).expect("parses"));
+        let feature = |tag: &[u8; 4], value| {
+            Feature::new(rustybuzz::ttf_parser::Tag::from_bytes(tag), value, ..)
+        };
+        let feature_sets = [
+            vec![],
+            vec![feature(b"kern", 0)],
+            vec![feature(b"kern", 1)],
+            vec![feature(b"liga", 0)],
+            vec![feature(b"liga", 0), feature(b"kern", 0)],
+            vec![feature(b"smcp", 1)],
+        ];
+        let runs = [
+            ("AVATAR office", Direction::LeftToRight, script::LATIN),
+            ("AVATAR office", Direction::RightToLeft, script::LATIN),
+            ("Привет", Direction::LeftToRight, script::CYRILLIC),
+            ("مرحبا بالعالم", Direction::RightToLeft, script::ARABIC),
+        ];
+        assert!(feature_sets.len() * runs.len() > MAX_PLANS);
+        let glyphs = |shaped: &rustybuzz::GlyphBuffer| {
+            let infos = shaped.glyph_infos().iter();
+            infos
+                .zip(shaped.glyph_positions())
+                .map(|(i, p)| {
+                    (
+                        (i.glyph_id, i.cluster),
+                        (p.x_advance, p.y_advance, p.x_offset, p.y_offset),
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+        for _ in 0..2 {
+            for font in &fonts {
+                for features in &feature_sets {
+                    for (text, direction, script) in runs {
+                        let mut buffer = rustybuzz::UnicodeBuffer::new();
+                        buffer.push_str(text);
+                        buffer.set_direction(direction);
+                        buffer.set_script(script);
+                        let fresh =
+                            rustybuzz::shape(font.rb_face().expect("parses"), features, buffer);
+                        for _ in 0..2 {
+                            let kept = font
+                                .shape(text, direction, script, features.clone())
+                                .expect("shapes");
+                            assert_eq!(glyphs(&kept), glyphs(&fresh), "{text} {features:?}");
+                        }
+                        assert!(font.plans.lock().expect("not poisoned").len() <= MAX_PLANS);
+                    }
+                }
+            }
+        }
+    }
+
+    /// The length of a feature list is up to the document, so a long one must
+    /// not stay in the face. It still has to take effect.
+    #[test]
+    fn a_plan_with_a_long_feature_list_is_not_kept() {
+        use rustybuzz::{script, Direction, Feature};
+        let font = FontFace::from_static(crate::cache::DEFAULT_FONT_BYTES).expect("parses");
+        let feature = |tag: &[u8; 4], value| {
+            Feature::new(rustybuzz::ttf_parser::Tag::from_bytes(tag), value, ..)
+        };
+        // Kerning off, then tags the font does not have.
+        let list = |len: usize| {
+            let unknown = (b'!'..=b'~').map(|c| feature(&[b'Z', b'Z', b'Z', c], 1));
+            let list: Vec<_> = std::iter::once(feature(b"kern", 0))
+                .chain(unknown)
+                .take(len)
+                .collect();
+            assert_eq!(list.len(), len);
+            list
+        };
+        let advances = |features| {
+            let shaped = font
+                .shape("AVATAR", Direction::LeftToRight, script::LATIN, features)
+                .expect("shapes");
+            let positions = shaped.glyph_positions().iter();
+            positions.map(|p| p.x_advance).collect::<Vec<_>>()
+        };
+        let kept = || font.plans.lock().expect("not poisoned").len();
+
+        let long = advances(list(MAX_KEPT_FEATURES + 1));
+        assert_eq!(kept(), 0);
+        assert_eq!(long, advances(list(MAX_KEPT_FEATURES)));
+        assert_eq!(kept(), 1);
+        assert_ne!(long, advances(vec![]), "the font kerns this text");
+    }
 
     /// A malformed TrueType-Collection header that makes `ttf-parser`
     /// 0.25.1 trip its internal `debug_assert!` (an offset that overflows
