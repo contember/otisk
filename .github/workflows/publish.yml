@@ -225,7 +225,9 @@ jobs:
       - name: Install wasm-pack
         uses: jetli/wasm-pack-action@0d096b08b4e5a7de8c28de67e11e945404e9eefa # v0.4.0
         with:
-          version: latest
+          # Not `latest`: the action then falls back to v0.9.1 when GitHub's API
+          # does not answer with a release. Keep the same version in ci.yml.
+          version: v0.15.2
 
       - name: Set up Node + npm registry
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
