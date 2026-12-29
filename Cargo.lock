@@ -2349,7 +2349,7 @@ dependencies = [
  "pdf-writer",
  "pdfium-render",
  "precomputed-hash",
- "roxmltree 0.20.0",
+ "roxmltree 0.21.1",
  "rustc-hash",
  "rustybuzz",
  "selectors",
@@ -2609,7 +2609,7 @@ dependencies = [
  "otisk-asset",
  "otisk-style",
  "otisk-usvg",
- "roxmltree 0.20.0",
+ "roxmltree 0.21.1",
  "thiserror 2.0.18",
 ]
 

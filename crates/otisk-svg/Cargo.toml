@@ -15,7 +15,8 @@ usvg = { workspace = true, features = ["text"] }
 fontdb = { workspace = true }
 # roxmltree: read-only XML DOM for the CMYK/spot pre-pass that captures
 # device-cmyk()/color() literals BEFORE usvg normalises everything to sRGB.
-roxmltree = "0.20"
+# Same line as the vendored usvg, so a build carries one XML parser.
+roxmltree = "0.21.1"
 thiserror = "2.0"
 
 otisk-style = { path = "../otisk-style" }
