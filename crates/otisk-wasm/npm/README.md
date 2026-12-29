@@ -145,8 +145,9 @@ you pass `25`. `OtiskEngine` takes the same value in its constructor.
 
 ## Fonts and images
 
-The engine bundles Noto Sans (with Latin, Hebrew, Arabic and CJK fallbacks)
-and uses it for any family it cannot find. Everything else comes through
+The engine bundles Noto Sans (Latin, Greek and Cyrillic, plus Hebrew and
+Arabic) and uses it for any family it cannot find. Chinese, Japanese and
+Korean need a font you supply. Everything else comes through
 the `assets` argument: a function `(url) => Uint8Array`, or an object with a
 `fetch(url)` method.
 
@@ -230,9 +231,9 @@ call stack size exceeded"), has left the module unusable: it may answer a
 call or two more, but then every call fails. Load it again in a fresh
 worker.
 
-The canvas preview approximates a few things the PDF draws exactly: a
-transformed element and an `opacity` group paint without their transform
-or group alpha, and dashed or dotted borders paint solid.
+The canvas preview approximates a few things the PDF draws exactly: dashed,
+dotted and other non-solid borders paint solid, and a `conic-gradient()`
+background paints as a radial one.
 
 ## Common mistakes
 

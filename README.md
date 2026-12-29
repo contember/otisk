@@ -65,7 +65,7 @@ The crates are not on crates.io. Use a git dependency:
 
 ```toml
 [dependencies]
-otisk = { git = "https://github.com/contember/otisk" }
+otisk = { git = "https://github.com/contember/otisk", tag = "v3.7.0" }
 ```
 
 ```rust
@@ -100,6 +100,9 @@ on its own. [`docs/tutorial.md`](./docs/tutorial.md) goes on from here, and
 
 `ghcr.io/contember/otisk` is the command-line tool,
 `ghcr.io/contember/otisk-server` the HTTP service. Both are `linux/amd64`.
+Without a tag you get `latest`, which follows the `main` branch; for anything
+that has to stay the same, name a release, such as
+`ghcr.io/contember/otisk:3.7.0`.
 
 ```bash
 # The tool works in /work, so mount your document there.
@@ -209,7 +212,8 @@ makes of it and Chrome's print of the same page to compare:
 [English book](./examples/book), [Czech book](./examples/czech-book),
 [vertical Japanese](./examples/vertical-jp). `cargo example invoice` renders one
 again, `cargo example --all` all of them. [`examples/web-ui`](./examples/web-ui)
-is a live preview in the browser.
+is a sketch of an editor for these documents; its preview is the browser's own
+layout, not otisk's.
 
 ## Documentation
 
@@ -231,7 +235,8 @@ is a live preview in the browser.
 
 ## Development
 
-[`CONTRIBUTING.md`](./CONTRIBUTING.md) has the conventions for changes.
+[`CONTRIBUTING.md`](./CONTRIBUTING.md) has the conventions for changes. Report
+a vulnerability privately, as [`SECURITY.md`](./SECURITY.md) says.
 
 ```bash
 cargo test --workspace

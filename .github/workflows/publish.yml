@@ -2,14 +2,16 @@ name: publish
 
 # Coordinated release workflow for the otisk engine.
 #
-# Two artifacts, one trigger. A `v*` git tag (`git tag vX.Y.Z && git push
-# origin vX.Y.Z`) publishes BOTH:
-#   * the versioned `otisk` Docker image to ghcr.io (`docker` job), and
+# One trigger for everything. A `v*` git tag (`git tag vX.Y.Z && git push
+# origin vX.Y.Z`) publishes:
+#   * the `otisk` and `otisk-server` Docker images to ghcr.io (`docker` and
+#     `docker-server` jobs),
 #   * the `@otisk/preview` raster-preview WASM package to npm (`wasm` job),
-# so the two always go out together at the same version.
+#   * the static Linux binaries to the GitHub Release (`binaries` job),
+# so they always go out together at the same version.
 #
 # Pushes to `main` (and `workflow_dispatch`) still rebuild + push the Docker
-# image (`latest` / `sha-` tags) as a dev convenience — but the `wasm` job is
+# images (`latest` / `sha-` tags) as a dev convenience — but the `wasm` job is
 # tag-gated only, because npm versions are immutable and must not be republished
 # on every main push.
 #
