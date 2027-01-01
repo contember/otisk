@@ -313,15 +313,9 @@ pub(crate) fn emit_svg_with_profiles(
     // ref, counted down from the top where svg2pdf's own refs never reach.
     let mut profile_refs: HashMap<Ref, Ref> = HashMap::new();
     let mut cmyk_jpeg_profiles = Vec::new();
-    for jpeg in otisk_box_tree::cmyk_jpeg::cmyk_jpegs_in_svg(doc) {
-        let profile = otisk_box_tree::cmyk_jpeg::cmyk_jpeg_profile(&jpeg);
-        let pooled = resources
-            .icc_pool
-            .iter()
-            .position(|entry| entry.n_components == 4 && entry.bytes == profile);
-        let Some((slot, &pooled_ref)) =
-            pooled.and_then(|slot| Some((slot, image_icc_profiles.get(slot)?)))
-        else {
+    let cmyk_jpegs = otisk_box_tree::cmyk_jpeg::SvgCmykJpegs::of(doc);
+    for (jpeg, slot) in cmyk_jpegs.in_pool(resources.icc_pool) {
+        let Some(&pooled_ref) = image_icc_profiles.get(slot) else {
             continue;
         };
         let stand_in = Ref::new(i32::MAX - i32::try_from(slot).unwrap_or(0));

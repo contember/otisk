@@ -3734,8 +3734,11 @@ fn assign_icc_pool_slot(
 
     let is_jpeg_decoded = matches!(decoded, DecodedImage::Jpeg { .. });
     if is_jpeg_decoded && otisk_jpeg::cmyk_samples(bytes).is_some() {
-        let profile = crate::cmyk_jpeg::cmyk_jpeg_profile(bytes);
-        return intern_icc_blob(&mut arena.icc_pool, &profile, 4);
+        let pool = &mut arena.icc_pool;
+        return match crate::cmyk_jpeg::own_profile(bytes) {
+            Some(own) => intern_icc_blob(pool, &own, 4),
+            None => intern_icc_blob(pool, IccProfile::fogra39().bytes_or_empty(), 4),
+        };
     }
     // GH #50 — WebP decodes onto the same `RgbDeviceRgb` carrier PNG
     // uses, so the carrier alone cannot tell the two apart; dispatch
@@ -3852,9 +3855,7 @@ fn assign_icc_pool_slot(
 /// brings its own colour spaces, and its `icc_pool_idx` stays unused.
 fn intern_svg_profiles(pool: &mut Vec<crate::tree::IccPoolEntry>, decoded: &DecodedImage) {
     if let DecodedImage::Svg(doc) = decoded {
-        for jpeg in crate::cmyk_jpeg::cmyk_jpegs_in_svg(doc) {
-            intern_icc_blob(pool, &crate::cmyk_jpeg::cmyk_jpeg_profile(&jpeg), 4);
-        }
+        crate::cmyk_jpeg::SvgCmykJpegs::of(doc).intern(pool);
     }
 }
 

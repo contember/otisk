@@ -154,6 +154,68 @@ fn all_placements_share_one_profile() {
     assert_eq!(count(&pdf, INVERTED.as_bytes()), count(&pdf, &photo));
 }
 
+/// Different profiles in one SVG, one of them in two files and one file drawn
+/// twice: each image has its own, and each profile is written once.
+#[test]
+fn images_of_one_svg_have_their_own_profiles() {
+    let own = IccProfile::swop_v2();
+    // The reserved end of the header: another profile of the same length.
+    let mut other = own.bytes().to_vec();
+    other[127] = 1;
+    let other = IccProfile::load(&other).expect("still a profile");
+    let fallback = IccProfile::fogra39();
+    let files = [
+        (cmyk_jpeg(Stored::AdobeYcck, None), &fallback),
+        (cmyk_jpeg(Stored::AdobeYcck, Some(own.bytes())), &own),
+        (cmyk_jpeg(Stored::AdobeYcck, Some(other.bytes())), &other),
+        (cmyk_jpeg(Stored::Plain, Some(own.bytes())), &own),
+        (cmyk_jpeg(Stored::Plain, None), &fallback),
+    ];
+    let mut assets = InMemoryResolver::new();
+    let mut images = String::new();
+    for (i, (photo, _)) in files.iter().enumerate() {
+        assets.add(format!("{i}.jpg"), photo.clone());
+        images += &format!("<image id='i{i}' href='{i}.jpg' width='64' height='64'/>");
+    }
+    let html = format!(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'>{images}\
+         <use href='#i1' x='64'/></svg>"
+    );
+    let pdf = Engine::builder()
+        .with_asset_resolver(Box::new(assets))
+        .build()
+        .expect("engine")
+        .render(&html, CSS)
+        .expect("render")
+        .bytes;
+    for profile in [&own, &other, &fallback] {
+        assert_eq!(holds_profile(&pdf, profile), 1);
+    }
+    let numbers = files
+        .each_ref()
+        .map(|(photo, _)| profile_of(&pdf, &image_dictionary(&pdf, photo)).0);
+    for (a, (_, profile_a)) in numbers.iter().zip(&files) {
+        for (b, (_, profile_b)) in numbers.iter().zip(&files) {
+            assert_eq!(a == b, profile_a.bytes() == profile_b.bytes());
+        }
+    }
+}
+
+/// An image deep in a chain of masks is found like any other.
+#[test]
+fn a_chain_of_masks_is_followed_to_its_end() {
+    let photo = cmyk_jpeg(Stored::AdobeYcck, None);
+    let html = "<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'>\
+        <mask id='m4'><image href='photo.jpg' width='128' height='128'/></mask>\
+        <mask id='m3' mask='url(#m4)'><rect width='128' height='128' fill='white'/></mask>\
+        <mask id='m2' mask='url(#m3)'><rect width='128' height='128' fill='white'/></mask>\
+        <mask id='m1' mask='url(#m2)'><rect width='128' height='128' fill='white'/></mask>\
+        <rect width='128' height='128' fill='red' mask='url(#m1)'/></svg>";
+    let pdf = pdf(&photo, html, ColorProfile::SrgbOnly);
+    let dictionary = image_dictionary(&pdf, &photo);
+    assert!(profile_of(&pdf, &dictionary).1.contains("/N 4"));
+}
+
 /// A cut or broken file is an error or a picture, never a panic.
 #[test]
 fn damaged_files_render_or_fail() {

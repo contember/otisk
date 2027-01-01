@@ -1789,8 +1789,6 @@ pub fn otisk_box_tree::build::build_with_resolver(&Document, &StyleMap, &dyn Ass
 pub fn otisk_box_tree::build::build_with_resolver_and_pseudos(&Document, &StyleMap, &PseudoStyleMap, &dyn AssetResolver) -> BuildResult
 pub fn otisk_box_tree::build::build_with_resolver_pseudos_and_fonts(&Document, &StyleMap, &PseudoStyleMap, &dyn AssetResolver, &FontCache, u32, Option<otisk_image::IntentSpace>) -> BuildResult
 pub fn otisk_box_tree::build::folio_placeholder_digits_for_max_pages(u32) -> usize
-pub fn otisk_box_tree::cmyk_jpeg::cmyk_jpeg_profile(&[u8]) -> Vec<u8>
-pub fn otisk_box_tree::cmyk_jpeg::cmyk_jpegs_in_svg(&SvgDocument) -> Vec<Arc<Vec<u8>>>
 pub fn otisk_box_tree::tree::format_box_tree(&BoxArena, &otisk_dom::Document) -> String
 pub fn otisk_color::convert::collapse_to_rgb(&Color, &IccProfileRegistry) -> Rgb
 pub fn otisk_color::convert::convert_color(&Color, ColorSpaceKind, &IccProfileRegistry) -> Color
@@ -2144,6 +2142,8 @@ pub method otisk_asset::cache::AssetCache::max_entries(&self) -> usize
 pub method otisk_asset::cache::AssetCache::new(Box<dyn AssetResolver>) -> Self
 pub method otisk_asset::cache::AssetCache::with_capacity(Box<dyn AssetResolver>, usize) -> Self
 pub method otisk_asset::data::DataItem::from_name(&str) -> Option<Self>
+pub method otisk_box_tree::cmyk_jpeg::SvgCmykJpegs::in_pool(self, &[IccPoolEntry]) -> Vec<(Arc<Vec<u8>>, usize)>
+pub method otisk_box_tree::cmyk_jpeg::SvgCmykJpegs::of(&SvgDocument) -> Self
 pub method otisk_box_tree::tree::Box::children(&self) -> &[BoxId]
 pub method otisk_box_tree::tree::Box::dom_node(&self) -> Option<NodeId>
 pub method otisk_box_tree::tree::Box::style(&self) -> &Arc<ComputedStyle>
@@ -2514,6 +2514,7 @@ pub struct otisk_box_tree::build::FootnoteEntry
 pub struct otisk_box_tree::build::HeadingEntry
 pub struct otisk_box_tree::build::ImageBuildError
 pub struct otisk_box_tree::build::SvgRecoverySite
+pub struct otisk_box_tree::cmyk_jpeg::SvgCmykJpegs
 pub struct otisk_box_tree::tree::BoxArena
 pub struct otisk_box_tree::tree::BoxId
 pub struct otisk_box_tree::tree::DocumentImage

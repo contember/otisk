@@ -52,8 +52,9 @@ pub struct Context {
     /// face flows through the upstream emit unchanged.
     #[cfg(feature = "text")]
     pub external_fonts: Option<BTreeMap<ID, ExternalFont>>,
-    /// otisk local patch: [`ConversionOptionsExt::cmyk_jpeg_profiles`].
-    cmyk_jpeg_profiles: Vec<(std::sync::Arc<Vec<u8>>, Ref)>,
+    /// otisk local patch: `ConversionOptionsExt::cmyk_jpeg_profiles` by the
+    /// address of the JPEG, which the tree keeps alive.
+    cmyk_jpeg_profiles: std::collections::HashMap<*const Vec<u8>, Ref>,
 }
 
 impl Context {
@@ -75,7 +76,7 @@ impl Context {
             // legacy [`Self::new`] callers never set external fonts.
             #[cfg(feature = "text")]
             external_fonts: None,
-            cmyk_jpeg_profiles: Vec::new(),
+            cmyk_jpeg_profiles: std::collections::HashMap::new(),
         };
 
         #[cfg(feature = "text")]
@@ -104,7 +105,11 @@ impl Context {
             srgb_ref: None,
             sgray_ref: None,
             external_fonts,
-            cmyk_jpeg_profiles: std::mem::take(&mut ext.cmyk_jpeg_profiles),
+            cmyk_jpeg_profiles: ext
+                .cmyk_jpeg_profiles
+                .iter()
+                .map(|(jpeg, profile)| (std::sync::Arc::as_ptr(jpeg), *profile))
+                .collect(),
         };
 
         if options.embed_text {
@@ -117,11 +122,8 @@ impl Context {
     /// otisk local patch: the ICC profile the caller has for this
     /// four-component JPEG.
     #[cfg(feature = "image")]
-    pub fn cmyk_profile_ref(&self, jpeg: &[u8]) -> Option<Ref> {
-        self.cmyk_jpeg_profiles
-            .iter()
-            .find(|(data, _)| data.as_slice() == jpeg)
-            .map(|&(_, profile)| profile)
+    pub fn cmyk_profile_ref(&self, jpeg: &std::sync::Arc<Vec<u8>>) -> Option<Ref> {
+        self.cmyk_jpeg_profiles.get(&std::sync::Arc::as_ptr(jpeg)).copied()
     }
 
     /// Allocate a new reference.

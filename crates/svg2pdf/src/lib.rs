@@ -360,7 +360,8 @@ pub struct ConversionOptionsExt {
     /// otisk local patch: the ICC profile of each four-component (CMYK,
     /// YCCK) JPEG in the tree, as a reference to a stream the caller writes.
     /// The image is then tagged `/ICCBased` with it; one that is not listed
-    /// is `/DeviceCMYK`.
+    /// is `/DeviceCMYK`. A JPEG is known by its `Arc`, so list the one in
+    /// the tree, not a copy with the same bytes.
     ///
     /// The references end up in the chunk as they are. They must not collide
     /// with the chunk's own, which count up from 1, and the caller maps them
