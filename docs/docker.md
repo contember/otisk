@@ -76,7 +76,7 @@ Tags produced by the `docker` and `docker-server` jobs in
 version for anything that has to stay the same:
 
 ```bash
-docker run --rm -v "$PWD:/work" ghcr.io/contember/otisk:3.8.0 \
+docker run --rm -v "$PWD:/work" ghcr.io/contember/otisk:3.8.1 \
   render page.html page.css --out page.pdf
 ```
 
@@ -123,9 +123,9 @@ container; without it they arrive empty and the binary silently reports
 
 ```console
 $ otisk --version
-otisk 3.8.0
+otisk 3.8.1
 $ otisk-server --version
-otisk-server 3.8.0 (9f3c1ab…)
+otisk-server 3.8.1 (9f3c1ab…)
 ```
 
 Both report `ENGINE_VERSION`, the same constant `/healthz` and the WASM

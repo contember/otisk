@@ -65,7 +65,7 @@ The crates are not on crates.io. Use a git dependency:
 
 ```toml
 [dependencies]
-otisk = { git = "https://github.com/contember/otisk", tag = "v3.8.0" }
+otisk = { git = "https://github.com/contember/otisk", tag = "v3.8.1" }
 ```
 
 ```rust
@@ -102,7 +102,7 @@ on its own. [`docs/tutorial.md`](./docs/tutorial.md) goes on from here, and
 `ghcr.io/contember/otisk-server` the HTTP service. Both are `linux/amd64`.
 Without a tag you get `latest`, which follows the `main` branch; for anything
 that has to stay the same, name a release, such as
-`ghcr.io/contember/otisk:3.8.0`.
+`ghcr.io/contember/otisk:3.8.1`.
 
 ```bash
 # The tool works in /work, so mount your document there.

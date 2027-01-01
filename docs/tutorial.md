@@ -47,7 +47,7 @@ otisk is not on crates.io. Consume it as a **git dependency**:
 
 ```toml
 [dependencies]
-otisk = { git = "https://github.com/contember/otisk", tag = "v3.8.0" }
+otisk = { git = "https://github.com/contember/otisk", tag = "v3.8.1" }
 ```
 
 The crate is pure Rust, has **zero system-library dependencies** (no
