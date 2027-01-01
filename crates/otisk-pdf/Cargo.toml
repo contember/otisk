@@ -33,6 +33,7 @@ otisk-style = { path = "../otisk-style" }
 otisk-text = { path = "../otisk-text" }
 otisk-svg = { path = "../otisk-svg" }
 otisk-image = { path = "../otisk-image" }
+otisk-jpeg = { path = "../otisk-jpeg" }
 otisk-box-tree = { path = "../otisk-box-tree" }
 otisk-layout = { path = "../otisk-layout" }
 otisk-page = { path = "../otisk-page" }

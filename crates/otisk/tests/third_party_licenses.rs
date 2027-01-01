@@ -482,8 +482,9 @@ fn render_notices(deps: &[Dep]) -> String {
          `crates/usvg/LICENSE-APACHE`, `crates/usvg/NOTICE` and\n\
          `crates/usvg/CHANGELOG-LOCAL.md`, which lists every local patch.\n\n\
          `crates/resvg/` is a vendored copy of the Resvg Authors' `resvg`, MIT or\n\
-         Apache-2.0, with unchanged sources. See `crates/resvg/LICENSE-MIT`,\n\
-         `crates/resvg/LICENSE-APACHE` and `crates/resvg/NOTICE`.\n\n\
+         Apache-2.0, **with local modifications**. See `crates/resvg/LICENSE-MIT`,\n\
+         `crates/resvg/LICENSE-APACHE`, `crates/resvg/NOTICE` and\n\
+         `crates/resvg/CHANGELOG-LOCAL.md`, which lists every local patch.\n\n\
          ## Components\n\n",
     );
 

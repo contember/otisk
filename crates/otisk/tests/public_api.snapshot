@@ -173,6 +173,7 @@
 [hidden] pub method otisk_page::layout_probe::LayoutProbe::new(&BoxArena, impl IntoIterator<Item = BoxId>) -> Self
 [hidden] pub method otisk_page::layout_probe::LayoutProbe::resolve(&self, &BoxArena, &Document, usize) -> Option<BTreeMap<BoxId, MeasuredBox>>
 [hidden] pub method otisk_page::layout_probe::LayoutProbe::unplaced_reason(&self, &BoxArena, BoxId) -> LayoutReason
+[hidden] pub mod otisk_box_tree::cmyk_jpeg
 [hidden] pub struct otisk_page::at_page::PageBase
 [hidden] pub struct otisk_page::layout_probe::LayoutProbe
 [hidden] pub struct otisk_page::layout_probe::MeasuredBox
@@ -1788,6 +1789,8 @@ pub fn otisk_box_tree::build::build_with_resolver(&Document, &StyleMap, &dyn Ass
 pub fn otisk_box_tree::build::build_with_resolver_and_pseudos(&Document, &StyleMap, &PseudoStyleMap, &dyn AssetResolver) -> BuildResult
 pub fn otisk_box_tree::build::build_with_resolver_pseudos_and_fonts(&Document, &StyleMap, &PseudoStyleMap, &dyn AssetResolver, &FontCache, u32, Option<otisk_image::IntentSpace>) -> BuildResult
 pub fn otisk_box_tree::build::folio_placeholder_digits_for_max_pages(u32) -> usize
+pub fn otisk_box_tree::cmyk_jpeg::cmyk_jpeg_profile(&[u8]) -> Vec<u8>
+pub fn otisk_box_tree::cmyk_jpeg::cmyk_jpegs_in_svg(&SvgDocument) -> Vec<Arc<Vec<u8>>>
 pub fn otisk_box_tree::tree::format_box_tree(&BoxArena, &otisk_dom::Document) -> String
 pub fn otisk_color::convert::collapse_to_rgb(&Color, &IccProfileRegistry) -> Rgb
 pub fn otisk_color::convert::convert_color(&Color, ColorSpaceKind, &IccProfileRegistry) -> Color

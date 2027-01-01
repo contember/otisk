@@ -85,6 +85,15 @@ mod raster_images {
         use zune_jpeg::zune_core::colorspace::ColorSpace;
         use zune_jpeg::zune_core::options::DecoderOptions;
 
+        // otisk local patch: four-component files go through `otisk-jpeg`.
+        // zune-jpeg fills the RGBA rows of a CMYK or YCCK file at the width
+        // of RGB ones, and takes every CMYK file for an inverted one.
+        if otisk_jpeg::cmyk_samples(data).is_some() {
+            let image = otisk_jpeg::decode_cmyk(data)?;
+            let size = tiny_skia::IntSize::from_wh(image.width, image.height)?;
+            return tiny_skia::Pixmap::from_vec(image.rgba, size);
+        }
+
         let cursor = Cursor::new(data);
         let options = DecoderOptions::default().jpeg_set_out_colorspace(ColorSpace::RGBA);
         let mut decoder = zune_jpeg::JpegDecoder::new_with_options(cursor, options);

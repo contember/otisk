@@ -5003,19 +5003,27 @@ fn write_all_embedded_images(
                 x.filter(Filter::DctDecode);
                 x.width(i32::try_from(*width).unwrap_or(i32::MAX));
                 x.height(i32::try_from(*height).unwrap_or(i32::MAX));
+                let cmyk = otisk_jpeg::cmyk_samples(bytes);
                 match icc_for_image {
-                    Some((icc_ref, n)) => {
-                        // JPEG passthrough emits its sample stream in
-                        // the source's native colour space (3-component
-                        // YCbCr → RGB, 1-component grayscale or
-                        // 4-component CMYK). The `/N` of the profile
-                        // already matches that count by construction.
-                        let _ = n;
+                    // The samples stay in the source's own colour space
+                    // (YCbCr decoded to RGB, gray, or YCCK decoded to
+                    // CMYK). For CMYK the pooled profile always has four
+                    // components.
+                    Some((icc_ref, _)) => {
                         x.color_space().icc_based(icc_ref);
+                    }
+                    None if cmyk.is_some() => {
+                        x.color_space().device_cmyk();
                     }
                     None => {
                         x.color_space().device_rgb();
                     }
+                }
+                // The DCT filter hands over inverted ink values as they
+                // are stored (ISO 32000-1 §7.4.8), so `/Decode` has to
+                // turn them back. The stream itself stays as it was.
+                if cmyk == Some(otisk_jpeg::CmykSamples::Inverted) {
+                    x.decode([1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0]);
                 }
                 x.bits_per_component(8);
                 if let Some(b) = interpolate_override {
@@ -5170,7 +5178,8 @@ fn write_all_embedded_images(
                 // emit-path divergence.
                 //
                 // `icc_for_image` / `interpolate_override` are
-                // raster-only knobs; SVG carriers ignore them. The
+                // raster-only knobs; SVG carriers ignore them. A CMYK
+                // JPEG inside the SVG finds its own pool entry. The
                 // svg2pdf chunk embeds its own sRGB profile via
                 // `write_global_objects`; the engine's outer
                 // OutputIntent declaration covers PDF/X-4 conformance
@@ -5178,13 +5187,14 @@ fn write_all_embedded_images(
                 // surface.
                 let _ = icc_for_image;
                 let _ = interpolate_override;
-                if let Err(e) = crate::svg_emit::emit::emit_svg_form_xobject(
+                if let Err(e) = crate::svg_emit::emit::emit_svg_with_profiles(
                     doc,
                     image_ref.image,
                     svg_tail_alloc,
                     pdf,
                     output_intent,
                     resources,
+                    &refs.image_icc_profiles,
                 ) {
                     // Hot-path emit failure — the SVG was already
                     // successfully decoded by [`otisk_svg::decode`]

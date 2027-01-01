@@ -218,8 +218,8 @@ pub fn coverage_plane(decoded: &DecodedImage, mode: MaskCoverage) -> Option<Gray
 
 /// Decode a [`DecodedImage`] into a straight-RGBA8 source.
 ///
-/// JPEG bytes are decoded via the `image` crate; the `RgbDeviceRgb`
-/// variant's flate planes are inflated; `Indexed` / `LowBitGray` (Issue
+/// JPEG bytes are decoded via the `image` crate, CMYK ones via
+/// `otisk-jpeg`; the `RgbDeviceRgb` variant's flate planes are inflated; `Indexed` / `LowBitGray` (Issue
 /// 360) unpack their sub-byte sample planes. `DecodedImage::Svg` returns
 /// `None` — rasterising a usvg tree needs a renderer this tier does not
 /// link (the raster preview keeps that arm; the PDF path splices SVG as a
@@ -232,6 +232,15 @@ pub fn coverage_plane(decoded: &DecodedImage, mode: MaskCoverage) -> Option<Gray
 pub fn decode_to_rgba8(decoded: &DecodedImage) -> Option<Rgba8Plane> {
     match decoded {
         DecodedImage::Jpeg { bytes, .. } => {
+            // `image` takes every CMYK file for an inverted one.
+            if otisk_jpeg::cmyk_samples(bytes).is_some() {
+                let img = otisk_jpeg::decode_cmyk(bytes)?;
+                return Some(Rgba8Plane {
+                    width: img.width,
+                    height: img.height,
+                    rgba: img.rgba,
+                });
+            }
             let img = image::load_from_memory(bytes).ok()?.to_rgba8();
             Some(Rgba8Plane {
                 width: img.width(),

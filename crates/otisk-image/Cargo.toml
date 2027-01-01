@@ -28,6 +28,7 @@ fontdb = { workspace = true }
 miniz_oxide = "0.8"
 
 otisk-svg = { path = "../otisk-svg" }
+otisk-jpeg = { path = "../otisk-jpeg" }
 # `<img src="logo.pdf">`. Layout needs the intrinsic size on BOTH backends
 # (a PDF the print path can size and the preview cannot is a layout
 # divergence), so the reader is decode-only, dependency-light and builds for

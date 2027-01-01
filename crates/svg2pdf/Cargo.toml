@@ -39,6 +39,8 @@ usvg = { workspace = true }
 resvg = { workspace = true, optional = true }
 tiny-skia = { workspace = true, optional = true }
 fontdb = { workspace = true, optional = true }
+# Not in upstream: tells a CMYK JPEG, and how it stores its ink values.
+otisk-jpeg = { path = "../otisk-jpeg" }
 # `image` and the smaller leaf deps are pinned locally, as upstream has them.
 # Upstream's `image` features include `gif` on top of the engine's PNG / JPEG;
 # they are kept so the vendored crate behaves as upstream does.

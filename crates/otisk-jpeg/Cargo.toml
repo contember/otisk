@@ -1,0 +1,16 @@
+[package]
+name = "otisk-jpeg"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Four-component (CMYK, YCCK) JPEGs for otisk: whether the samples are stored inverted, and the decode to RGBA. Shared by the image decode tier, the PDF emitter and the vendored resvg and svg2pdf, so they all read such a file the same way."
+
+[dependencies]
+# The decoder behind `image` and `resvg`; the same copy both already link.
+zune-jpeg = { version = "0.5.8", default-features = false, features = ["std", "x86", "neon"] }
+
+[lints]
+workspace = true

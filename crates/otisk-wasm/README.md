@@ -222,7 +222,7 @@ the first row is the module with all of them cut out):
 | part | gzip | read when |
 |---|---|---|
 | program and its tables | 2.42 MB | always (the PDF emitter is 0.39 MB of it) |
-| Coated FOGRA39 profile | 0.78 MB | a PDF embeds a CMYK JPEG that carries no profile of its own |
+| Coated FOGRA39 profile | 0.78 MB | a PDF embeds a CMYK JPEG that carries no profile of its own, also inside an SVG |
 | Noto Sans Regular, Bold | 0.46 MB | text falls back to the bundled face |
 | Noto Sans Arabic, Hebrew | 0.11 MB | the same, for those scripts |
 | Noto Sans Variable | 0.07 MB | `font-family: "Noto Sans Variable"` |

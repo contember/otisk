@@ -23,6 +23,9 @@ otisk-asset = { path = "../otisk-asset" }
 otisk-text = { path = "../otisk-text" }
 otisk-svg = { path = "../otisk-svg" }
 otisk-image = { path = "../otisk-image" }
+# Finding the CMYK JPEGs inside an SVG, whose profiles join the ICC pool.
+otisk-jpeg = { path = "../otisk-jpeg" }
+usvg = { workspace = true }
 # The `%PDF-` byte sniff and the `#page=N` fragment split that route `<img src="logo.pdf">` to `otisk_image::decode_pdf`.
 otisk-pdfsrc = { path = "../otisk-pdfsrc" }
 otisk-color = { path = "../otisk-color" }

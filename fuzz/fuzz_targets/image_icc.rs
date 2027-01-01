@@ -40,6 +40,9 @@ fuzz_target!(|data: &[u8]| {
     let _ = otisk::image::is_jpeg(data);
     let _ = otisk::image::is_webp(data);
 
+    // The segment walk that tells how a CMYK JPEG stores its ink.
+    let _ = otisk_jpeg::cmyk_samples(data);
+
     // Each sniffer on every input, not just its own container: the
     // signature rejection path carries as much of the safety burden as the
     // walk does.

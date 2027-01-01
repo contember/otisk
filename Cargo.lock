@@ -2388,10 +2388,12 @@ dependencies = [
  "otisk-diag",
  "otisk-dom",
  "otisk-image",
+ "otisk-jpeg",
  "otisk-pdfsrc",
  "otisk-style",
  "otisk-svg",
  "otisk-text",
+ "otisk-usvg",
  "sha2",
 ]
 
@@ -2449,11 +2451,19 @@ dependencies = [
  "miniz_oxide",
  "otisk-asset",
  "otisk-deflate",
+ "otisk-jpeg",
  "otisk-pdfsrc",
  "otisk-svg",
  "otisk-usvg",
  "png",
  "thiserror 2.0.18",
+]
+
+[[package]]
+name = "otisk-jpeg"
+version = "0.0.0"
+dependencies = [
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -2523,6 +2533,7 @@ dependencies = [
  "otisk-diag",
  "otisk-geom",
  "otisk-image",
+ "otisk-jpeg",
  "otisk-layout",
  "otisk-options",
  "otisk-page",
@@ -2553,6 +2564,7 @@ dependencies = [
  "gif",
  "image-webp",
  "log",
+ "otisk-jpeg",
  "otisk-usvg",
  "rgb",
  "svgtypes",
@@ -3830,6 +3842,7 @@ dependencies = [
  "log",
  "miniz_oxide",
  "once_cell",
+ "otisk-jpeg",
  "otisk-resvg",
  "otisk-usvg",
  "pdf-writer",

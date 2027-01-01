@@ -393,6 +393,19 @@ fn documents() -> Vec<(Document, Vec<DataItem>, Vec<DataItem>)> {
         vec![Regular],
     );
     cmyk.0.assets.push(("photo.jpg".to_owned(), cmyk_jpeg()));
+    let mut cmyk_in_svg = (
+        Document::inline(
+            "a CMYK image in an SVG",
+            "<svg width='40' height='40'><image href='photo.jpg' width='40' height='40'/></svg>",
+        ),
+        // The line the SVG stands on has a font.
+        vec![Regular, Fogra39],
+        vec![Regular],
+    );
+    cmyk_in_svg
+        .0
+        .assets
+        .push(("photo.jpg".to_owned(), cmyk_jpeg()));
     let mut everything = (
         Document::inline(
             "everything at once",
@@ -461,6 +474,7 @@ fn documents() -> Vec<(Document, Vec<DataItem>, Vec<DataItem>)> {
         ),
         own_font,
         cmyk,
+        cmyk_in_svg,
         everything,
     ]
 }

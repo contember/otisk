@@ -325,8 +325,9 @@ Apache-2.0, **with local modifications**. See `crates/usvg/LICENSE-MIT`,
 `crates/usvg/CHANGELOG-LOCAL.md`, which lists every local patch.
 
 `crates/resvg/` is a vendored copy of the Resvg Authors' `resvg`, MIT or
-Apache-2.0, with unchanged sources. See `crates/resvg/LICENSE-MIT`,
-`crates/resvg/LICENSE-APACHE` and `crates/resvg/NOTICE`.
+Apache-2.0, **with local modifications**. See `crates/resvg/LICENSE-MIT`,
+`crates/resvg/LICENSE-APACHE`, `crates/resvg/NOTICE` and
+`crates/resvg/CHANGELOG-LOCAL.md`, which lists every local patch.
 
 ## Components
 

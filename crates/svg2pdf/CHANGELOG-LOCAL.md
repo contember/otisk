@@ -15,6 +15,13 @@ and why?*
   `Node::Image` arm walked it a second time, so the time doubled with
   every SVG image inside another. The walk only fills sets, so the output
   is unchanged.
+* `src/render/image.rs`, `src/util/context.rs`, `src/lib.rs`: a
+  four-component (CMYK, YCCK) JPEG keeps its four components. Upstream tags
+  it `/DeviceRGB`, because `image` decodes it to RGB. It is now `/ICCBased`
+  with the profile the caller lists in
+  `ConversionOptionsExt::cmyk_jpeg_profiles`, or `/DeviceCMYK` without one,
+  and has an inverting `/Decode` when the file stores inverted samples
+  (`otisk-jpeg` decides). Other images are written as before.
 
 ## v0.14.0-vendored.4 (2026-11-02)
 
