@@ -65,6 +65,48 @@ marker to the revision it ships.
 
 ## [Unreleased]
 
+## [3.8.1] - 2027-01-01
+
+Photos saved as CMYK JPEGs have the right colours. Other images come out as
+before.
+
+**A patch.** Against `v3.8.0`,
+[`crates/otisk/tests/public_api.snapshot`](./crates/otisk/tests/public_api.snapshot)
+gains only the `#[doc(hidden)]` module `otisk_box_tree::cmyk_jpeg`, which the
+engine uses itself. `otisk-server`'s HTTP surface does not change, so
+`http_surface_revision` stays **3**.
+
+**If you worked around the old colours**, by inverting a photo or saving it in
+another way, go back to the original file, or it will come out wrong now. The
+bytes of a PDF with a corrected photo change, so a stored hash of it no longer
+matches.
+
+### Fixed
+
+- **CMYK and YCCK JPEGs have their colours**, as an `<img>` and as an
+  `<image>` in an SVG, in a PDF and in an image of a page. What was wrong
+  depended on the file and on where it was:
+
+  | | with an `Adobe` segment | without one |
+  |---|---|---|
+  | `<img>` in a PDF | a negative | right, as now |
+  | `<img>` in an image of a page | right, as now | a negative |
+  | in an SVG, in a PDF | unrelated colours | unrelated colours |
+  | in an SVG, in an image of a page | wrong, a YCCK file only in its last quarter | wrong |
+
+  Adobe applications store ink inverted and mark the file with that segment;
+  otisk now goes by it. The PDF still carries the JPEG as it is, so its ink
+  values are kept. In an SVG the photo is tagged as an `<img>` is: with its
+  own CMYK profile, or with Coated FOGRA39.
+
+  An image of a page shows such a photo without its profile, as before, so it
+  differs a little in tone from the PDF.
+- **`@otisk/preview/slim`** asks for the FOGRA39 file also when a PDF has a
+  CMYK photo without a profile inside an SVG.
+
+Measured in MuPDF, Ghostscript and poppler; **not checked in Acrobat or on a
+press**.
+
 ## [3.8.0] - 2026-12-29
 
 A smaller download for the browser. `@otisk/preview/slim` is the same engine
