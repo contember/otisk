@@ -31,6 +31,8 @@
 //!
 //! * [`mod@tree`]: data types ([`Box`], [`BoxArena`], [`BoxId`]).
 //! * [`mod@build`]: DOM → box-tree builder, [`build()`].
+//! * `cmyk_jpeg` (hidden, for the PDF emitter): the ICC profile of a CMYK JPEG, as an `<img>` and
+//!   inside an SVG.
 //! * [`mod@anon`]: anonymous-block wrapping for mixed block/inline
 //!   children of a block parent.
 //! * `block`, `flex`, `inline`, `table`: one private constructor per
@@ -38,6 +40,8 @@
 
 pub mod anon;
 pub mod build;
+#[doc(hidden)]
+pub mod cmyk_jpeg;
 pub mod tree;
 
 // Per-FC box-tree constructors. Each module owns the construction of

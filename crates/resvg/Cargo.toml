@@ -1,6 +1,6 @@
 [package]
 # Vendored copy of the resvg 0.47.0 release from crates.io, unchanged but for
-# this manifest. It takes the types of `usvg`, so it has to be built on our
+# this manifest and the patch in `CHANGELOG-LOCAL.md`. It takes the types of `usvg`, so it has to be built on our
 # copy of that (`crates/usvg/`), and a `[patch]` would not reach a project that
 # depends on the engine. The package has a name of its own; the library keeps
 # `resvg`. See `NOTICE` for attribution.
@@ -24,12 +24,14 @@ default = ["text", "system-fonts", "memmap-fonts", "raster-images"]
 text = ["usvg/text"]
 system-fonts = ["usvg/system-fonts"]
 memmap-fonts = ["usvg/memmap-fonts"]
-raster-images = ["dep:gif", "dep:image-webp", "dep:zune-jpeg"]
+raster-images = ["dep:gif", "dep:image-webp", "dep:otisk-jpeg", "dep:zune-jpeg"]
 
 [dependencies]
 gif = { version = "0.14.1", optional = true }
 image-webp = { version = "0.2.4", optional = true }
 log = "0.4"
+# Not in upstream: decodes CMYK and YCCK JPEGs.
+otisk-jpeg = { path = "../otisk-jpeg", optional = true }
 rgb = "0.8"
 svgtypes = "0.16.1"
 tiny-skia = "0.12.0"

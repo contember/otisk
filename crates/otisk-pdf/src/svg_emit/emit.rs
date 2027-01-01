@@ -250,6 +250,30 @@ pub fn emit_svg_form_xobject(
     output_intent: OutputIntent,
     resources: &EmitResources<'_>,
 ) -> Result<RecoveryOutcome, SvgError> {
+    emit_svg_with_profiles(
+        doc,
+        image_root_ref,
+        alloc,
+        pdf,
+        output_intent,
+        resources,
+        &[],
+    )
+}
+
+/// [`emit_svg_form_xobject`] for a document whose ICC pool is written too:
+/// `image_icc_profiles` holds the ref of each [`EmitResources::icc_pool`]
+/// entry. A CMYK JPEG inside the SVG is tagged with its entry of the pool;
+/// without the refs it is `/DeviceCMYK`.
+pub(crate) fn emit_svg_with_profiles(
+    doc: &SvgDocument,
+    image_root_ref: Ref,
+    alloc: &mut Allocator,
+    pdf: &mut Pdf,
+    output_intent: OutputIntent,
+    resources: &EmitResources<'_>,
+    image_icc_profiles: &[Ref],
+) -> Result<RecoveryOutcome, SvgError> {
     let spot_registry = resources.spot_registry;
     // Issue 253 spec — fixed ConversionOptions. See module docstring
     // for the rationale on each field.
@@ -260,14 +284,13 @@ pub fn emit_svg_form_xobject(
         pdfa: false,
     };
 
-    // With a non-empty external-font table, route the conversion through
-    // `svg2pdf::to_chunk_with_ext` so SVG-side faces shared with the
+    // A non-empty external-font table makes SVG-side faces shared with the
     // engine reuse the engine's font dict + GID remap. Faces NOT in the
-    // table fall through svg2pdf's upstream emit. Without one, the plain
-    // `to_chunk` API produces the same chunk as before the handoff
-    // existed.
-    let (local_chunk, local_root) = match resources.svg_external_fonts {
-        Some(table) if !table.is_empty() => {
+    // table fall through svg2pdf's upstream emit.
+    let external_fonts = resources
+        .svg_external_fonts
+        .filter(|table| !table.is_empty())
+        .map(|table| {
             let mut external_fonts: std::collections::BTreeMap<fontdb::ID, svg2pdf::ExternalFont> =
                 std::collections::BTreeMap::new();
             for (face_id, entry) in table.iter() {
@@ -282,22 +305,40 @@ pub fn emit_svg_form_xobject(
                     },
                 );
             }
-            let ext = svg2pdf::ConversionOptionsExt {
-                base: opts,
-                external_fonts: Some(external_fonts),
-            };
-            svg2pdf::to_chunk_with_ext(&doc.tree, ext).map_err(|e| SvgError::Emit(e.to_string()))?
-        }
-        _ => svg2pdf::to_chunk(&doc.tree, opts).map_err(|e| SvgError::Emit(e.to_string()))?,
+            external_fonts
+        });
+
+    // A CMYK JPEG in the SVG is tagged with the profile the box tree pooled
+    // for it, as an `<img>` is. In the chunk the profile goes by a stand-in
+    // ref, counted down from the top where svg2pdf's own refs never reach.
+    let mut profile_refs: HashMap<Ref, Ref> = HashMap::new();
+    let mut cmyk_jpeg_profiles = Vec::new();
+    let cmyk_jpegs = otisk_box_tree::cmyk_jpeg::SvgCmykJpegs::of(doc);
+    for (jpeg, slot) in cmyk_jpegs.in_pool(resources.icc_pool) {
+        let Some(&pooled_ref) = image_icc_profiles.get(slot) else {
+            continue;
+        };
+        let stand_in = Ref::new(i32::MAX - i32::try_from(slot).unwrap_or(0));
+        profile_refs.insert(stand_in, pooled_ref);
+        cmyk_jpeg_profiles.push((jpeg, stand_in));
+    }
+
+    let ext = svg2pdf::ConversionOptionsExt {
+        base: opts,
+        external_fonts,
+        cmyk_jpeg_profiles,
     };
+    let (local_chunk, local_root) =
+        svg2pdf::to_chunk_with_ext(&doc.tree, ext).map_err(|e| SvgError::Emit(e.to_string()))?;
 
     // Build the renumber map. The chunk's local root maps to the
-    // engine-pre-allocated `image_root_ref`; every OTHER ref maps to a
+    // engine-pre-allocated `image_root_ref`, a stand-in for a pooled ICC
+    // profile to that profile's ref, and every OTHER ref maps to a
     // fresh tail-allocated Ref. `Chunk::renumber` calls the closure
     // once per unique source Ref it encounters; we memoize via the
     // HashMap so a Ref referenced from multiple places stays
     // consistent.
-    let mut map: HashMap<Ref, Ref> = HashMap::new();
+    let mut map = profile_refs;
     map.insert(local_root, image_root_ref);
     let renumbered: Chunk =
         local_chunk.renumber(|old| *map.entry(old).or_insert_with(|| alloc.bump()));

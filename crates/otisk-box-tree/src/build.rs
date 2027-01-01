@@ -1116,13 +1116,12 @@ fn register_mask_element_sources(
                 continue;
             }
         };
+        intern_svg_profiles(&mut arena.icc_pool, &decoded);
         let image_id = ImageId(arena.images.len() as u32);
         arena.images.push(DocumentImage {
             url: synthetic_url,
             decoded,
-            // Vector content emits colour operators directly, so an SVG
-            // carrier never joins the ICC pool — the same choice
-            // `register_inline_svg` makes.
+            // Ignored for an SVG carrier, as in `register_inline_svg`.
             icc_pool_idx: 0,
             image_rendering: otisk_style::css::property::ImageRenderingValue::default(),
         });
@@ -3349,8 +3348,8 @@ fn register_inline_svg(
             }
         };
     report_unresolved_svg_hrefs(&decoded, &synthetic_url, ctx.image_errors);
-    // Inline SVG carriers do NOT participate in the ICC pool (same as
-    // `<img src="*.svg">`) — vector content emits colour ops directly.
+    intern_svg_profiles(&mut arena.icc_pool, &decoded);
+    // Ignored for an SVG carrier, as for `<img src="*.svg">`.
     let icc_pool_idx = 0_usize;
     let id = ImageId(arena.images.len() as u32);
     arena.images.push(DocumentImage {
@@ -3568,14 +3567,10 @@ fn fetch_and_register_image(
             }
         };
         report_unresolved_svg_hrefs(&decoded, url, ctx.image_errors);
-        // Issue 252 — SVG carriers do NOT participate in the ICC
-        // pool (vector content emits colour ops directly; there is
-        // no raster colour space to tag). Slot index 0 (the
-        // bundled-sRGB fallback) is reserved by `intern_icc_blob`
-        // when an entry is first inserted; for SVG-only documents
-        // the pool stays empty and `icc_pool_idx = 0` is a logical
-        // sentinel the surface code (Issue 253) ignores when it
-        // sees the `DecodedImage::Svg` variant.
+        intern_svg_profiles(&mut arena.icc_pool, &decoded);
+        // An SVG as a whole has no raster colour space to tag, so the
+        // index is a sentinel the PDF emitter ignores for the
+        // `DecodedImage::Svg` variant.
         let icc_pool_idx = 0_usize;
         let id = ImageId(arena.images.len() as u32);
         arena.images.push(DocumentImage {
@@ -3738,6 +3733,13 @@ fn assign_icc_pool_slot(
     use otisk_image::PngColorTreatment;
 
     let is_jpeg_decoded = matches!(decoded, DecodedImage::Jpeg { .. });
+    if is_jpeg_decoded && otisk_jpeg::cmyk_samples(bytes).is_some() {
+        let pool = &mut arena.icc_pool;
+        return match crate::cmyk_jpeg::own_profile(bytes) {
+            Some(own) => intern_icc_blob(pool, &own, 4),
+            None => intern_icc_blob(pool, IccProfile::fogra39().bytes_or_empty(), 4),
+        };
+    }
     // GH #50 — WebP decodes onto the same `RgbDeviceRgb` carrier PNG
     // uses, so the carrier alone cannot tell the two apart; dispatch
     // the sniffer on the container signature instead. Before #50 a
@@ -3846,6 +3848,15 @@ fn assign_icc_pool_slot(
     // was never supplied before it writes one, so a raster preview of the
     // same document does without the file.
     intern_icc_blob(&mut arena.icc_pool, profile.bytes_or_empty(), n)
+}
+
+/// Put the profiles of the CMYK JPEGs inside an SVG into the ICC pool, where
+/// the PDF emitter finds them again by content. Everything else in an SVG
+/// brings its own colour spaces, and its `icc_pool_idx` stays unused.
+fn intern_svg_profiles(pool: &mut Vec<crate::tree::IccPoolEntry>, decoded: &DecodedImage) {
+    if let DecodedImage::Svg(doc) = decoded {
+        crate::cmyk_jpeg::SvgCmykJpegs::of(doc).intern(pool);
+    }
 }
 
 /// Append `bytes` to `pool` unless an existing entry already has the

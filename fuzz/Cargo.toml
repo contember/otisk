@@ -35,9 +35,12 @@ libfuzzer-sys = "0.4"
 # - `otisk-pdfsrc`: fuzzed directly rather than through `otisk`, because
 #   `place()` (where most of its attack surface is) is not reachable from the
 #   engine's public API without a whole render.
+# - `otisk-jpeg`: the segment walk of CMYK JPEGs, which `otisk` does not
+#   re-export.
 # - `ttf-parser`: the same 0.25 line the engine uses, so the fuzzer exercises
 #   the version we ship.
 otisk = { path = "../crates/otisk" }
+otisk-jpeg = { path = "../crates/otisk-jpeg" }
 otisk-pdfsrc = { path = "../crates/otisk-pdfsrc" }
 ttf-parser = "0.25"
 

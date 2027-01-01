@@ -10,7 +10,7 @@ Coverage-guided fuzzing for the engine's untrusted-input parsers. The bar: no pa
 | `html_parser` | `otisk::dom::parse_html` (html5ever + custom sink)  |
 | `css_parser`  | `otisk::style::parse_stylesheet` (cssparser-backed) |
 | `font_parser` | `ttf_parser::Face::parse` (matches engine's pin)     |
-| `image_icc`   | `otisk::image::icc_detect::sniff_{png,jpeg,webp}`    |
+| `image_icc`   | `otisk::image::icc_detect::sniff_{png,jpeg,webp}`, `otisk_jpeg::cmyk_samples` |
 | `woff2_decode`| `otisk::text::woff2::decode_woff2` (WOFF2 container) |
 | `pdfsrc_place`| `otisk_pdfsrc::PdfSource::{parse, place}` (source-PDF reader) |
 

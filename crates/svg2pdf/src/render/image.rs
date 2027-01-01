@@ -3,7 +3,7 @@ use std::rc::Rc;
 use crate::ConversionError::InvalidImage;
 use image::{ColorType, DynamicImage, ImageFormat, Luma, Rgb, Rgba};
 use miniz_oxide::deflate::{compress_to_vec_zlib, CompressionLevel};
-use pdf_writer::{Chunk, Content, Filter, Finish};
+use pdf_writer::{Chunk, Content, Filter, Finish, Ref};
 use usvg::{ImageKind, Rect, Size, Transform, Tree};
 
 use crate::render::tree_to_xobject;
@@ -37,7 +37,19 @@ pub fn render(
         ImageKind::JPEG(content) => {
             // JPEGs don't support alphas, so no extra processing is required.
             let image = load_with_format(content, ImageFormat::Jpeg)?;
-            create_raster_image(chunk, ctx, content, Filter::DctDecode, &image, None, rc)
+            // otisk local patch: a four-component JPEG keeps its ink values.
+            let cmyk = otisk_jpeg::cmyk_samples(content)
+                .map(|samples| (samples, ctx.cmyk_profile_ref(content)));
+            create_raster_image(
+                chunk,
+                ctx,
+                content,
+                Filter::DctDecode,
+                &image,
+                None,
+                cmyk,
+                rc,
+            )
         }
         ImageKind::PNG(content) => {
             let image = load_with_format(content, ImageFormat::Png)?;
@@ -146,6 +158,7 @@ fn create_transparent_image(
         Filter::FlateDecode,
         image,
         compressed_mask.as_deref(),
+        None,
         rc,
     )
 }
@@ -157,6 +170,9 @@ fn create_raster_image(
     filter: Filter,
     dynamic_image: &DynamicImage,
     alpha_mask: Option<&[u8]>,
+    // otisk local patch: set when `samples` is a four-component JPEG. `image`
+    // decodes those to RGB, so `dynamic_image` does not tell.
+    cmyk: Option<(otisk_jpeg::CmykSamples, Option<Ref>)>,
     rc: &mut ResourceContainer,
 ) -> (Rc<String>, Size) {
     let color = dynamic_image.color();
@@ -182,8 +198,18 @@ fn create_raster_image(
     image_x_object.width(dynamic_image.width() as i32);
     image_x_object.height(dynamic_image.height() as i32);
 
+    // otisk local patch: the DCT filter hands over inverted samples as they
+    // are stored, so `/Decode` turns them back.
+    if let Some((otisk_jpeg::CmykSamples::Inverted, _)) = cmyk {
+        image_x_object.decode([1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0]);
+    }
     let color_space = image_x_object.color_space();
-    if color.has_color() {
+    if let Some((_, profile)) = cmyk {
+        match profile {
+            Some(profile) => color_space.icc_based(profile),
+            None => color_space.device_cmyk(),
+        }
+    } else if color.has_color() {
         color_space.device_rgb();
     } else {
         color_space.device_gray();

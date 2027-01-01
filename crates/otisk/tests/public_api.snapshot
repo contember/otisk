@@ -173,6 +173,7 @@
 [hidden] pub method otisk_page::layout_probe::LayoutProbe::new(&BoxArena, impl IntoIterator<Item = BoxId>) -> Self
 [hidden] pub method otisk_page::layout_probe::LayoutProbe::resolve(&self, &BoxArena, &Document, usize) -> Option<BTreeMap<BoxId, MeasuredBox>>
 [hidden] pub method otisk_page::layout_probe::LayoutProbe::unplaced_reason(&self, &BoxArena, BoxId) -> LayoutReason
+[hidden] pub mod otisk_box_tree::cmyk_jpeg
 [hidden] pub struct otisk_page::at_page::PageBase
 [hidden] pub struct otisk_page::layout_probe::LayoutProbe
 [hidden] pub struct otisk_page::layout_probe::MeasuredBox
@@ -2141,6 +2142,8 @@ pub method otisk_asset::cache::AssetCache::max_entries(&self) -> usize
 pub method otisk_asset::cache::AssetCache::new(Box<dyn AssetResolver>) -> Self
 pub method otisk_asset::cache::AssetCache::with_capacity(Box<dyn AssetResolver>, usize) -> Self
 pub method otisk_asset::data::DataItem::from_name(&str) -> Option<Self>
+pub method otisk_box_tree::cmyk_jpeg::SvgCmykJpegs::in_pool(self, &[IccPoolEntry]) -> Vec<(Arc<Vec<u8>>, usize)>
+pub method otisk_box_tree::cmyk_jpeg::SvgCmykJpegs::of(&SvgDocument) -> Self
 pub method otisk_box_tree::tree::Box::children(&self) -> &[BoxId]
 pub method otisk_box_tree::tree::Box::dom_node(&self) -> Option<NodeId>
 pub method otisk_box_tree::tree::Box::style(&self) -> &Arc<ComputedStyle>
@@ -2511,6 +2514,7 @@ pub struct otisk_box_tree::build::FootnoteEntry
 pub struct otisk_box_tree::build::HeadingEntry
 pub struct otisk_box_tree::build::ImageBuildError
 pub struct otisk_box_tree::build::SvgRecoverySite
+pub struct otisk_box_tree::cmyk_jpeg::SvgCmykJpegs
 pub struct otisk_box_tree::tree::BoxArena
 pub struct otisk_box_tree::tree::BoxId
 pub struct otisk_box_tree::tree::DocumentImage

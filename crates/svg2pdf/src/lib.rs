@@ -48,6 +48,7 @@ but not limited to:
 Among the unsupported features are currently:
 - The `spreadMethod` attribute of gradients
 - Raster images are not color managed but use PDF's DeviceRGB color space
+  (otisk local patch: except CMYK JPEGs, see `ConversionOptionsExt`)
 - A number of features that were added in SVG2, See
   [here](https://github.com/RazrFalcon/resvg/blob/master/docs/svg2-changelog.md) for a more
   comprehensive list.
@@ -355,6 +356,17 @@ pub struct ConversionOptionsExt {
     /// engine, others through upstream defaults) works correctly.
     pub external_fonts:
         Option<std::collections::BTreeMap<usvg::fontdb::ID, ExternalFont>>,
+
+    /// otisk local patch: the ICC profile of each four-component (CMYK,
+    /// YCCK) JPEG in the tree, as a reference to a stream the caller writes.
+    /// The image is then tagged `/ICCBased` with it; one that is not listed
+    /// is `/DeviceCMYK`. A JPEG is known by its `Arc`, so list the one in
+    /// the tree, not a copy with the same bytes.
+    ///
+    /// The references end up in the chunk as they are. They must not collide
+    /// with the chunk's own, which count up from 1, and the caller maps them
+    /// to the real objects when it renumbers the chunk.
+    pub cmyk_jpeg_profiles: Vec<(std::sync::Arc<Vec<u8>>, Ref)>,
 }
 
 #[cfg(feature = "text")]
@@ -363,6 +375,7 @@ impl Default for ConversionOptionsExt {
         Self {
             base: ConversionOptions::default(),
             external_fonts: None,
+            cmyk_jpeg_profiles: Vec::new(),
         }
     }
 }
@@ -373,6 +386,7 @@ impl fmt::Debug for ConversionOptionsExt {
         f.debug_struct("ConversionOptionsExt")
             .field("base", &"<ConversionOptions>")
             .field("external_fonts", &self.external_fonts.as_ref().map(|m| m.len()))
+            .field("cmyk_jpeg_profiles", &self.cmyk_jpeg_profiles.len())
             .finish()
     }
 }

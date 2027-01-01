@@ -274,5 +274,5 @@ checked by a test.
 Three directories are copies of other projects, all MIT or Apache-2.0:
 `crates/svg2pdf` of [svg2pdf](https://github.com/typst/svg2pdf), modified
 ([changes](./crates/svg2pdf/CHANGELOG-LOCAL.md)), and `crates/usvg`, modified
-([changes](./crates/usvg/CHANGELOG-LOCAL.md)), and `crates/resvg`, unchanged,
-both of [resvg](https://github.com/linebender/resvg).
+([changes](./crates/usvg/CHANGELOG-LOCAL.md)), and `crates/resvg`, modified
+([changes](./crates/resvg/CHANGELOG-LOCAL.md)), both of [resvg](https://github.com/linebender/resvg).
