@@ -1,79 +1,86 @@
 # otisk web UI example
 
-This is a static browser console that shows the intended product surface for
-the Rust engine:
+A static page that sketches an editor for otisk documents: HTML and CSS side
+by side, a form for the fields of the built-in poster, and a PDF made by the
+engine in the browser.
 
-- edit HTML and CSS side by side,
-- edit predefined poster fields such as title, image URL, caption, CTA and
-  accent color,
-- preview an A4 print page in the browser,
-- show diagnostics and the render pipeline,
-- compare a browser-render hash with a server-render hash,
-- expose a drop-in adapter for a future `wasm-bindgen` bundle,
-- **switch between the gallery presets** (book, invoice, brochure, paper,
-  letterhead, vertical-jp, business-card, data-table, contract, poster,
-  report-with-notes) via the source dropdown — see "Gallery presets"
-  below.
+To put otisk into your own page, start from the npm package
+[`@otisk/preview`](https://www.npmjs.com/package/@otisk/preview) and its
+[README](../../crates/otisk-wasm/npm/README.md) instead. It draws otisk's own
+pages on a `<canvas>`; this example does not.
 
-Run it from the repository root:
+## Run it
+
+From the repository root, build the WebAssembly bundle (needs
+[`wasm-pack`](https://github.com/wasm-bindgen/wasm-pack) and the
+`wasm32-unknown-unknown` Rust target), then serve the folder:
 
 ```sh
-python3 -m http.server 4173 --directory examples/web-ui
+wasm-pack build crates/otisk-wasm --target web --out-dir ../../examples/web-ui/pkg --release
+python3 -m http.server 4173 --bind 127.0.0.1 --directory examples/web-ui
 ```
 
-Then open <http://localhost:4173>.
+Open <http://127.0.0.1:4173>. The label at the top right says "Browser WASM
+engine ready". `pkg/` is git-ignored.
 
-The current repository does not ship a production WASM binding crate yet. If a
-bundle is later built at `examples/web-ui/pkg/gs_otisk_wasm.js` and exports a
-`render_pdf(html, css, margin_mm)` function returning PDF bytes, the UI will use
-it automatically. Until then it runs in preview-adapter mode and uses browser
-layout for the visual proof.
+Without the bundle the page still opens, in "Preview adapter mode": you can
+edit and see the browser's preview, but there is no PDF.
 
-For server parity, expose a local `POST /render` endpoint that accepts:
+The page needs a default build of `otisk-wasm`, because it calls
+`render_pdf`. `@otisk/preview` does not export that function (its PDF export
+is `render_document_pdf`), so the npm package does not work as `pkg/` here.
+
+## What is otisk's and what is the browser's
+
+| on the page | made by |
+|---|---|
+| A4 preview | the browser's own layout in an `<iframe>`, with or without the bundle. `@page` rules, page breaks and running headers don't show. |
+| "Browser PDF" link | otisk: `render_pdf(html, css, margin_mm, assets)`. The margin slider overrides the margins in `@page`. |
+| Diagnostics | a small check in `app.js` that knows three CSS properties and flags every other one. They are not the engine's diagnostics; a render that fails is listed too. |
+| Render report, "PDF/X-4 path" | fixed text |
+| Hash | SHA-256 of the PDF, or of the source when there is no bundle |
+
+"Compare server result" sends this to `POST /render` on the same origin and
+compares the hash of the answer with the browser's:
 
 ```json
 { "html": "<!doctype html>...", "css": "body { font-size: 12pt; }", "margin_mm": 18 }
 ```
 
-and returns `application/pdf` bytes from the native `Engine::render` path. The
-console hashes those bytes against the browser result.
+The static server above has no such endpoint, so the button reports "Adapter
+missing". `otisk-server` takes the margin as `options.margins_mm`
+([`docs/http-api.md`](../../docs/http-api.md)) and ignores `margin_mm`, so to
+compare with it, put a small proxy in between that serves this folder and
+translates the body.
 
-## Gallery presets (Issue 160 Phase C)
+## Gallery presets
 
-The source dropdown carries two `<optgroup>` sections:
+The source dropdown has two groups:
 
-- **Console demos** — the four built-in field-bound poster / production-sheet /
-  brand-card / diagnostics templates that ship with the original web-ui bundle.
-- **Gallery presets** — populated at boot from
-  [`presets/manifest.json`](./presets/manifest.json). Each preset entry maps to
-  one of the directories under
-  [`examples/<slug>/`](../) and ships the same HTML / CSS source under
-  [`presets/<slug>.{html,css}`](./presets/). Selecting a preset replaces the
-  editor contents with the preset's source so the browser console renders
-  byte-for-byte the same input the Rust runner does.
+- **Console demos**: four templates built into `app.js`.
+- **Gallery presets**: the documents listed in
+  [`presets/manifest.json`](./presets/manifest.json), loaded from
+  `presets/<slug>.html` and `presets/<slug>.css`. The field form is hidden for
+  them.
 
-The preset payloads are plain copies of the example sources — keeping them in
-this directory means the static console works without any cross-origin or
-file:// fetch awkwardness. When an example HTML / CSS source changes, refresh
-the matching preset payload by re-copying from `examples/<slug>/`.
+The presets are simplified versions of the documents in
+[`examples/<slug>/`](../), not exact copies: most leave out the `@font-face`
+rules, and some have less CSS. The images, fonts and profiles that a few of
+them still name (`brand-brochure`, `czech-book`, `visacka`) are not in this
+folder. For the example's real PDF, run `cargo example <slug>`.
 
-The presets available out of the box:
-
-| Slug                 | Description                                                          |
-|----------------------|----------------------------------------------------------------------|
-| `invoice`            | Single-page invoice with line-item table + totals.                   |
-| `brand-brochure`     | Two-page CMYK brochure (FOGRA39 output intent).                      |
-| `paper`              | Scientific paper with `float: footnote` + `flow-into: endnotes`.     |
-| `letterhead`         | A4 letterhead with 3 mm bleed + crop marks.                          |
-| `vertical-jp`        | `writing-mode: vertical-rl` Japanese document.                       |
-| `business-card`      | 3.5in x 2in front + back card with bleed (Phase C).                  |
-| `data-table`         | Quarterly revenue datasheet with CMYK accents (Phase C).             |
-| `contract`           | Multi-page legal agreement with numbered clauses (Phase C).          |
-| `poster`             | A2 poster with 5 mm bleed + 96 pt headline (Phase C).                |
-| `report-with-notes`  | Quarterly business report with footnotes + endnotes (Phase C).       |
-
-The console's existing render-browser / compare-server / diagnostics surfaces
-all work against any preset; the only difference is that the field-binding
-form (kicker / title / accent / etc.) is hidden when a preset is active —
-presets ship as ready-to-render documents rather than templated shells.
-
+| Slug | Document |
+|---|---|
+| `book` | English book with facing pages |
+| `czech-book` | Czech book with facing pages |
+| `invoice` | Invoice with a line-item table and totals |
+| `brand-brochure` | Two-page CMYK brochure |
+| `paper` | Scientific paper with footnotes and endnotes |
+| `letterhead` | A4 letterhead with bleed and crop marks |
+| `vertical-jp` | Vertical Japanese |
+| `business-card` | Business card, front and back, with bleed |
+| `data-table` | Quarterly revenue table with CMYK accents |
+| `contract` | Multi-page contract with numbered clauses |
+| `poster` | A2 poster with bleed |
+| `report-with-notes` | Business report with footnotes and endnotes |
+| `visacka` | Name badge with bleed |
