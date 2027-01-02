@@ -957,18 +957,20 @@ are gated behind explicit feature flags.
 ### See it running
 
 A static browser console lives at
-[`examples/web-ui/`](../examples/web-ui/). It exercises the same
-JS shape sketched above — edit HTML and CSS side by side, preview an
-A4 page in the browser, and compare a browser-render hash with a
-server-render hash. Run it locally with:
+[`examples/web-ui/`](../examples/web-ui/). You edit HTML and CSS,
+press "Render in browser" and download the PDF `render_pdf` makes of them;
+the preview beside them is the browser's own layout, not otisk's. Build the bundle and serve
+the folder:
 
 ```sh
-python3 -m http.server 4173 --directory examples/web-ui
-# open http://localhost:4173
+wasm-pack build crates/otisk-wasm --target web --out-dir ../../examples/web-ui/pkg --release
+python3 -m http.server 4173 --bind 127.0.0.1 --directory examples/web-ui
+# open http://127.0.0.1:4173
 ```
 
-See the demo's [README](../examples/web-ui/README.md) for the
-production-WASM-bundle integration recipe.
+The demo's [README](../examples/web-ui/README.md) says what on the page
+comes from otisk. For otisk's own pages on a `<canvas>`, use
+[`@otisk/preview`](../crates/otisk-wasm/npm/README.md).
 
 ---
 
@@ -1008,8 +1010,7 @@ You now know the canonical workflow:
 - **Upgrade guidance** — [`docs/migration.md`](./migration.md).
 - **WASM demo** — [`examples/web-ui/`](../examples/web-ui/) is the
   browser console; its
-  [README](../examples/web-ui/README.md) walks the
-  WASM-bundle integration.
+  [README](../examples/web-ui/README.md) says how to build and run it.
 - **Visual regression workflow** —
   `xtask/compare-fixture.sh <fixture-name>` opens a side-by-side
   diff between the engine's render, Chrome, and (optionally)

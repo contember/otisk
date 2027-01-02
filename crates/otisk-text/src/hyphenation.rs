@@ -1,67 +1,54 @@
-//! Issue 44: hyphenation pattern dictionaries (CS, EN-US, EN-GB, DE-1996, FR).
+//! Hyphenation dictionaries for Czech, US English, British English, German
+//! (1996 orthography) and French.
 //!
-//! Czech uses the CC BY patterns of contember/hyph-cs, not the crate's GPL
-//! `hyph-cs.tex`; see the note above `CS_BYTES`.
+//! Wraps the [`hyphenation`] crate so inline layout can break long words at
+//! language-correct points instead of only at whitespace.
 //!
-//! Wraps the [`hyphenation`] crate so the inline layout pipeline (Issue 45)
-//! can break long words at language-correct points instead of only at
-//! whitespace. **This issue ships only the dictionary layer** — Issue 45
-//! wires the break-point offsets into the Knuth-Plass item stream.
+//! ## Dictionaries
 //!
-//! ## Storage strategy
+//! Five files in `crates/otisk-text/assets/hyphenation/`, 386 KiB together:
 //!
-//! The `hyphenation` crate offers two embed feature gates: `embed_en-us`
-//! (only US English — too narrow for our four-language spec scope) and
-//! `embed_all` (every TeX language, ~80 of them — ~2.8 MiB of dictionary
-//! data, which would balloon the WASM bundle past the spec §4.2 5 MB
-//! compressed budget).
+//! | file                       | patterns                 | licence                            |
+//! |----------------------------|--------------------------|------------------------------------|
+//! | `cs.standard.bincode`      | hyph-cs                  | CC BY 4.0                          |
+//! | `en-us.standard.bincode`   | TeX `hyph-en-us.tex`     | permissive notice of its author    |
+//! | `en-gb.standard.bincode`   | TeX `hyph-en-gb.tex`     | MIT                                |
+//! | `de-1996.standard.bincode` | TeX `hyph-de-1996.tex`   | MIT                                |
+//! | `fr.standard.bincode`      | TeX `hyph-fr.tex`        | MIT                                |
 //!
-//! Neither matches the issue's per-language requirement, so we vendor
-//! the five `.bincode` dictionary files (cs, en-us, en-gb, de-1996, fr)
-//! under `crates/otisk/assets/hyphenation/` and load them via
-//! [`include_bytes!`] + [`hyphenation::Standard::from_reader`] behind a
-//! [`OnceLock`]. The combined embed is ~360 KiB — well within budget —
-//! and the language surface is a closed set the engine controls (Phase 3
-//! can grow it without changing the crate feature matrix).
+//! The notices are beside them, in `cs-hyph-cs.NOTICE`, `cs-hyph-cs.LICENSE`
+//! and `hyph-utf8.NOTICE`, and in `THIRD-PARTY-NOTICES.md` at the repository
+//! root. Where each file comes from is in the note above `CS_BYTES`.
 //!
-//! The `hyphenation` crate is pure Rust with `forbid(unsafe_code)` and
-//! builds clean for `wasm32-unknown-unknown`.
+//! The crate can embed dictionaries itself, but only US English
+//! (`embed_en-us`) or every language it has (`embed_all`, about 2.8 MB), so
+//! the five are embedded here with [`include_bytes!`] and read with
+//! [`hyphenation::Standard::from_reader`] on first use. A wasm module built
+//! with the `external-data` feature leaves them out and the host supplies
+//! them, see [`otisk_asset::data`].
 //!
 //! ## API
 //!
-//! * [`Lang`]   — the four spec-named languages, plus a hidden discriminator
-//!   so [`Lang::as_str`] can echo the BCP-47 tag back for diagnostics.
-//! * [`Hyphenator`] — newtype wrapper around the loaded [`hyphenation::Standard`]
-//!   dictionary; the inner type is intentionally not re-exported so the
-//!   engine's downstream surface doesn't lock onto a specific hyphenation
-//!   crate version. Issue 45 calls [`Hyphenator::hyphenate`] only.
-//! * [`from_lang`] — BCP-47 → `&'static Hyphenator` fallback chain. The
-//!   matrix is documented on the function itself.
+//! * [`Lang`]: the five languages above, plus Turkish and Azerbaijani, which
+//!   have no patterns and are there for `text-transform` casing.
+//! * [`Hyphenator`]: a newtype around the loaded [`hyphenation::Standard`]
+//!   dictionary. The inner type is not re-exported, so callers don't depend
+//!   on a version of the `hyphenation` crate.
+//! * [`from_lang`]: from a BCP-47 tag to a `&'static Hyphenator`; the
+//!   fallbacks are listed on [`Lang::from_bcp47`].
 //!
 //! ## Determinism
 //!
-//! Patterns are static (bincode blobs baked into the binary). The
-//! [`hyphenation::Standard`] hyphenator's output is a deterministic
-//! function of input (Knuth-Liang patterns + the dictionary's exception
-//! list, both fixed at compile time). Issue 31's WASM parity gate is
-//! unaffected: no Issue-44 code path runs unless a layout consumer asks
-//! for it, and the five baseline fixtures don't trigger hyphenation.
+//! The dictionaries are fixed data, and the break points are a function of
+//! the word and its dictionary alone, so every target breaks a word at the
+//! same places.
 //!
 //! ## CSS surface
 //!
-//! `hyphens: none | manual | auto` (Phase 2, Issue 44 — see
-//! [`otisk_style::css::property::HyphensValue`]). The keyword is parsed
-//! and recorded on every element but Phase 2 layout (Issue 45) is what
-//! reads it; today the field is inert.
-//!
-//! The HTML `lang` attribute is read by Issue 45's box-tree walk via
-//! [`Lang::from_bcp47`] to pick the active hyphenator per inline run.
-//!
-//! ## See also
-//!
-//! * SPECIFICATION.md §7 Fáze 2 row "Hyphenation (CS, EN, DE, FR patterns)".
-//! * `crates/otisk/src/layout/inline.rs` — Issue 45 wires this module into
-//!   the K-P pipeline.
+//! `hyphens: auto` turns the dictionaries on, in the language of the nearest
+//! HTML `lang` attribute; `manual` (the default) breaks only at soft
+//! hyphens, `none` not even there. `crates/otisk-layout/src/inline.rs` reads
+//! the property and turns the break points into line-breaking items.
 
 use std::io::Cursor;
 use std::sync::OnceLock;
@@ -78,23 +65,22 @@ use hyphenation::Hyphenator as HyphenatorTrait;
 // Vendored dictionary blobs.
 // ---------------------------------------------------------------------------
 //
-// Each blob is the `Standard`-suffix bincode the `hyphenation` crate
-// emits under `target/.../build/hyphenation-*/out/dictionaries/` when
-// the matching feature is on. We freeze a verbatim copy under
-// `assets/hyphenation/` so the embed is identical across native and
-// wasm32 builds and survives a `hyphenation` crate point upgrade
-// (Phase 3 will re-bake them if `hyphenation` ships a breaking change
-// to the bincode format).
+// The English, German and French files are verbatim copies of
+// `dictionaries/<tag>.standard.bincode` in the `hyphenation` crate 0.8.4,
+// compiled there from the TeX hyph-utf8 patterns
+// (<https://github.com/hyphenation/tex-hyphen>). Keeping copies means an
+// upgrade of the crate does not move line breaks; a new bincode format would
+// need new copies.
 //
-// Czech is the exception: its blob is NOT the crate's. The crate's `cs`
-// dictionary is tex-hyphen `hyph-cs.tex` (Ševeček, 1995), GPL-2.0-or-later,
-// which cannot ship inside an Apache-2.0 otisk. `cs.standard.bincode` is
-// built instead from `assets/hyphenation/cs-hyph-cs.pat`, the CC BY 4.0
-// patterns of hyph-cs (<https://github.com/contember/hyph-cs>, generated from
-// Czech National Corpus word forms labelled by the ÚJČ handbook's rules), with
-// the crate's own builder and the Czech minima (2, 3), and no exception
-// list. `tests/cs_hyphenation_source.rs` rebuilds it and fails if the
-// committed bytes differ.
+// Czech is NOT the crate's file, so don't copy that one in: the crate's `cs`
+// is compiled from tex-hyphen's `hyph-cs.tex`, which is GPL-2.0-or-later and
+// cannot ship inside an Apache-2.0 otisk. `cs.standard.bincode` is built from
+// `assets/hyphenation/cs-hyph-cs.pat`, the CC BY 4.0 patterns of hyph-cs
+// (<https://github.com/contember/hyph-cs>, generated from Czech National
+// Corpus word forms labelled by the rules of the ÚJČ Internet Language
+// Reference Book), with the crate's own builder, the Czech minima (2, 3) and
+// no exception list. `tests/cs_hyphenation_source.rs` rebuilds it and fails
+// if the committed bytes differ.
 
 const CS_BYTES: &[u8] = include_bytes!("../assets/hyphenation/cs.standard.bincode");
 const EN_US_BYTES: &[u8] = include_bytes!("../assets/hyphenation/en-us.standard.bincode");
@@ -147,17 +133,16 @@ pub fn soft_hyphen_indices(text: &str) -> Vec<usize> {
 // Public language enum.
 // ---------------------------------------------------------------------------
 
-/// One of the four spec-named hyphenation languages (Issue 44 / Phase 2).
+/// A language with its own text rules: five with hyphenation patterns, and
+/// Turkish and Azerbaijani for casing only.
 ///
-/// The variants pin onto the BCP-47 tags Phase 2 supports. Issue 45's
-/// box-tree walk maps HTML `lang="…"` attributes to this enum via
-/// [`Lang::from_bcp47`] — see that function's docstring for the
-/// fallback matrix.
+/// The box tree maps HTML `lang="…"` attributes to this enum with
+/// [`Lang::from_bcp47`]; the fallbacks are listed there.
 ///
-/// `EnglishUS` is the *primary* English variant: an unattributed `<html>`
-/// (no `lang` set anywhere on the ancestor chain) and most `en-*` tags
-/// fall back here. `EnglishGB` is reached only via an explicit `en-gb`
-/// (or `en-AU` / `en-CA` / `en-NZ` / `en-IE` — see [`Lang::from_bcp47`]).
+/// `EnglishUS` is the *primary* English variant: most `en-*` tags fall back
+/// here. `EnglishGB` is reached only via an explicit `en-gb` (or `en-AU` /
+/// `en-CA` / `en-NZ` / `en-IE`, see [`Lang::from_bcp47`]). Text with no
+/// `lang` on any ancestor has no `Lang` and is not hyphenated.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Lang {
     /// `cs` — Czech.
@@ -211,7 +196,7 @@ impl Lang {
         !matches!(self, Lang::Turkish | Lang::Azerbaijani)
     }
 
-    /// Map a BCP-47 language tag onto one of the five supported [`Lang`]
+    /// Map a BCP-47 language tag onto one of the seven [`Lang`]
     /// variants, applying the fallback matrix documented on the variants.
     ///
     /// Matching is case-insensitive and ignores anything after a region or
@@ -324,8 +309,8 @@ impl Hyphenator {
     /// `&word[..offset]` / `&word[offset..]` slicing. They never split
     /// a UTF-8 codepoint and never include positions at the very start
     /// or very end of the word (the dictionary's `(left_min, right_min)`
-    /// boundaries forbid those — typically `(2, 3)` for the languages
-    /// we ship).
+    /// boundaries forbid those: `(2, 2)` for German, `(2, 3)` for the
+    /// other languages we ship).
     ///
     /// Both promises are **enforced here**, not inherited from the
     /// upstream `hyphenation` crate (Issue 402): the crate lowercases
@@ -750,7 +735,7 @@ mod tests {
             ("literatura", &[2, 4, 6][..]),
             // Multi-byte UTF-8 (`Č`, `š`, `é`) — offsets are byte indices, not
             // grapheme positions. `Če-s-ko-s-lo-ven-sko`: the handbook lets `s`
-            // go to either side of `sk` and `sl` (the tex-hyphen set had only `Čes-`).
+            // go to either side of `sk` and `sl`.
             ("Československo", &[3, 4, 6, 7, 9, 12][..]),
             ("programování", &[3, 6, 8][..]),
             ("dokumentace", &[2, 4, 7][..]),
@@ -772,20 +757,19 @@ mod tests {
         }
     }
 
-    /// KNOWN REGRESSION, not the correct break. `doopravdy` is do + opravdy,
-    /// and the handbook splits it `do-oprav-dy`; the tex-hyphen set gave
-    /// `do-opravdy`. hyph-cs a9b15798 does not see the prefix `do-` (the
+    /// KNOWN WRONG BREAK. `doopravdy` is do + opravdy, and the handbook splits
+    /// it `do-oprav-dy`. hyph-cs a9b15798 does not see the prefix `do-` (the
     /// remainder `opravdy` is too rare in its corpus) and its pattern `oop3r`
     /// splits around the `p` of `pr` after the one-letter prefix `o`, giving
     /// `doo-p-ravdy` (offsets 3 and 4), and no split after `do-`.
     /// To be fixed in hyph-cs's labels; when a newer pin fixes it, this test
     /// fails and should become a canonical case with `[2]`.
     #[test]
-    fn czech_known_regression_doopravdy() {
+    fn czech_known_wrong_break_doopravdy() {
         assert_eq!(
             czech().hyphenate("doopravdy"),
             vec![3, 4],
-            "doopravdy changed; if it is now `do-opravdy` ([2]), the known regression is fixed: \
+            "doopravdy changed; if it is now `do-opravdy` ([2]), the known wrong break is fixed: \
              move it to czech_canonical_breaks"
         );
     }

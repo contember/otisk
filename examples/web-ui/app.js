@@ -151,9 +151,9 @@ const state = {
   lastBrowserBytes: null,
   lastBrowserHash: null,
   activeTemplate: "poster",
-  // Issue 160 Phase C — preset bundles loaded from presets/manifest.json
-  // at boot. Each entry mirrors a directory under examples/<slug>/ so
-  // the browser console and the Rust runners share the same source.
+  // Presets already fetched, by slug. The list comes from
+  // presets/manifest.json at boot; each is a simplified version of the
+  // document in examples/<slug>/.
   presets: {},
   presetManifest: null
 };
@@ -233,7 +233,7 @@ function bindControls() {
 async function loadBrowserEngine() {
   const engineState = $("#engine-state");
   try {
-    const wasm = await import("./pkg/gs_otisk_wasm.js");
+    const wasm = await import("./pkg/otisk_wasm.js");
     if (typeof wasm.default === "function") {
       await wasm.default();
     }
@@ -270,12 +270,9 @@ function loadSample(name) {
   renderBrowser();
 }
 
-// Issue 160 Phase C — fetch and load a gallery preset by slug. The
-// preset payload is plain HTML / CSS (no field-binding form),
-// committed under examples/web-ui/presets/<slug>.{html,css} — these
-// files are copies of the matching examples/<slug>/<slug>.{html,css}
-// sources so the browser console and the Rust runners share the same
-// rendering input.
+// Fetch and load a gallery preset by slug: plain HTML / CSS without the
+// field form, from examples/web-ui/presets/<slug>.{html,css}. These are
+// simplified versions of examples/<slug>/<slug>.{html,css}, not copies.
 async function loadPreset(slug) {
   state.activeTemplate = `preset:${slug}`;
   // Hide the template form — presets are not field-bound documents.
@@ -391,7 +388,9 @@ async function renderBrowser() {
       hashSource = bytes ?? hashSource;
       enablePdfArtifact(bytes);
     } catch (error) {
-      diagnostics.push({ level: "error", message: `Browser render failed: ${error.message}` });
+      // The engine throws a plain string.
+      diagnostics.push({ level: "error", message: `Browser render failed: ${error?.message ?? error}` });
+      disablePdfArtifact();
     }
   }
 
@@ -445,7 +444,7 @@ function collectDemoDiagnostics(css) {
     "color",
     "font-size"
   ]);
-  const declarations = css.matchAll(/([a-z-]+)\s*:/gi);
+  const declarations = css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([a-z-]+)\s*:/gi);
   for (const match of declarations) {
     const property = match[1].toLowerCase();
     if (!supported.has(property) && !property.startsWith("--")) {
@@ -509,6 +508,12 @@ function enablePdfArtifact(bytes) {
   link.setAttribute("aria-disabled", "false");
 }
 
+function disablePdfArtifact() {
+  const link = $("#pdf-artifact");
+  link.href = "#";
+  link.setAttribute("aria-disabled", "true");
+}
+
 async function digest(source) {
   const bytes = source instanceof Uint8Array ? source : new TextEncoder().encode(String(source));
   const buffer = await crypto.subtle.digest("SHA-256", bytes);
@@ -556,14 +561,17 @@ function makeBrowserAssetResolver() {
       // synchronous (the engine's native AssetResolver::fetch is
       // synchronous too). Throwing on
       // non-2xx surfaces inside the WASM module as a FetchError.
+      // A document may not set `responseType` on a synchronous request, so
+      // the bytes come as text: this charset keeps each byte in the low
+      // eight bits of one character.
       const xhr = new XMLHttpRequest();
       xhr.open("GET", url, false);
-      xhr.responseType = "arraybuffer";
+      xhr.overrideMimeType("text/plain; charset=x-user-defined");
       xhr.send();
       if (xhr.status < 200 || xhr.status >= 300) {
         throw new Error(`asset fetch failed for ${url}: HTTP ${xhr.status}`);
       }
-      return new Uint8Array(xhr.response);
+      return Uint8Array.from(xhr.responseText, (char) => char.charCodeAt(0) & 0xff);
     },
   };
 }

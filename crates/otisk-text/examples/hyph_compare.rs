@@ -10,9 +10,8 @@
 //! `DIFF.tsv`, every word whose breaks differ is written there as
 //! `word<TAB>frequency<TAB>old<TAB>new` with hyphens at the break points.
 //!
-//! Written for the Czech pattern swap (tex-hyphen `hyph-cs.tex` to the
-//! CC BY patterns of contember/hyph-cs), and kept for the next time a
-//! dictionary changes.
+//! Both files have to be Czech. Run it before taking a newer version of the
+//! hyph-cs patterns, to see which words would break differently.
 
 use std::collections::BTreeSet;
 use std::fs::File;

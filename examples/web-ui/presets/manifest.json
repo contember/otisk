@@ -1,6 +1,6 @@
 {
   "$schema": "./manifest.schema.notes",
-  "comment": "Phase C (Issue 160) — preset manifest the web-ui console reads at startup to populate the preset switcher. Each entry maps a slug to the same files committed under examples/<slug>/ so the browser bundle and the Rust runner are byte-identical on the HTML / CSS source.",
+  "comment": "The presets the web-ui console offers; it reads this list at startup. Each is a simplified version of the document in examples/<slug>/, not a copy.",
   "presets": [
     {
       "slug": "book",
