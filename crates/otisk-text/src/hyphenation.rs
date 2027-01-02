@@ -139,10 +139,10 @@ pub fn soft_hyphen_indices(text: &str) -> Vec<usize> {
 /// The box tree maps HTML `lang="…"` attributes to this enum with
 /// [`Lang::from_bcp47`]; the fallbacks are listed there.
 ///
-/// `EnglishUS` is the *primary* English variant: an unattributed `<html>`
-/// (no `lang` set anywhere on the ancestor chain) and most `en-*` tags
-/// fall back here. `EnglishGB` is reached only via an explicit `en-gb`
-/// (or `en-AU` / `en-CA` / `en-NZ` / `en-IE` — see [`Lang::from_bcp47`]).
+/// `EnglishUS` is the *primary* English variant: most `en-*` tags fall back
+/// here. `EnglishGB` is reached only via an explicit `en-gb` (or `en-AU` /
+/// `en-CA` / `en-NZ` / `en-IE`, see [`Lang::from_bcp47`]). Text with no
+/// `lang` on any ancestor has no `Lang` and is not hyphenated.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Lang {
     /// `cs` — Czech.
@@ -735,7 +735,7 @@ mod tests {
             ("literatura", &[2, 4, 6][..]),
             // Multi-byte UTF-8 (`Č`, `š`, `é`) — offsets are byte indices, not
             // grapheme positions. `Če-s-ko-s-lo-ven-sko`: the handbook lets `s`
-            // go to either side of `sk` and `sl` (the tex-hyphen set had only `Čes-`).
+            // go to either side of `sk` and `sl`.
             ("Československo", &[3, 4, 6, 7, 9, 12][..]),
             ("programování", &[3, 6, 8][..]),
             ("dokumentace", &[2, 4, 7][..]),
@@ -757,20 +757,19 @@ mod tests {
         }
     }
 
-    /// KNOWN REGRESSION, not the correct break. `doopravdy` is do + opravdy,
-    /// and the handbook splits it `do-oprav-dy`; the tex-hyphen set gave
-    /// `do-opravdy`. hyph-cs a9b15798 does not see the prefix `do-` (the
+    /// KNOWN WRONG BREAK. `doopravdy` is do + opravdy, and the handbook splits
+    /// it `do-oprav-dy`. hyph-cs a9b15798 does not see the prefix `do-` (the
     /// remainder `opravdy` is too rare in its corpus) and its pattern `oop3r`
     /// splits around the `p` of `pr` after the one-letter prefix `o`, giving
     /// `doo-p-ravdy` (offsets 3 and 4), and no split after `do-`.
     /// To be fixed in hyph-cs's labels; when a newer pin fixes it, this test
     /// fails and should become a canonical case with `[2]`.
     #[test]
-    fn czech_known_regression_doopravdy() {
+    fn czech_known_wrong_break_doopravdy() {
         assert_eq!(
             czech().hyphenate("doopravdy"),
             vec![3, 4],
-            "doopravdy changed; if it is now `do-opravdy` ([2]), the known regression is fixed: \
+            "doopravdy changed; if it is now `do-opravdy` ([2]), the known wrong break is fixed: \
              move it to czech_canonical_breaks"
         );
     }

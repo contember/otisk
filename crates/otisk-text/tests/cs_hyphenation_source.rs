@@ -8,9 +8,9 @@
 //! Czech National Corpus word forms labelled by the rules of the ÚJČ Internet
 //! Language Reference Book, and licensed CC BY 4.0. The licence text and the
 //! project's NOTICE sit beside them as `cs-hyph-cs.LICENSE` and
-//! `cs-hyph-cs.NOTICE`. They replaced the tex-hyphen `hyph-cs.tex` set (Pavel
-//! Ševeček, 1995), which is GPL-2.0-or-later and so could not ship inside an
-//! Apache-2.0 otisk.
+//! `cs-hyph-cs.NOTICE`. tex-hyphen's `hyph-cs.tex`, which the `hyphenation`
+//! crate's own Czech dictionary is compiled from, is GPL-2.0-or-later and
+//! cannot ship inside an Apache-2.0 otisk.
 //!
 //! The blob is rebuilt here with the builder and serializer the
 //! `hyphenation` crate's own `build.rs` uses, and compared byte for byte, so
