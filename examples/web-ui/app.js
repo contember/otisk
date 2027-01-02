@@ -233,7 +233,7 @@ function bindControls() {
 async function loadBrowserEngine() {
   const engineState = $("#engine-state");
   try {
-    const wasm = await import("./pkg/gs_otisk_wasm.js");
+    const wasm = await import("./pkg/otisk_wasm.js");
     if (typeof wasm.default === "function") {
       await wasm.default();
     }
