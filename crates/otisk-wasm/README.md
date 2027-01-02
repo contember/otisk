@@ -95,7 +95,7 @@ This produces `examples/web-ui/pkg/otisk_wasm_bg.wasm` plus the
 `otisk_wasm.js` glue module. Serve the demo UI with any static server:
 
 ```sh
-python3 -m http.server 4173 --directory examples/web-ui
+python3 -m http.server 4173 --bind 127.0.0.1 --directory examples/web-ui
 ```
 
 The `pkg/` output directory is git-ignored.

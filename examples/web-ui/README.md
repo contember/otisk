@@ -1,7 +1,7 @@
 # otisk web UI example
 
-A static page that sketches an editor for otisk documents: HTML and CSS side
-by side, a form for the fields of the built-in poster, and a PDF made by the
+A static page that sketches an editor for otisk documents: an HTML and a CSS
+tab, a form for the fields of the built-in poster, and a PDF made by the
 engine in the browser.
 
 To put otisk into your own page, start from the npm package
@@ -23,6 +23,10 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory examples/web-ui
 Open <http://127.0.0.1:4173>. The label at the top right says "Browser WASM
 engine ready". `pkg/` is git-ignored.
 
+After editing HTML or CSS press "Render in browser": it updates the preview
+and the PDF. The form fields and the source dropdown do that by themselves;
+the margin slider updates only the preview, so press the button for the PDF.
+
 Without the bundle the page still opens, in "Preview adapter mode": you can
 edit and see the browser's preview, but there is no PDF.
 
@@ -34,11 +38,11 @@ is `render_document_pdf`), so the npm package does not work as `pkg/` here.
 
 | on the page | made by |
 |---|---|
-| A4 preview | the browser's own layout in an `<iframe>`, with or without the bundle. `@page` rules, page breaks and running headers don't show. |
-| "Browser PDF" link | otisk: `render_pdf(html, css, margin_mm, assets)`. The margin slider overrides the margins in `@page`. |
-| Diagnostics | a small check in `app.js` that knows three CSS properties and flags every other one. They are not the engine's diagnostics; a render that fails is listed too. |
-| Render report, "PDF/X-4 path" | fixed text |
-| Hash | SHA-256 of the PDF, or of the source when there is no bundle |
+| A4 preview | the browser's own layout in an `<iframe>`, with or without the bundle. `@page` rules, page breaks and running headers don't show. The page adds styles of its own (body padding and font, and layout for the built-in demos) that otisk does not get, so a demo's PDF looks different. |
+| "Browser PDF" link | otisk: `render_pdf(html, css, margin_mm, assets)`. The margin slider overrides the margins in `@page`. Images and fonts are fetched by URL, relative to this page; another site has to allow it (CORS). One that cannot be fetched is missing from the PDF without a warning. |
+| Diagnostics | a small check in `app.js` that knows three CSS properties and flags every other one. They are not the engine's diagnostics, except that a failed render is listed with its error. |
+| "PDF/X-4 path" list | fixed text |
+| Hash | SHA-256 of the PDF, or of the source when there is no PDF |
 
 "Compare server result" sends this to `POST /render` on the same origin and
 compares the hash of the answer with the browser's:

@@ -957,9 +957,9 @@ are gated behind explicit feature flags.
 ### See it running
 
 A static browser console lives at
-[`examples/web-ui/`](../examples/web-ui/). You edit HTML and CSS side by
-side and download the PDF `render_pdf` makes of them; the preview beside
-them is the browser's own layout, not otisk's. Build the bundle and serve
+[`examples/web-ui/`](../examples/web-ui/). You edit HTML and CSS,
+press "Render in browser" and download the PDF `render_pdf` makes of them;
+the preview beside them is the browser's own layout, not otisk's. Build the bundle and serve
 the folder:
 
 ```sh
